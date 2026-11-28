@@ -2761,11 +2761,10 @@
   },
   {
     "name": "Crestron Electronics",
-    "careers_url": "https://careers.crestron.com/",
+    "careers_url": "https://jobs.dayforcehcm.com/en-US/crestron/candidateportal",
     "category": "Professional Audio & Live Sound",
     "verified": true,
-    "source": "auto",
-    "scrape_method": "playwright"
+    "source": "manual"
   },
   {
     "name": "Criterion Games",
@@ -3897,6 +3896,14 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Etteplan",
+    "careers_url": "https://www.etteplan.com/careers/open-positions/apply-now/",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "ats_type": "open_positions"
+  },
+  {
     "name": "Etymotic Research",
     "careers_url": "https://www.etymotic.com/careers",
     "category": "Headphones & Personal Audio",
@@ -4794,8 +4801,10 @@
       "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=acoustic",
       "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=dsp",
       "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=transducer",
-      "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=sound"
-    ]
+      "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=sound",
+      "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=amplifier"
+    ],
+    "priority": true
   },
   {
     "name": "Harmonai",
@@ -7182,6 +7191,17 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright"
+  },
+  {
+    "name": "Motorola Solutions",
+    "careers_url": "https://motorolasolutions.wd5.myworkdayjobs.com/Careers?q=audio",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "ats_type": "workday",
+    "extra_careers_urls": [
+      "https://motorolasolutions.wd5.myworkdayjobs.com/Careers?q=acoustic"
+    ]
   },
   {
     "name": "Mott MacDonald",
@@ -10416,11 +10436,11 @@
   },
   {
     "name": "Spotify",
-    "careers_url": "https://www.lifeatspotify.com/",
+    "careers_url": "https://jobs.lever.co/spotify",
     "category": "Streaming & Music Services",
     "verified": true,
-    "source": "auto",
-    "scrape_method": "http"
+    "source": "manual",
+    "ats_type": "lever"
   },
   {
     "name": "Square Enix",

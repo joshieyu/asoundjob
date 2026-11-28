@@ -15,6 +15,7 @@ from pydantic import (
 
 from api.config import MAX_COMMUNITY_JOB_DAYS
 
+FAILING_AFTER_FAILURES = 2
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -152,7 +153,7 @@ class CompanyResponse(BaseModel):
             or self.last_scraped_at is None
         ):
             return "untracked"
-        if self.consecutive_failures > 0:
+        if self.consecutive_failures >= FAILING_AFTER_FAILURES:
             return "failing"
         return "tracked"
 

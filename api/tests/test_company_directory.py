@@ -309,6 +309,9 @@ class TestScrapeStatus(unittest.TestCase):
     def test_recent_failures_are_failing(self) -> None:
         self.assertEqual(self.status(consecutive_failures=2), "failing")
 
+    def test_one_failed_check_still_counts_as_tracked(self) -> None:
+        self.assertEqual(self.status(consecutive_failures=1), "tracked")
+
     def test_unverified_blocked_or_never_scraped_is_untracked(self) -> None:
         self.assertEqual(self.status(verified=False), "untracked")
         self.assertEqual(self.status(scrape_blocked=True), "untracked")

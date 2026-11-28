@@ -824,6 +824,17 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-11-28, Workday outage, duplicates, two new readers** — The 08:00 cycle got non-JSON
+  from Workday for 46 companies; the browser fallback re-added their jobs as empty rows
+  (locale segment + `?q=` in the URL, no job id). `reconcile_company_jobs` now matches such
+  links to the stored ATS row by `loose_url_identity` and keeps its data. A job listed twice
+  in one fetch no longer fails the save (ONErpm). "Check failing" now needs 2 consecutive
+  failures (`FAILING_AFTER_FAILURES`). New `dayforce` reader (CSRF token, then
+  `/api/geo/{ns}/jobposting/search`) for Crestron; new `open_positions` reader for pages
+  whose Next.js data lists `openPositionMeta` items (Etteplan → Jobylon). Spotify → Lever,
+  Motorola Solutions added (Workday `?q=audio`/`acoustic`), Harman gains `?search=amplifier`
+  and `priority`.
+
 - **2026-11-27, Booz Allen lost its keyword scope** — ATS discovery skipped URLs with a
   query string but not Radancy search paths, so `careers.boozallen.com/careers/SearchJobs/
   acoustic` got auto-bound to its Workday board and scraped 1,000 unscoped jobs (board

@@ -21,6 +21,7 @@ from scraper.scrapers.ats.apple import AppleScraper
 from scraper.scrapers.ats.ashby import AshbyScraper
 from scraper.scrapers.ats.awsm import AwsmScraper
 from scraper.scrapers.ats.bamboohr import BambooHRScraper
+from scraper.scrapers.ats.dayforce import DayforceScraper
 from scraper.scrapers.ats.eightfold import EightfoldScraper
 from scraper.scrapers.ats.gibson import GibsonScraper
 from scraper.scrapers.ats.greenhouse import GreenhouseScraper
@@ -30,6 +31,7 @@ from scraper.scrapers.ats.jibe import JibeScraper
 from scraper.scrapers.ats.jobsyn import JobsynScraper
 from scraper.scrapers.ats.jtable import JTableScraper
 from scraper.scrapers.ats.lever import LeverScraper
+from scraper.scrapers.ats.open_positions import OpenPositionsScraper
 from scraper.scrapers.ats.oracle import OracleScraper
 from scraper.scrapers.ats.paylocity import PaylocityScraper
 from scraper.scrapers.ats.personio import PersonioScraper
@@ -94,6 +96,8 @@ class ScrapePipeline:
         self.personio = PersonioScraper(settings)
         self.jtable = JTableScraper(settings)
         self.rippling = RipplingScraper(settings)
+        self.dayforce = DayforceScraper(settings)
+        self.open_positions = OpenPositionsScraper(settings)
         self.alignerr = AlignerrScraper(settings)
         self.haileyhr = HaileyHrScraper(settings)
         self.icims = IcimsScraper(settings)
@@ -128,6 +132,8 @@ class ScrapePipeline:
             "personio": self.personio,
             "jtable": self.jtable,
             "rippling": self.rippling,
+            "dayforce": self.dayforce,
+            "open_positions": self.open_positions,
             "alignerr": self.alignerr,
             "haileyhr": self.haileyhr,
             "icims": self.icims,
@@ -344,6 +350,8 @@ class ScrapePipeline:
             self.personio,
             self.jtable,
             self.rippling,
+            self.dayforce,
+            self.open_positions,
             self.alignerr,
             self.haileyhr,
             self.icims,
