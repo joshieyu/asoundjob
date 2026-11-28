@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -36,6 +37,46 @@ class ReconcileStats:
 def _url_identity(url: str) -> str:
     cleaned = url.strip().lower().split("#", 1)[0].rstrip("/")
     return cleaned
+
+
+LOCALE_SEGMENT_RE = re.compile(r"^[a-z]{2}(?:[-_][a-z]{2})?$")
+
+
+def loose_url_identity(url: str) -> str:
+    parts = urlsplit(url.strip().lower())
+    segments = [
+        segment
+        for segment in parts.path.split("/")
+        if segment and not LOCALE_SEGMENT_RE.match(segment)
+    ]
+    return f"{parts.netloc}/{'/'.join(segments)}"
+
+
+def _loose_index(rows: list[Job]) -> dict[str, Job]:
+    index: dict[str, Job] = {}
+    ambiguous: set[str] = set()
+    for row in rows:
+        if not row.external_id or not row.url:
+            continue
+        key = loose_url_identity(row.url)
+        if key in index:
+            ambiguous.add(key)
+        index[key] = row
+    for key in ambiguous:
+        index.pop(key, None)
+    return index
+
+
+def _fill_blanks(row: Job, normalized: NormalizedJob) -> None:
+    for field in ("description", "location", "country", "job_type"):
+        if not getattr(row, field) and getattr(normalized, field):
+            setattr(row, field, getattr(normalized, field))
+    if row.salary_min is None and normalized.salary_min is not None:
+        row.salary_min = normalized.salary_min
+        row.salary_max = normalized.salary_max
+        row.salary_currency = normalized.salary_currency
+    if row.posted_date is None and normalized.posted_date is not None:
+        row.posted_date = normalized.posted_date
 
 
 def identity_for_raw(raw: RawJob | NormalizedJob) -> str:
@@ -111,41 +152,55 @@ def reconcile_company_jobs(
         if not row.external_id and row.url
     }
 
+    by_loose_url = _loose_index(list(existing_rows))
+
     fetched_identities: set[str] = set()
     for normalized in fetched:
         ident = identity_for_raw(normalized)
         fetched_identities.add(ident)
         row = by_identity.get(ident)
+        if row is None and not normalized.external_id:
+            sighted = by_loose_url.get(loose_url_identity(normalized.url))
+            if sighted is not None:
+                sighted_ident = identity_for_job(sighted)
+                if sighted_ident is not None:
+                    fetched_identities.add(sighted_ident)
+                _fill_blanks(sighted, normalized)
+                if not sighted.is_active and effective_is_active(sighted, True):
+                    sighted.is_active = True
+                    stats.reactivated += 1
+                stats.updated += 1
+                continue
         if row is None and normalized.external_id:
             row = by_bare_url.pop(_url_identity(normalized.url), None)
             if row is not None:
                 row.external_id = normalized.external_id
                 by_identity[ident] = row
         if row is None:
-            session.add(
-                Job(
-                    company_id=company.id,
-                    title=normalized.title,
-                    description=normalized.description,
-                    url=normalized.url,
-                    location=normalized.location,
-                    country=normalized.country,
-                    remote=normalized.remote,
-                    job_type=normalized.job_type,
-                    seniority=normalized.seniority,
-                    salary_min=normalized.salary_min,
-                    salary_max=normalized.salary_max,
-                    salary_currency=normalized.salary_currency,
-                    job_categories=normalized.job_categories,
-                    posted_date=normalized.posted_date,
-                    relevance_score=normalized.relevance_score,
-                    is_audio_related=normalized.is_audio_related,
-                    expires_date=None,
-                    is_active=True,
-                    external_id=normalized.external_id,
-                    source="scraper",
-                )
+            row = Job(
+                company_id=company.id,
+                title=normalized.title,
+                description=normalized.description,
+                url=normalized.url,
+                location=normalized.location,
+                country=normalized.country,
+                remote=normalized.remote,
+                job_type=normalized.job_type,
+                seniority=normalized.seniority,
+                salary_min=normalized.salary_min,
+                salary_max=normalized.salary_max,
+                salary_currency=normalized.salary_currency,
+                job_categories=normalized.job_categories,
+                posted_date=normalized.posted_date,
+                relevance_score=normalized.relevance_score,
+                is_audio_related=normalized.is_audio_related,
+                expires_date=None,
+                is_active=True,
+                external_id=normalized.external_id,
+                source="scraper",
             )
+            session.add(row)
+            by_identity[ident] = row
             stats.inserted += 1
             continue
 
