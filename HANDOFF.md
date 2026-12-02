@@ -824,6 +824,19 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-02, partial-scope sales cut, Jobvite ids, listing cookies** — Sales titles
+  (`SALES_TITLE`: sales, account manager/executive, business development, …) now score 0 at
+  `partial` companies unless the title itself is audio (Crestron, Garmin marine, ONErpm B2B
+  dropped; Sweetwater "Director of Sales - Home Audio" stays). Crestron set to `partial`
+  (manual). New `wp_category` reader lists WordPress posts in a category via
+  `/wp-json/wp/v2/posts?categories=` (Interfacio, an audio recruiter). Jobvite job ids with no
+  digit (`/job/oxRJAfwr`) were dropped by `_looks_like_job_detail_path`; `JOBVITE_DETAIL_RE`
+  accepts them (Music Tribe and Jackson Family Wines had missed jobs). The HTTP scraper now
+  uses one `requests.Session` per listing crawl, so cookie-paged boards (Taleo Business
+  Edition "next" links) work; per-thread sessions sent page 2 without the cookie → HTTP 500.
+  Lucid → Greenhouse `lucidmotors` with `q=` audio/acoustic/nvh/sound/speaker; added Caltech,
+  Jackson Family Wines, Scripps Research, MITRE (Phenom `keywords=acoustic`/`sonar`).
+
 - **2026-11-28, Workday outage, duplicates, two new readers** — The 08:00 cycle got non-JSON
   from Workday for 46 companies; the browser fallback re-added their jobs as empty rows
   (locale segment + `?q=` in the URL, no job id). `reconcile_company_jobs` now matches such
