@@ -5377,6 +5377,18 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "IMEG",
+    "careers_url": "https://wd1.myworkdaysite.com/recruiting/imeg/Imeg_Careers?q=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "ats_type": "workday",
+    "extra_careers_urls": [
+      "https://wd1.myworkdaysite.com/recruiting/imeg/Imeg_Careers?q=audio"
+    ],
+    "website_url": "https://www.imegcorp.com/"
+  },
+  {
     "name": "Immersive Audio",
     "careers_url": "https://www.immersiveaudio.com/lander",
     "category": "Gaming, VR & Immersive Audio",
@@ -9921,6 +9933,18 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Skyworks Solutions",
+    "careers_url": "https://careers.skyworksinc.com/search/?q=acoustic",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "ats_type": "successfactors",
+    "extra_careers_urls": [
+      "https://careers.skyworksinc.com/search/?q=audio"
+    ],
+    "website_url": "https://www.skyworksinc.com/"
   },
   {
     "name": "Slack Voice (Salesforce)",

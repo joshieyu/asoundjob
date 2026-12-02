@@ -21,6 +21,12 @@ URL_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+SITE_URL_PATTERN = re.compile(
+    r"^https?://(?P<dc>wd\d{1,3})\.myworkdaysite\.com(?:/[a-z]{2}-[a-z]{2})?"
+    r"/recruiting/(?P<tenant>[a-z0-9]{1,63})/(?P<site>[^/?#]{1,120})",
+    re.IGNORECASE,
+)
+
 HOST_WITH_DC_RE = re.compile(r"^[a-z0-9]{1,63}\.wd\d+$", re.IGNORECASE)
 LOCATION_COUNT_RE = re.compile(r"^\s{0,3}\d{1,4}\s{1,3}Locations?\s{0,3}$", re.IGNORECASE)
 MAX_EXTRA_LOCATIONS = 20
@@ -52,11 +58,11 @@ class WorkdayScraper(BaseScraper):
     def can_handle(self, company: Company) -> bool:
         if not company.careers_url:
             return False
-        return URL_PATTERN.match(company.careers_url.strip()) is not None
+        return match_board_url(company.careers_url) is not None
 
     @staticmethod
     def extract_slug(url: str) -> str | None:
-        match = URL_PATTERN.match(url.strip())
+        match = match_board_url(url)
         if not match:
             return None
         tenant = match.group("tenant")
@@ -96,7 +102,7 @@ class WorkdayScraper(BaseScraper):
             if not postings:
                 break
             for item in postings:
-                parsed = _parse_list_item(item, base, site)
+                parsed = _parse_list_item(item, base, site, tenant)
                 if parsed:
                     jobs.append(parsed)
             page_total = data.get("total", 0)
@@ -142,7 +148,21 @@ class WorkdayScraper(BaseScraper):
         await asyncio.gather(*(fetch_one(j) for j in fetch_list))
 
 
+def job_root(base: str, tenant: str, site: str) -> str:
+    if base.lower().endswith(".myworkdaysite.com"):
+        return f"{base}/recruiting/{tenant}/{site}"
+    return f"{base}/{site}"
+
+
+def match_board_url(url: str) -> re.Match[str] | None:
+    cleaned = url.strip()
+    return URL_PATTERN.match(cleaned) or SITE_URL_PATTERN.match(cleaned)
+
+
 def _build_base(url: str, host: str) -> str:
+    site_match = SITE_URL_PATTERN.match(url.strip())
+    if site_match:
+        return f"https://{site_match.group('dc').lower()}.myworkdaysite.com"
     m = re.match(
         r"^(https?://[a-z0-9]+\.wd\d+\.myworkdayjobs\.com)",
         url.strip(),
@@ -197,12 +217,14 @@ def _fetch_detail(
     return response.json()
 
 
-def _parse_list_item(item: dict[str, Any], base: str, site: str) -> RawJob | None:
+def _parse_list_item(
+    item: dict[str, Any], base: str, site: str, tenant: str = ""
+) -> RawJob | None:
     title = (item.get("title") or "").strip()
     external_path = item.get("externalPath") or ""
     if not title or not external_path:
         return None
-    url = f"{base}/{site}{external_path}"
+    url = f"{job_root(base, tenant, site)}{external_path}"
     job_type = _parse_time_type(item.get("timeType"))
     posted = _parse_relative_date(item.get("postedOn"))
     return RawJob(
