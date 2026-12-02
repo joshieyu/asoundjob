@@ -5478,6 +5478,15 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Interfacio",
+    "careers_url": "https://interfacio.com/category/jobs/",
+    "category": "Staffing & Recruiting Agencies",
+    "verified": true,
+    "source": "manual",
+    "website_url": "https://interfacio.com/",
+    "ats_type": "wp_category"
+  },
+  {
     "name": "Inventis",
     "careers_url": "https://inventis.it/it-it/soluzioni/medicina-del-lavoro",
     "category": "Hearing Aid & Hearing Tech",

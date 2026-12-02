@@ -1151,6 +1151,13 @@ AGENCY_SCOPE_CATEGORIES = frozenset({"Staffing & Recruiting Agencies"})
 
 SCOPE_THRESHOLDS = {"native": 45, "partial": 50, "all": 55}
 
+SALES_TITLE = re.compile(
+    r"\b(?:sales|account (?:manager|executive|director)|key accounts?|"
+    r"business development|territory manager|channel manager|"
+    r"partner manager|distributor manager)\b",
+    re.IGNORECASE,
+)
+
 
 SCRIPT_STYLE_RE = re.compile(r"<(script|style)[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL)
 
@@ -1375,6 +1382,9 @@ def score_relevance(
 
     if corporate and not title_strong:
         score -= 70
+
+    if audio_scope == "partial" and not title_strong and SALES_TITLE.search(title):
+        return 0, False
 
     if score <= 0:
         return 0, False

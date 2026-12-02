@@ -46,6 +46,7 @@ from scraper.scrapers.ats.teamtailor import TeamtailorScraper
 from scraper.scrapers.ats.ultipro import UltiproScraper
 from scraper.scrapers.ats.workable import WorkableScraper
 from scraper.scrapers.ats.workday import WorkdayScraper
+from scraper.scrapers.ats.wp_category import WpCategoryScraper
 from scraper.scrapers.ats_discovery import discover
 from scraper.scrapers.base import (
     RawJob,
@@ -110,6 +111,7 @@ class ScrapePipeline:
         self.jibe = JibeScraper(settings)
         self.jobsyn = JobsynScraper(settings)
         self.awsm = AwsmScraper(settings)
+        self.wp_category = WpCategoryScraper(settings)
         self.http = HttpScraper(settings)
         self.playwright: PlaywrightScraper | None = None
         self.stealth: PlaywrightScraper | None = None
@@ -146,6 +148,7 @@ class ScrapePipeline:
             "jibe": self.jibe,
             "jobsyn": self.jobsyn,
             "awsm": self.awsm,
+            "wp_category": self.wp_category,
         }
 
     def _playwright_scraper(self) -> PlaywrightScraper:
@@ -366,6 +369,7 @@ class ScrapePipeline:
             self.jibe,
             self.jobsyn,
             self.awsm,
+            self.wp_category,
         )
         for ats in ats_scrapers:
             if ats.can_handle(company):

@@ -506,8 +506,8 @@ class TestAudioRequirement(unittest.TestCase):
 
     def test_years_of_pro_audio_count(self) -> None:
         _, related = score_relevance(
-            "US Sales Manager, Texas",
-            self.role("5+ years of prior professional audio sales experience."),
+            "Product Specialist, Texas",
+            self.role("5+ years of prior professional audio experience."),
             [],
             "partial",
         )
