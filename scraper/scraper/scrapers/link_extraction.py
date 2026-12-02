@@ -19,6 +19,8 @@ JOB_HINT = re.compile(
 
 SLUG_BOARD_HOSTS = frozenset({"jobs.world.luccasoftware.com", "join.com"})
 
+JOBVITE_DETAIL_RE = re.compile(r"^jobs\.jobvite\.com/[\w-]{1,80}/job/[a-z0-9]{6,16}$")
+
 INNER_HEADING_TITLE_HOSTS = frozenset({"join.com", "metacareers.com", "pmygroup.com"})
 INNER_HEADING_TITLE_SUFFIXES = (
     ".jobs.personio.de",
@@ -1099,6 +1101,7 @@ def extract_job_links(html: str, base_url: str) -> list[RawJob]:
             or (title_attr and JOB_HINT.search(title_attr))
             or structural_job_hint
             or (same_page_anchor and base_has_job_hint)
+            or bool(JOBVITE_DETAIL_RE.match(parsed.netloc.lower() + path))
             or (
                 slug_board
                 and same_host

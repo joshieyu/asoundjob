@@ -2163,6 +2163,15 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Caltech",
+    "careers_url": "https://phf.tbe.taleo.net/phf03/ats/careers/v2/searchResults?org=CALTECH&cws=37",
+    "category": "Music Education Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.caltech.edu/"
+  },
+  {
     "name": "Cambridge Acoustics",
     "careers_url": "https://www.cambridgeacoustics.com/careers",
     "category": "Acoustic Consulting & Engineering",
@@ -5560,6 +5569,15 @@
     "scrape_method": "http"
   },
   {
+    "name": "Jackson Family Wines",
+    "careers_url": "https://jobs.jobvite.com/jacksonfamilywines",
+    "category": "Professional Audio & Live Sound",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.jacksonfamilywines.com/"
+  },
+  {
     "name": "Jaguar Land Rover",
     "careers_url": "https://careers.jaguarlandrover.com/",
     "category": "Automotive OEMs",
@@ -6453,11 +6471,12 @@
   },
   {
     "name": "Lucid Motors",
-    "careers_url": "https://lucidmotors.com/careers",
+    "careers_url": "https://job-boards.greenhouse.io/lucidmotors?q=audio&q=acoustic&q=nvh&q=sound&q=speaker",
     "category": "Automotive OEMs",
     "verified": true,
-    "source": "auto",
-    "scrape_method": "playwright"
+    "source": "manual",
+    "ats_type": "greenhouse",
+    "ats_slug": "lucidmotors"
   },
   {
     "name": "Lucid Technology",
@@ -7027,6 +7046,18 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "MITRE",
+    "careers_url": "https://careers.mitre.org/us/en/search-results?keywords=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "playwright",
+    "extra_careers_urls": [
+      "https://careers.mitre.org/us/en/search-results?keywords=sonar"
+    ],
+    "website_url": "https://www.mitre.org/"
   },
   {
     "name": "Mixcloud",
@@ -9606,6 +9637,15 @@
     "source": "manual",
     "scrape_method": "playwright",
     "scrape_blocked": true
+  },
+  {
+    "name": "Scripps Research",
+    "careers_url": "https://recruiting2.ultipro.com/SCR1003TSRI/JobBoard/98759e7d-7ede-4c0b-ac7b-2c6293c7b522",
+    "category": "Professional Audio & Live Sound",
+    "verified": true,
+    "source": "manual",
+    "ats_type": "ultipro",
+    "website_url": "https://www.scripps.edu/"
   },
   {
     "name": "sE Electronics",

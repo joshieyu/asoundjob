@@ -15,7 +15,7 @@ from scraper.scrapers.detail_enrichment import (
     description_is_thin,
     needs_detail,
 )
-from scraper.scrapers.fetch import fetch_html, fetch_page
+from scraper.scrapers.fetch import fetch_html, fetch_page, new_session
 from scraper.scrapers.pagination import collect_paginated
 from scraper.scrapers.pdf_description import enrich_pdf_jobs, is_pdf_url
 
@@ -38,13 +38,19 @@ class HttpScraper(BaseScraper):
         url = company.careers_url.strip()
 
         landed: list[str] = []
+        listing_session = new_session(self.settings)
 
         async def fetch(page_url: str) -> tuple[str, str]:
-            html, final_url = await asyncio.to_thread(fetch_page, page_url, self.settings)
+            html, final_url = await asyncio.to_thread(
+                fetch_page, page_url, self.settings, None, listing_session
+            )
             landed.append(final_url)
             return html, final_url
 
-        jobs, first_page_html = await collect_paginated(fetch, url)
+        try:
+            jobs, first_page_html = await collect_paginated(fetch, url)
+        finally:
+            listing_session.close()
         self._last_html = first_page_html
         if not jobs:
             raise ScrapeError("page loaded but no job links found")

@@ -13,17 +13,22 @@ from scraper.config import Settings
 _LOCAL = threading.local()
 
 
+def new_session(settings: Settings) -> requests.Session:
+    session = requests.Session()
+    session.headers.update(
+        {
+            "User-Agent": settings.user_agent,
+            "Accept": "application/json,text/html;q=0.9,*/*;q=0.8",
+            "Accept-Language": "en-US,en;q=0.9",
+        }
+    )
+    return session
+
+
 def _get_session(settings: Settings) -> requests.Session:
     session = getattr(_LOCAL, "session", None)
     if session is None:
-        session = requests.Session()
-        session.headers.update(
-            {
-                "User-Agent": settings.user_agent,
-                "Accept": "application/json,text/html;q=0.9,*/*;q=0.8",
-                "Accept-Language": "en-US,en;q=0.9",
-            }
-        )
+        session = new_session(settings)
         _LOCAL.session = session
     return session
 
@@ -43,9 +48,14 @@ def retry_on_timeout(call: Callable[[], T]) -> T:
 
 
 def _send(
-    method: str, url: str, settings: Settings, timeout: float | None, **kwargs: Any
+    method: str,
+    url: str,
+    settings: Settings,
+    timeout: float | None,
+    session: requests.Session | None = None,
+    **kwargs: Any,
 ) -> requests.Response:
-    session = _get_session(settings)
+    session = session or _get_session(settings)
     return retry_on_timeout(
         lambda: session.request(
             method, url, timeout=timeout or settings.request_timeout, **kwargs
@@ -87,9 +97,12 @@ def post_json(
 
 
 def fetch_page(
-    url: str, settings: Settings, timeout: float | None = None
+    url: str,
+    settings: Settings,
+    timeout: float | None = None,
+    session: requests.Session | None = None,
 ) -> tuple[str, str]:
-    response = _send("GET", url, settings, timeout)
+    response = _send("GET", url, settings, timeout, session)
     if response.status_code != 200:
         raise FetchError(f"HTTP {response.status_code} for {url}", response.status_code)
     return response.text, str(response.url or url)
