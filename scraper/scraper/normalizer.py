@@ -938,7 +938,8 @@ AUDIO_DESC_STRONG = re.compile(
     r"audio system|audio processing|audio quality|audio performance|"
     r"audio hardware|audio firmware|audio software|audio algorithm|"
     r"audio measurement|audio test|audio tuning|audio capture|"
-    r"audio product|audio device|audio engineering|audio design)\b",
+    r"audio product|audio device|audio engineering|audio design|"
+    r"juce|vst3?|aax|wasapi|core ?audio)\b",
     re.IGNORECASE,
 )
 

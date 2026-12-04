@@ -15,7 +15,7 @@ ATS_HOSTS = (
     "softgarden", "hrmdirect", "clearcompany.com", "paycor.com", "dayforce.com",
     "isolvedhire.com", "bullhorn", "myworkdaysite.com", "zohopublic", "recruitee",
     "jobs.gecareers", "eightfold", "hirehive", "workforcenow",
-    "welcomekit.co", "welcometothejungle.com",
+    "welcomekit.co", "welcometothejungle.com", "homerun.co",
 )
 
 CAREERS_VOCAB = re.compile(

@@ -26,6 +26,7 @@ from scraper.scrapers.ats.eightfold import EightfoldScraper
 from scraper.scrapers.ats.gibson import GibsonScraper
 from scraper.scrapers.ats.greenhouse import GreenhouseScraper
 from scraper.scrapers.ats.haileyhr import HaileyHrScraper
+from scraper.scrapers.ats.homerun import HomerunScraper
 from scraper.scrapers.ats.icims import IcimsScraper
 from scraper.scrapers.ats.jibe import JibeScraper
 from scraper.scrapers.ats.jobsyn import JobsynScraper
@@ -94,6 +95,7 @@ class ScrapePipeline:
         self.oracle = OracleScraper(settings)
         self.taleo = TaleoScraper(settings)
         self.teamtailor = TeamtailorScraper(settings)
+        self.homerun = HomerunScraper(settings)
         self.personio = PersonioScraper(settings)
         self.jtable = JTableScraper(settings)
         self.rippling = RipplingScraper(settings)
@@ -131,6 +133,7 @@ class ScrapePipeline:
             "oracle": self.oracle,
             "taleo": self.taleo,
             "teamtailor": self.teamtailor,
+            "homerun": self.homerun,
             "personio": self.personio,
             "jtable": self.jtable,
             "rippling": self.rippling,
@@ -350,6 +353,7 @@ class ScrapePipeline:
             self.oracle,
             self.taleo,
             self.teamtailor,
+            self.homerun,
             self.personio,
             self.jtable,
             self.rippling,

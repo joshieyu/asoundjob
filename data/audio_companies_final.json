@@ -745,6 +745,17 @@
     "priority": true
   },
   {
+    "name": "Apple Contingent Workforce",
+    "careers_url": "https://applecontingentworkforce.willhire.co/jobs/?keyword=audio",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://applecontingentworkforce.willhire.co/jobs/?keyword=sound"
+    ]
+  },
+  {
     "name": "Applied Acoustics Systems (AAS)",
     "careers_url": "https://www.applied-acoustics.com/careers",
     "category": "Audio Plugins & Virtual Instruments",
@@ -4650,6 +4661,16 @@
     "scrape_method": "playwright",
     "ats_type": "workday",
     "ats_slug": "goto.wd5/gotocareers"
+  },
+  {
+    "name": "Gradium",
+    "careers_url": "https://gradium.homerun.co/",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "ats_type": "homerun",
+    "ats_slug": "gradium"
   },
   {
     "name": "Grado Labs",
