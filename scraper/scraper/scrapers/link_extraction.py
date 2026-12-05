@@ -1169,6 +1169,20 @@ def same_page_external_id(title: str, taken: set[str]) -> str:
     return candidate
 
 
+SUMMARY_TITLE_CLASS_RE = re.compile(r"(?:^|[-_])title(?:$|[-_])", re.IGNORECASE)
+SUMMARY_PLACE_CLASS_RE = re.compile(r"(?:^|[-_])(?:city|locations?|place)(?:$|[-_])", re.IGNORECASE)
+
+
+def _summary_part(summary: Tag, pattern: re.Pattern[str]) -> Optional[str]:
+    for node in summary.find_all(True, limit=LOCATION_SCAN_LIMIT):
+        classes: list[str] = list(node.get("class") or [])
+        if any(pattern.search(str(name)) for name in classes):
+            text = _clean_text(node.get_text(" ", strip=True))
+            if text:
+                return text
+    return None
+
+
 def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
     base_parsed = urlparse(base_url)
     base_has_job_hint = bool(JOB_HINT.search(base_parsed.path.lower()))
@@ -1198,8 +1212,12 @@ def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
         if not ident:
             continue
 
-        raw_title = _clean_text(summary.get_text(" ", strip=True))
+        raw_title = _summary_part(summary, SUMMARY_TITLE_CLASS_RE) or _clean_text(
+            summary.get_text(" ", strip=True)
+        )
         title, job_type = _clean_job_title_and_type(raw_title)
+        place = _summary_part(summary, SUMMARY_PLACE_CLASS_RE)
+        location = clean_location_value(place) if place else None
 
         if len(title) < MIN_TITLE_LEN or len(title) > MAX_TITLE_LEN:
             continue
@@ -1234,6 +1252,7 @@ def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
                 url=url,
                 description=description or None,
                 job_type=job_type,
+                location=location,
                 external_id=same_page_external_id(title, taken_external_ids),
             )
         )

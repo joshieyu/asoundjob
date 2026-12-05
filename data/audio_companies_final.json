@@ -5425,11 +5425,11 @@
   },
   {
     "name": "IK Multimedia",
-    "careers_url": "https://www.ikmultimedia.com/careers/",
+    "careers_url": "https://ikmultimedia.com/en-us/pages/careers",
     "category": "Audio Plugins & Virtual Instruments",
     "verified": true,
     "open_application": true,
-    "source": "auto",
+    "source": "manual",
     "scrape_method": "playwright"
   },
   {

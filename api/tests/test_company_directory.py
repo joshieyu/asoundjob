@@ -312,10 +312,12 @@ class TestScrapeStatus(unittest.TestCase):
     def test_one_failed_check_still_counts_as_tracked(self) -> None:
         self.assertEqual(self.status(consecutive_failures=1), "tracked")
 
+    def test_open_applications_do_not_hide_a_tracked_board(self) -> None:
+        self.assertEqual(self.status(open_application=True), "tracked")
+
     def test_unverified_blocked_or_never_scraped_is_untracked(self) -> None:
         self.assertEqual(self.status(verified=False), "untracked")
         self.assertEqual(self.status(scrape_blocked=True), "untracked")
-        self.assertEqual(self.status(open_application=True), "untracked")
         self.assertEqual(self.status(careers_url=None), "untracked")
         self.assertEqual(self.status(last_scraped_at=None), "untracked")
 

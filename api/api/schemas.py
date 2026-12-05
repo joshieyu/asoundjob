@@ -148,7 +148,6 @@ class CompanyResponse(BaseModel):
         if (
             not self.verified
             or self.scrape_blocked
-            or self.open_application
             or not self.careers_url
             or self.last_scraped_at is None
         ):
