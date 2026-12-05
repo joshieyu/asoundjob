@@ -3502,6 +3502,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Dyson",
+    "careers_url": "https://dyson.wd3.myworkdayjobs.com/dyson_careers?q=acoustic",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://dyson.wd3.myworkdayjobs.com/dyson_careers?q=audio"
+    ]
+  },
+  {
     "name": "Dysonics",
     "careers_url": "https://www.dysonics.com/careers",
     "category": "Gaming, VR & Immersive Audio",
@@ -5217,6 +5228,14 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright"
+  },
+  {
+    "name": "Huawei Research Center Germany & Austria",
+    "careers_url": "https://huaweiresearchcentergermanyaustria.teamtailor.com/jobs",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
   },
   {
     "name": "Hugging Face Audio",
