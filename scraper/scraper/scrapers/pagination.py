@@ -26,7 +26,7 @@ ARIA_NEXT_RE = re.compile(
 CHEVRON_RE = r"(?:«|‹|»|›|<<|>>|<|>)"
 
 TEXT_NEXT_RE = re.compile(
-    rf"^(?:{CHEVRON_RE}\s+)?next(?:\s+page)?(?:\s+{CHEVRON_RE})?$"
+    rf"^(?:{CHEVRON_RE}\s+)?next(?:\s+(?:results\s+)?page)?(?:\s+{CHEVRON_RE})?$"
     rf"|^{CHEVRON_RE}$",
     re.IGNORECASE,
 )
@@ -35,6 +35,8 @@ CLASS_NEXT_RE = re.compile(
     r"pagination[\w-]{0,20}next|next[\w-]{0,10}(?:page|link)",
     re.IGNORECASE,
 )
+
+PATH_PAGE_RE = re.compile(r"/(?:page/)?\d{1,4}/?$", re.IGNORECASE)
 
 SHOW_MORE_RE = re.compile(
     r"^(?:(?:show|load|see|view)\s{1,3}(?:\d{1,4}\s{1,3})?|\d{1,4}\s{1,3})more"
@@ -112,6 +114,13 @@ def _same_or_descendant_path(path: str, base_path: str) -> bool:
     return candidate.startswith(base_path + "/")
 
 
+def _sibling_page_path(path: str, base_path: str) -> bool:
+    if not PATH_PAGE_RE.search(path) or not PATH_PAGE_RE.search(base_path):
+        return False
+    parent = PATH_PAGE_RE.sub("", path.rstrip("/").lower())
+    return bool(parent) and parent == PATH_PAGE_RE.sub("", base_path)
+
+
 def find_next_page(html: str, base_url: str) -> Optional[str]:
     soup = BeautifulSoup(html, "html.parser")
     link_base = resolve_document_base(soup, base_url)
@@ -129,9 +138,11 @@ def find_next_page(html: str, base_url: str) -> Optional[str]:
             continue
         if parsed.netloc.lower() != base_key[0]:
             continue
-        if not _same_or_descendant_path(parsed.path, base_key[1]):
+        if not _same_or_descendant_path(
+            parsed.path, base_key[1]
+        ) and not _sibling_page_path(parsed.path, base_key[1]):
             continue
-        if not parsed.query:
+        if not parsed.query and not PATH_PAGE_RE.search(parsed.path):
             continue
         candidate_key = _page_key(resolved)
         if candidate_key == base_key:

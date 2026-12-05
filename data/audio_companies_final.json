@@ -1353,6 +1353,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "BAE Systems",
+    "careers_url": "https://jobsearch.baesystems.com/search-and-apply?_search=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://jobsearch.baesystems.com/search-and-apply?_search=sonar"
+    ]
+  },
+  {
     "name": "Baidu (DuerOS)",
     "careers_url": "https://job-boards.greenhouse.io/baidu",
     "category": "Voice & Speech Technology",
@@ -2113,11 +2124,15 @@
   },
   {
     "name": "Buro Happold",
-    "careers_url": "https://www.burohappold.com/careers",
+    "careers_url": "https://vacancies.burohappold.com/jobs/",
     "category": "Acoustic Consulting & Engineering",
-    "verified": false,
-    "source": "auto",
-    "scrape_method": "http"
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://vacancies.burohappold.com/jobs/search/-1/11",
+      "https://vacancies.burohappold.com/jobs/search/-1/21"
+    ]
   },
   {
     "name": "BYD",
@@ -6499,11 +6514,11 @@
   },
   {
     "name": "Los Alamos National Laboratory",
-    "careers_url": "https://lanl.jobs/search/searchjobs?keyword=acoustic&keyword=vibration",
+    "careers_url": "https://lanl.jobs/search/searchresultslist?keyword=acoustic&keyword=acoustics&keyword=sonar",
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "jtable"
+    "ats_type": "results_list"
   },
   {
     "name": "Lotoo",
@@ -9997,6 +10012,17 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Singapore Institute of Technology",
+    "careers_url": "https://careers.singaporetech.edu.sg/search/?q=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://careers.singaporetech.edu.sg/search/?q=audio"
+    ]
   },
   {
     "name": "SiriusXM",

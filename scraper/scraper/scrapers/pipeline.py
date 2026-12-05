@@ -38,6 +38,7 @@ from scraper.scrapers.ats.paylocity import PaylocityScraper
 from scraper.scrapers.ats.personio import PersonioScraper
 from scraper.scrapers.ats.pinpoint import PinpointScraper
 from scraper.scrapers.ats.recruitee import RecruiteeScraper
+from scraper.scrapers.ats.results_list import ResultsListScraper
 from scraper.scrapers.ats.rippling import RipplingScraper
 from scraper.scrapers.ats.sigma import SigmaScraper
 from scraper.scrapers.ats.smartrecruiters import SmartRecruitersScraper
@@ -96,6 +97,7 @@ class ScrapePipeline:
         self.taleo = TaleoScraper(settings)
         self.teamtailor = TeamtailorScraper(settings)
         self.homerun = HomerunScraper(settings)
+        self.results_list = ResultsListScraper(settings)
         self.personio = PersonioScraper(settings)
         self.jtable = JTableScraper(settings)
         self.rippling = RipplingScraper(settings)
@@ -134,6 +136,7 @@ class ScrapePipeline:
             "taleo": self.taleo,
             "teamtailor": self.teamtailor,
             "homerun": self.homerun,
+            "results_list": self.results_list,
             "personio": self.personio,
             "jtable": self.jtable,
             "rippling": self.rippling,
@@ -354,6 +357,7 @@ class ScrapePipeline:
             self.taleo,
             self.teamtailor,
             self.homerun,
+            self.results_list,
             self.personio,
             self.jtable,
             self.rippling,

@@ -42,6 +42,9 @@ MAX_DETAIL_FETCHES = 150
 DETAIL_FETCH_CONCURRENCY = 8
 ENRICHMENT_BUDGET_FRACTION = 0.85
 
+DEFAULT_LOCALE = "en_US"
+LOCALE_RE = re.compile(r"[?&](?:amp;)?locale=(?P<locale>[a-z]{2}_[A-Z]{2})\b")
+
 EXTERNAL_ID_RE = re.compile(r"/(?P<id>\d{1,20})/?$")
 
 SUCCESSFACTORS_PAGE_MARKERS = frozenset(
@@ -79,7 +82,14 @@ class SuccessFactorsScraper(BaseScraper):
             page_jobs = parse_listing_page(html_text, origin)
             if not page_jobs:
                 if page_index == 0 and API_PAGE_MARKER in html_text.lower():
-                    api_jobs = await asyncio.to_thread(self._fetch_api, origin, query)
+                    locale = page_locale(html_text)
+                    api_jobs = await asyncio.to_thread(
+                        self._fetch_api, origin, query, locale
+                    )
+                    if not api_jobs and locale != DEFAULT_LOCALE:
+                        api_jobs = await asyncio.to_thread(
+                            self._fetch_api, origin, query, DEFAULT_LOCALE
+                        )
                     if api_jobs is not None:
                         jobs.extend(api_jobs)
                         break
@@ -115,13 +125,15 @@ class SuccessFactorsScraper(BaseScraper):
             )
         return jobs
 
-    def _fetch_api(self, origin: str, query: str) -> list[RawJob] | None:
+    def _fetch_api(
+        self, origin: str, query: str, locale: str = DEFAULT_LOCALE
+    ) -> list[RawJob] | None:
         url = API_URL.format(origin=origin)
         jobs: list[RawJob] = []
         seen: set[str] = set()
         for page_number in range(MAX_PAGES):
             body = {
-                "locale": "en_US",
+                "locale": locale,
                 "pageNumber": page_number,
                 "sortBy": "",
                 "keywords": query,
@@ -169,6 +181,11 @@ class SuccessFactorsScraper(BaseScraper):
                 return
         apply_detail(job, detail)
         counts["enriched"] += 1
+
+
+def page_locale(html_text: str) -> str:
+    match = LOCALE_RE.search(html_text)
+    return match.group("locale") if match else DEFAULT_LOCALE
 
 
 def _has_successfactors_marker(html_text: str) -> bool:
