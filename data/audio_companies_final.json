@@ -4470,6 +4470,14 @@
     "scrape_blocked": true
   },
   {
+    "name": "GE HealthCare",
+    "careers_url": "https://careers.gehealthcare.com/global/en/search-results?keywords=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "playwright"
+  },
+  {
     "name": "Gearbox Software",
     "careers_url": "https://www.gearboxsoftware.com/careers",
     "category": "Gaming, VR & Immersive Audio",
@@ -7967,6 +7975,14 @@
     "scrape_method": "http"
   },
   {
+    "name": "Nureva",
+    "careers_url": "https://nureva.bamboohr.com/careers",
+    "category": "Professional Audio & Live Sound",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
+  },
+  {
     "name": "NVIDIA",
     "careers_url": "https://www.nvidia.com/en-us/about-nvidia/careers/",
     "category": "Consumer Electronics & Tech",
@@ -8860,6 +8876,14 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "QTS Data Centers",
+    "careers_url": "https://careers.qtsdatacenters.com/us/en/search-results?keywords=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "playwright"
+  },
+  {
     "name": "Qu-Bit Electronix",
     "careers_url": "https://www.qubitelectronix.com/team",
     "category": "Electronic Musical Instruments",
@@ -8896,6 +8920,16 @@
     "priority": true,
     "ats_type": "eightfold",
     "ats_slug": "qualcomm.com"
+  },
+  {
+    "name": "Quantum Systems",
+    "careers_url": "https://career.quantum-systems.com/",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "ats_type": "recruitee",
+    "ats_slug": "quantumsystemsgmbh"
   },
   {
     "name": "Quest Global",
@@ -11151,6 +11185,17 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Teledyne FLIR",
+    "careers_url": "https://flir.wd1.myworkdayjobs.com/flircareers?q=acoustic",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://flir.wd1.myworkdayjobs.com/flircareers?q=sonar"
+    ]
   },
   {
     "name": "Telefunken Elektroakustik",
