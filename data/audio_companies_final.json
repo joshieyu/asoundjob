@@ -333,6 +333,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Airbus",
+    "careers_url": "https://ag.wd3.myworkdayjobs.com/Airbus?q=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://ag.wd3.myworkdayjobs.com/Airbus?q=acoustics"
+    ]
+  },
+  {
     "name": "Aisin AW",
     "careers_url": "https://www.aisin-aw.co.jp/en/careers",
     "category": "Car Audio",
@@ -8844,6 +8855,17 @@
     "ats_slug": "qualcomm.com"
   },
   {
+    "name": "Quest Global",
+    "careers_url": "https://careers.quest-global.com/global/en/search-results?keywords=audio",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "playwright",
+    "extra_careers_urls": [
+      "https://careers.quest-global.com/global/en/search-results?keywords=acoustic"
+    ]
+  },
+  {
     "name": "Questyle",
     "careers_url": "https://www.questyleaudio.com/pages/careers",
     "category": "Headphones & Personal Audio",
@@ -12677,6 +12699,19 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Zynga",
+    "careers_url": "https://job-boards.greenhouse.io/zyngacareers",
+    "category": "Gaming, VR & Immersive Audio",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "ats_type": "greenhouse",
+    "ats_slug": "zyngacareers",
+    "extra_careers_urls": [
+      "https://job-boards.greenhouse.io/zyngaearlycareers"
+    ]
   },
   {
     "name": "Zyphra",
