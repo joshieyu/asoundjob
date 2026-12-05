@@ -2059,10 +2059,17 @@ def describes_remote_role(description: str) -> bool:
     return False
 
 
+AVAILABLE_IN_LOCATIONS = re.compile(
+    r"^(?:available in \d{1,4} locations?\s{0,3}){1,4}$", re.IGNORECASE
+)
+
+
 def clean_location(location: str | None) -> Optional[str]:
     if not location:
         return None
     cleaned = re.sub(r"\s+", " ", location).strip(" ,;-")
+    if AVAILABLE_IN_LOCATIONS.match(cleaned):
+        return "Multiple locations"
     return cleaned or None
 
 
