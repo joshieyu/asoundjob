@@ -13,6 +13,10 @@ class AvailableInLocationsTest(unittest.TestCase):
         )
         self.assertEqual(clean_location("Available in 2 locations"), "Multiple locations")
 
+    def test_markup_is_dropped(self) -> None:
+        place = "Dorval, QC, CAN, H4S 1Y9"
+        self.assertEqual(clean_location(place + "<br/>"), place)
+
     def test_real_location_is_kept(self) -> None:
         place = "Bengaluru, Karnataka, India"
         self.assertEqual(clean_location(place), place)

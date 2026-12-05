@@ -21,7 +21,9 @@ SLUG_BOARD_HOSTS = frozenset({"jobs.world.luccasoftware.com", "join.com"})
 
 JOBVITE_DETAIL_RE = re.compile(r"^jobs\.jobvite\.com/[\w-]{1,80}/job/[a-z0-9]{6,16}$")
 
-INNER_HEADING_TITLE_HOSTS = frozenset({"join.com", "metacareers.com", "pmygroup.com"})
+INNER_HEADING_TITLE_HOSTS = frozenset(
+    {"join.com", "metacareers.com", "pmygroup.com", "careers.terracon.com"}
+)
 INNER_HEADING_TITLE_SUFFIXES = (
     ".jobs.personio.de",
     ".jobs.personio.com",

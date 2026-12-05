@@ -260,10 +260,10 @@
   },
   {
     "name": "AECOM",
-    "careers_url": "https://careers.aecom.com",
+    "careers_url": "https://careers.smartrecruiters.com/AECOM2?q=acoustic",
     "category": "Acoustic Consulting & Engineering",
-    "verified": false,
-    "source": "auto",
+    "verified": true,
+    "source": "manual",
     "scrape_method": "http"
   },
   {
@@ -1835,6 +1835,14 @@
     "category": "Professional Audio & Live Sound",
     "verified": false,
     "source": "auto",
+    "scrape_method": "http"
+  },
+  {
+    "name": "Bombardier",
+    "careers_url": "https://jobs.bombardier.com/search/?q=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
     "scrape_method": "http"
   },
   {
@@ -5670,6 +5678,14 @@
     "scrape_method": "http"
   },
   {
+    "name": "Jet Aviation",
+    "careers_url": "https://jobs.jetaviation.com/search/?q=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
+  },
+  {
     "name": "JH Audio",
     "careers_url": "https://www.jhaudio.com/pages/careers",
     "category": "Headphones & Personal Audio",
@@ -7964,6 +7980,14 @@
     "scrape_method": "http"
   },
   {
+    "name": "Oceaneering",
+    "careers_url": "https://ebfr.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1?keyword=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
+  },
+  {
     "name": "Octave Audio",
     "careers_url": "https://www.octaveaudio.de/en/careers",
     "category": "Hi-Fi & Consumer Speakers",
@@ -10058,6 +10082,14 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Smith Seckman Reid",
+    "careers_url": "https://gusea1p01.rec.pro.ukg.net/SMI1011SSRI/JobBoard/6c2be1d2-d622-4447-ad94-13b6b3d9d57a/",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
+  },
+  {
     "name": "SnoreLab",
     "careers_url": "https://www.snorelab.com/careers",
     "category": "Audio Health & Wellness",
@@ -11159,6 +11191,14 @@
     "scrape_method": "http"
   },
   {
+    "name": "Terracon",
+    "careers_url": "https://careers.terracon.com/search-jobs/acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http"
+  },
+  {
     "name": "Tesla",
     "careers_url": "https://www.tesla.com/careers/search/",
     "category": "Automotive OEMs",
@@ -11460,6 +11500,14 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Trane Technologies",
+    "careers_url": "https://careers.tranetechnologies.com/global/en/search-results?keywords=acoustic",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "playwright"
   },
   {
     "name": "Traxsource",

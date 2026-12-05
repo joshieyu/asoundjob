@@ -2067,7 +2067,7 @@ AVAILABLE_IN_LOCATIONS = re.compile(
 def clean_location(location: str | None) -> Optional[str]:
     if not location:
         return None
-    cleaned = re.sub(r"\s+", " ", location).strip(" ,;-")
+    cleaned = re.sub(r"\s+", " ", re.sub(r"<[^<>]{0,200}>", " ", location)).strip(" ,;-")
     if AVAILABLE_IN_LOCATIONS.match(cleaned):
         return "Multiple locations"
     return cleaned or None
