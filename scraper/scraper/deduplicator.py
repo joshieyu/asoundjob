@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date, timedelta
 from typing import Optional
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -76,7 +77,21 @@ def _fill_blanks(row: Job, normalized: NormalizedJob) -> None:
         row.salary_max = normalized.salary_max
         row.salary_currency = normalized.salary_currency
     if row.posted_date is None and normalized.posted_date is not None:
-        row.posted_date = normalized.posted_date
+        row.posted_date = settled_posted_date(row, normalized.posted_date)
+
+
+FIRST_SEEN_SLACK = timedelta(days=1)
+
+
+def settled_posted_date(row: Job, posted: date) -> date:
+    if row.created_at is None:
+        return posted
+    first_seen = row.created_at.date()
+    if posted <= first_seen + FIRST_SEEN_SLACK:
+        return posted
+    if row.posted_date is not None and row.posted_date <= first_seen + FIRST_SEEN_SLACK:
+        return row.posted_date
+    return first_seen
 
 
 def identity_for_raw(raw: RawJob | NormalizedJob) -> str:
@@ -219,7 +234,7 @@ def reconcile_company_jobs(
         row.relevance_score = normalized.relevance_score
         row.is_audio_related = effective_is_audio(row, normalized.is_audio_related)
         if normalized.posted_date is not None:
-            row.posted_date = normalized.posted_date
+            row.posted_date = settled_posted_date(row, normalized.posted_date)
         if not row.is_active and effective_is_active(row, True):
             row.is_active = True
             stats.reactivated += 1
