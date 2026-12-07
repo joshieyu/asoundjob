@@ -76,7 +76,11 @@
 
 	<p class="mt-1 text-meta text-muted">
 		{#if job.company}
-			<span class="font-semibold text-ink">{job.company.name}</span>
+			<a
+				href="/companies/{job.company.slug}"
+				class="font-semibold text-ink hover:text-accent hover:underline"
+				>{job.company.name}</a
+			>
 			<span aria-hidden="true"> · </span>
 		{/if}
 		{job.location ?? 'Location not listed'}{job.remote ? ' · Remote' : ''}

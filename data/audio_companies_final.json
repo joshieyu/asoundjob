@@ -4625,9 +4625,12 @@
   {
     "name": "GN Store Nord (ReSound/Jabra)",
     "careers_url": "https://gn.wd3.myworkdayjobs.com/GN-Careers",
+    "extra_careers_urls": [
+      "https://gngroup.wd502.myworkdayjobs.com/GN-Careers"
+    ],
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
-    "source": "auto",
+    "source": "manual",
     "scrape_method": "http"
   },
   {
