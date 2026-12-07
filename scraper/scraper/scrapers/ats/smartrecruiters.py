@@ -7,7 +7,15 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from scraper.countries import expand_ambiguous_country_code
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import extract_query, fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -27,13 +35,6 @@ MAX_PAGES = 50
 MAX_DETAIL_FETCHES = 100
 DETAIL_CONCURRENCY = 12
 ENRICHMENT_BUDGET_FRACTION = 0.85
-
-AUDIO_TITLE_RE = re.compile(
-    r"(audio|sound|acoustic|dsp|transducer|microphone|loudspeaker|speaker|"
-    r"headphone|noise|vibration|nvh|music|recording|mixing|mastering|"
-    r"live sound|foh|monitor|amplifier|codec|juce|plugin|synth)",
-    re.IGNORECASE,
-)
 
 
 class SmartRecruitersScraper(BaseScraper):
@@ -88,6 +89,8 @@ class SmartRecruitersScraper(BaseScraper):
             offset += len(content)
             if (isinstance(total, int) and offset >= total) or len(content) < PAGE_SIZE:
                 break
+        else:
+            mark_partial(f"smartrecruiters: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
     async def _fetch_descriptions(

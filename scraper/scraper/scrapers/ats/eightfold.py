@@ -13,6 +13,7 @@ from scraper.scrapers.base import (
     ScrapeError,
     company_budget,
     listing,
+    mark_partial,
 )
 from scraper.scrapers.fetch import FetchError, fetch_json, parse_date
 
@@ -165,6 +166,8 @@ class EightfoldScraper(BaseScraper):
             start += len(page_positions)
             if isinstance(count, int) and total_seen >= count:
                 break
+        else:
+            mark_partial(f"eightfold: hit MAX_PAGES={MAX_PAGES} cap")
 
         await self._enrich_descriptions(collected, host, domain, deadline)
         return collected

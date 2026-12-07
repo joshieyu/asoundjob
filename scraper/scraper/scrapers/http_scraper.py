@@ -118,22 +118,27 @@ def extract_description(html_text: str) -> Optional[str]:
         for tag in soup.find_all(tag_name):
             tag.decompose()
 
-    container = soup.find("main")
-    if container is None:
-        container = soup.find(True, attrs={"role": "main"})
-    if container is None:
-        container = soup.find("article")
-    if container is None:
-        container = _largest_text_div(soup)
-    if container is None:
-        container = soup.find("body")
-    if not isinstance(container, Tag):
-        return None
-
-    text = "\n".join(
-        line.strip() for line in container.get_text("\n", strip=True).splitlines() if line.strip()
-    )
-    return text or None
+    candidates: list[Optional[Tag]] = [
+        soup.find("main"),
+        soup.find(True, attrs={"role": "main"}),
+        soup.find("article"),
+        _largest_text_div(soup),
+        soup.find("body"),
+    ]
+    best = ""
+    for container in candidates:
+        if not isinstance(container, Tag):
+            continue
+        text = "\n".join(
+            line.strip()
+            for line in container.get_text("\n", strip=True).splitlines()
+            if line.strip()
+        )
+        if len(text) >= MIN_DESCRIPTION_CHARS:
+            return text
+        if len(text) > len(best):
+            best = text
+    return best or None
 
 
 def _largest_text_div(soup: BeautifulSoup) -> Optional[Tag]:

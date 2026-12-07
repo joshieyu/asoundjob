@@ -6,7 +6,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode, urlsplit
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing, mark_partial
 from scraper.scrapers.fetch import FetchError, fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -52,6 +52,7 @@ class AwsmScraper(BaseScraper):
             if not isinstance(payload, list) or len(payload) < PAGE_SIZE:
                 return jobs
         logger.info("awsm: hit MAX_PAGES=%d cap for %s, jobs may be truncated", MAX_PAGES, host)
+        mark_partial(f"awsm: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
 

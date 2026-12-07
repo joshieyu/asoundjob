@@ -6,6 +6,7 @@ import re
 from datetime import date, timedelta
 from time import monotonic
 from typing import TYPE_CHECKING, Any
+from urllib.parse import parse_qs, urlsplit
 
 from scraper.countries import detect_country
 from scraper.scrapers.base import (
@@ -14,6 +15,7 @@ from scraper.scrapers.base import (
     RawJob,
     company_budget,
     listing,
+    mark_partial,
 )
 from scraper.scrapers.fetch import (
     FetchError,
@@ -53,9 +55,45 @@ ENRICHMENT_BUDGET_FRACTION = 0.85
 AUDIO_TITLE_RE = re.compile(
     r"(audio|sound|acoustic|dsp|transducer|microphone|loudspeaker|speaker|"
     r"headphone|noise|vibration|nvh|music|recording|mixing|mastering|"
+    r"speech|voice|hearing|cochlear|sonar|ultrasound|signal\s+processing|"
+    r"spatial|immersive|dolby|broadcast|foley|dubbing|"
     r"live sound|foh|monitor|amplifier|codec|juce|plugin|synth)",
     re.IGNORECASE,
 )
+
+WORKDAY_FACET_KEYS = frozenset(
+    {
+        "locationCountry",
+        "locations",
+        "locationHierarchy1",
+        "locationHierarchy2",
+        "primaryLocation",
+        "jobFamilyGroup",
+        "jobFamily",
+        "timeType",
+        "workerSubType",
+        "remoteType",
+        "locationRemoteFlag",
+        "skills",
+        "distance",
+    }
+)
+WORKDAY_IGNORED_PARAMS = frozenset(
+    {
+        "q",
+        "searchtext",
+        "query",
+        "keywords",
+        "offset",
+        "limit",
+        "lang",
+        "locale",
+        "source",
+        "shared_id",
+        "referralcode",
+    }
+)
+WORKDAY_FACET_ID_RE = re.compile(r"^[0-9a-fA-F]{32}$")
 
 RELATIVE_DATE_RE = re.compile(
     r"posted\s{1,3}(?:(?P<today>today)|"
@@ -97,7 +135,8 @@ class WorkdayScraper(BaseScraper):
         tenant = host.split(".")[0]
         base = _build_base(company.careers_url or "", host)
         query = extract_query(company.careers_url or "")
-        jobs = await self._fetch_all(base, tenant, site, query)
+        facets = extract_facets(company.careers_url or "")
+        jobs = await self._fetch_all(base, tenant, site, query, facets)
         deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         should_fetch_details = company.audio_scope == "native"
         await self._fetch_descriptions(
@@ -106,13 +145,24 @@ class WorkdayScraper(BaseScraper):
         return jobs
 
     async def _fetch_all(
-        self, base: str, tenant: str, site: str, query: str = ""
+        self,
+        base: str,
+        tenant: str,
+        site: str,
+        query: str = "",
+        facets: dict[str, list[str]] | None = None,
     ) -> list[RawJob]:
         jobs = listing()
         offset = 0
         total: int | None = None
+        applied_facets = facets or {}
         for page_index in range(MAX_PAGES):
-            body = {**LIST_BODY, "offset": offset, "searchText": query}
+            body = {
+                **LIST_BODY,
+                "appliedFacets": applied_facets,
+                "offset": offset,
+                "searchText": query,
+            }
             url = f"{base}/wday/cxs/{tenant}/{site}/jobs"
             data = await asyncio.to_thread(
                 _post_json, url, body, self.settings
@@ -139,6 +189,7 @@ class WorkdayScraper(BaseScraper):
                     "workday: hit MAX_PAGES=%d cap for %s/%s, jobs may be truncated",
                     MAX_PAGES, tenant, site,
                 )
+                mark_partial(f"workday: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
     async def _fetch_descriptions(
@@ -197,6 +248,23 @@ def job_root(base: str, tenant: str, site: str) -> str:
 def match_board_url(url: str) -> re.Match[str] | None:
     cleaned = url.strip()
     return URL_PATTERN.match(cleaned) or SITE_URL_PATTERN.match(cleaned)
+
+
+def extract_facets(url: str) -> dict[str, list[str]]:
+    if not url:
+        return {}
+    params = parse_qs(urlsplit(url.strip()).query)
+    facets: dict[str, list[str]] = {}
+    for key, values in params.items():
+        lowered = key.lower()
+        if lowered in WORKDAY_IGNORED_PARAMS or lowered.startswith("utm_"):
+            continue
+        cleaned = [v.strip() for v in values if v and v.strip()]
+        if not cleaned:
+            continue
+        if key in WORKDAY_FACET_KEYS or all(WORKDAY_FACET_ID_RE.match(v) for v in cleaned):
+            facets[key] = cleaned
+    return facets
 
 
 def _build_base(url: str, host: str) -> str:

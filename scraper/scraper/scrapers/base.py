@@ -64,6 +64,15 @@ _LISTING: ContextVar[Optional[list[list[RawJob]]]] = ContextVar(
     "listing_progress", default=None
 )
 _LAST_HTML: ContextVar[Optional[str]] = ContextVar("last_html", default=None)
+_PARTIAL_REASONS: ContextVar[Optional[list[str]]] = ContextVar(
+    "partial_reasons", default=None
+)
+
+
+def mark_partial(reason: str) -> None:
+    reasons = _PARTIAL_REASONS.get()
+    if reasons is not None and reason not in reasons:
+        reasons.append(reason)
 
 
 def company_budget(settings: Settings, company: Company) -> float:
@@ -171,12 +180,23 @@ class BaseScraper(ABC):
         import time
 
         html_token = _LAST_HTML.set(None)
+        partial_reasons: list[str] = []
+        partial_token = _PARTIAL_REASONS.set(partial_reasons)
         result = ScrapeResult(company_id=company.id, method=self.name)
         started = time.monotonic()
         try:
             try:
                 result.jobs = await self.fetch_jobs(company)
                 result.success = True
+                if partial_reasons:
+                    result.partial = True
+                    result.error = "; ".join(partial_reasons)
+                    logger.info(
+                        "%s: %s partial (%s); deactivation suppressed",
+                        company.name,
+                        self.name,
+                        result.error,
+                    )
             except Exception as exc:
                 logger.warning(
                     "scraper=%s company=%s failed: %s", self.name, company.name, exc
@@ -198,4 +218,5 @@ class BaseScraper(ABC):
             result.duration = round(time.monotonic() - started, 2)
             return result
         finally:
+            _PARTIAL_REASONS.reset(partial_token)
             _LAST_HTML.reset(html_token)

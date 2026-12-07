@@ -9,7 +9,14 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_html
 from scraper.scrapers.link_extraction import extract_jsonld_jobs
 
@@ -85,6 +92,8 @@ class IcimsScraper(BaseScraper):
                 break
             seen_ids.update(j.external_id for j in new_jobs if j.external_id)
             jobs.extend(new_jobs)
+        else:
+            mark_partial(f"icims: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
     async def _fetch_descriptions(self, jobs: list[RawJob], deadline: float) -> None:

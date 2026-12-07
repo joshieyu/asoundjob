@@ -9,7 +9,13 @@ from typing import TYPE_CHECKING, Any
 import requests  # type: ignore[import-untyped]
 
 from scraper.countries import expand_ambiguous_country_code
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import FetchError, parse_date, retry_on_timeout
 
 if TYPE_CHECKING:
@@ -109,6 +115,7 @@ def fetch_board(
             total = data.get("maxCount")
             if not postings or (isinstance(total, int) and start >= total):
                 return jobs
+        mark_partial(f"dayforce: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
 

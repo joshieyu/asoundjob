@@ -8,7 +8,14 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, quote, urlparse
 
 from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -92,6 +99,9 @@ class OracleScraper(BaseScraper):
                 break
             if total is None and len(page_jobs) < PAGE_SIZE:
                 break
+        else:
+            logger.info("oracle: hit MAX_PAGES=%d cap for %s/%s", MAX_PAGES, host, site)
+            mark_partial(f"oracle: hit MAX_PAGES={MAX_PAGES} cap")
 
         deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         fetch_list = _prioritize_detail_jobs(jobs, MAX_DETAIL_FETCHES)

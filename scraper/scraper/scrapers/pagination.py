@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 from bs4 import BeautifulSoup, Tag
 
-from scraper.scrapers.base import RawJob, listing
+from scraper.scrapers.base import RawJob, listing, mark_partial
 from scraper.scrapers.link_extraction import (
     extract_accordion_jobs,
     extract_jobs,
@@ -176,8 +176,9 @@ FetchFn = Callable[[str], Awaitable[Union[str, Tuple[str, str]]]]
 async def collect_paginated(
     fetch: FetchFn,
     start_url: str,
-    max_pages: int = MAX_PAGES,
+    max_pages: Optional[int] = None,
 ) -> Tuple[List[RawJob], Optional[str]]:
+    limit = MAX_PAGES if max_pages is None else max_pages
     jobs: List[RawJob] = listing()
     seen_job_urls: Set[str] = set()
     visited_pages: Set[Tuple[str, str, str]] = {_page_key(start_url)}
@@ -185,7 +186,7 @@ async def collect_paginated(
     first_page_url = start_url
 
     url = start_url
-    for _ in range(max_pages):
+    for _ in range(limit):
         fetched = await fetch(url)
         html, page_url = fetched if isinstance(fetched, tuple) else (fetched, url)
         if first_page_html is None:
@@ -207,6 +208,8 @@ async def collect_paginated(
             break
         visited_pages.add(next_key)
         url = next_url
+    else:
+        mark_partial(f"hit max_pages={limit} cap")
 
     if not jobs and first_page_html is not None:
         jobs.extend(extract_accordion_jobs(first_page_html, first_page_url))

@@ -10,7 +10,14 @@ from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import FetchError, _send, fetch_html, parse_date
 
 if TYPE_CHECKING:
@@ -90,6 +97,9 @@ class TaleoScraper(BaseScraper):
                 break
             if not isinstance(total, int) and len(page_jobs) < effective_size:
                 break
+        else:
+            logger.info("taleo: hit MAX_PAGES=%d cap for %s/%s", MAX_PAGES, host, section)
+            mark_partial(f"taleo: hit MAX_PAGES={MAX_PAGES} cap")
 
         semaphore = asyncio.Semaphore(DETAIL_CONCURRENCY)
         await asyncio.gather(

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode, urlsplit
 
 from scraper.scrapers.ats.awsm import parse_jobs
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing, mark_partial
 from scraper.scrapers.fetch import FetchError, fetch_json
 
 if TYPE_CHECKING:
@@ -51,6 +51,7 @@ class WpCategoryScraper(BaseScraper):
             if not isinstance(payload, list) or len(payload) < PAGE_SIZE:
                 return jobs
         logger.info("wp_category: hit MAX_PAGES=%d cap for %s", MAX_PAGES, origin)
+        mark_partial(f"wp_category: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
 

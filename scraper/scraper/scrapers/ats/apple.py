@@ -10,7 +10,14 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, quote, urlsplit
 
 from scraper.countries import detect_country
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_html, parse_date
 
 if TYPE_CHECKING:
@@ -86,6 +93,9 @@ class AppleScraper(BaseScraper):
                 break
             if raw_count < PAGE_SIZE:
                 break
+        else:
+            logger.info("apple: hit MAX_PAGES=%d cap for term=%r", MAX_PAGES, term)
+            mark_partial(f"apple: hit MAX_PAGES={MAX_PAGES} cap")
 
         deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         semaphore = asyncio.Semaphore(DETAIL_FETCH_CONCURRENCY)

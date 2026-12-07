@@ -824,6 +824,21 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, scraper follow-ups (partial caps, UltiPro/SF/Workday/Playwright details)** —
+  Added `mark_partial()` `ContextVar` in `base.py` and wired all 20 `MAX_PAGES` loops
+  so page-cap truncation marks `result.partial=True` (suppressing false deactivation);
+  added UltiPro `OpportunityDetail` fetching (`CandidateOpportunityDetail` JSON via
+  `raw_decode` for full HTML descriptions, annual/hourly/`PayRange` salaries, and remote
+  flags); added SuccessFactors `/go/{board}/{id}` native pagination + `categoryId`,
+  prefixed `/hatci/search/` support for Hyundai, un-double-encoded `parse_api_jobs`
+  URLs (SIT `%28`), and `extract_description` fallback when `itemprop="description"` is
+  absent; added Workday URL facet forwarding (`appliedFacets`, e.g. Sky Studios
+  `locationCountry`) and expanded shared `AUDIO_TITLE_RE` (`speech`, `voice`, `hearing`,
+  `sonar`, `ultrasound`, `signal processing`, `broadcast`); added `extract_description`
+  (with thin-`<main>` fallback) and bounded Playwright browser detail rendering (shared
+  context, audio-prioritized, 3-failure abort) to `PlaywrightScraper` (recovering Meta,
+  Arup, Riedel, ESS Tech, SoundSense, COMSOL, SSL detail descriptions).
+
 - **2026-12-07, scraper codebase audit & fixes** — Fixed Greenhouse `decode_content`
   corrupting ~25% of HTML descriptions via `base64.b64decode` (63 corrupted rows in
   prod) and unescaped `&lt;` HTML; fixed `BaseScraper._last_html` concurrency race

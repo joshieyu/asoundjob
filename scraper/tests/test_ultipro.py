@@ -210,6 +210,14 @@ class TestFetchJobs(unittest.TestCase):
 
         self.scraper = UltiproScraper(load_settings())
         self.company = make_company(CAREERS_URL)
+        self._detail_patch = patch(
+            "scraper.scrapers.ats.ultipro.fetch_html",
+            return_value="<html></html>",
+        )
+        self._detail_patch.start()
+
+    def tearDown(self) -> None:
+        self._detail_patch.stop()
 
     def test_single_page(self) -> None:
         response = make_response([make_opportunity()], 1)

@@ -6,9 +6,15 @@ from time import monotonic
 from typing import Any, Optional
 from urllib.parse import urlparse
 
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget
-from scraper.scrapers.detail_enrichment import apply_structured_detail, needs_detail
+from scraper.scrapers.detail_enrichment import (
+    apply_structured_detail,
+    description_is_thin,
+    needs_detail,
+)
 from scraper.scrapers.fetch import fetch_html
+from scraper.scrapers.http_scraper import extract_description
 from scraper.scrapers.pagination import collect_paginated
 from scraper.scrapers.pdf_description import enrich_pdf_jobs, is_pdf_url
 
@@ -19,6 +25,11 @@ MIN_PDF_DESCRIPTION_CHARS = 200
 
 MAX_JSONLD_DETAIL_FETCHES = 60
 JSONLD_DETAIL_CONCURRENCY = 4
+MAX_BROWSER_DETAIL_FETCHES = 25
+BROWSER_DETAIL_CONCURRENCY = 2
+BROWSER_DETAIL_TIMEOUT_MS = 15000
+BROWSER_DETAIL_SETTLE_MS = 1500
+MAX_BROWSER_DETAIL_FAILURES = 3
 
 STEALTH_INIT_SCRIPT = """
 Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
@@ -132,6 +143,7 @@ class PlaywrightScraper(BaseScraper):
         self, jobs: list[RawJob], listing_url: str, deadline: float
     ) -> None:
         semaphore = asyncio.Semaphore(JSONLD_DETAIL_CONCURRENCY)
+        browser_candidates: list[RawJob] = []
 
         async def enrich(job: RawJob) -> None:
             async with semaphore:
@@ -141,17 +153,98 @@ class PlaywrightScraper(BaseScraper):
                     html = await asyncio.to_thread(fetch_html, job.url, self.settings)
                 except Exception as exc:
                     logger.warning("playwright: detail fetch failed for %s: %s", job.url, exc)
+                    browser_candidates.append(job)
                     return
             apply_structured_detail(job, html)
+            if description_is_thin(job):
+                body = extract_description(html)
+                if body and len(body) > len(job.description or ""):
+                    job.description = body
+            if description_is_thin(job):
+                browser_candidates.append(job)
 
-        candidates = [
+        all_candidates = [
             job
             for job in jobs
             if needs_detail(job)
             and not is_pdf_url(job.url)
             and not _same_page(job.url, listing_url)
-        ][:MAX_JSONLD_DETAIL_FETCHES]
+        ]
+        if len(all_candidates) > MAX_JSONLD_DETAIL_FETCHES:
+            audio = [j for j in all_candidates if AUDIO_TITLE_RE.search(j.title)]
+            rest = [j for j in all_candidates if not AUDIO_TITLE_RE.search(j.title)]
+            candidates = (audio + rest)[:MAX_JSONLD_DETAIL_FETCHES]
+        else:
+            candidates = all_candidates
         await asyncio.gather(*(enrich(job) for job in candidates))
+        if browser_candidates and self._browser is not None and monotonic() < deadline:
+            await self._enrich_via_browser(browser_candidates, deadline)
+
+    async def _enrich_via_browser(
+        self, jobs: list[RawJob], deadline: float
+    ) -> None:
+        if self._browser is None or not jobs:
+            return
+        audio = [j for j in jobs if AUDIO_TITLE_RE.search(j.title)]
+        rest = [j for j in jobs if not AUDIO_TITLE_RE.search(j.title)]
+        targets = (audio + rest)[:MAX_BROWSER_DETAIL_FETCHES]
+
+        context = await self._browser.new_context()
+        try:
+            if self.stealth:
+                await context.add_init_script(STEALTH_INIT_SCRIPT)
+            semaphore = asyncio.Semaphore(BROWSER_DETAIL_CONCURRENCY)
+            state = {"consecutive_failures": 0, "aborted": False}
+
+            async def render_one(job: RawJob) -> None:
+                async with semaphore:
+                    if state["aborted"] or monotonic() >= deadline:
+                        return
+                    html, status = await self._render_detail_page(context, job.url)
+                    if html is None or (status is not None and status >= 400):
+                        state["consecutive_failures"] += 1
+                        if state["consecutive_failures"] >= MAX_BROWSER_DETAIL_FAILURES:
+                            state["aborted"] = True
+                        return
+                    state["consecutive_failures"] = 0
+                apply_structured_detail(job, html)
+                if description_is_thin(job):
+                    body = extract_description(html)
+                    if body and len(body) > len(job.description or ""):
+                        job.description = body
+
+            await asyncio.gather(*(render_one(job) for job in targets))
+        finally:
+            try:
+                await context.close()
+            except Exception:
+                pass
+
+    async def _render_detail_page(
+        self, context: Any, url: str
+    ) -> tuple[Optional[str], Optional[int]]:
+        page = await context.new_page()
+        try:
+            timeout_ms = min(
+                int(self.settings.page_load_timeout * 1000),
+                BROWSER_DETAIL_TIMEOUT_MS,
+            )
+            response = await page.goto(
+                url, wait_until="domcontentloaded", timeout=timeout_ms
+            )
+            status = response.status if response is not None else None
+            if status is not None and status >= 400:
+                return None, status
+            await page.wait_for_timeout(BROWSER_DETAIL_SETTLE_MS)
+            return await page.content(), status
+        except Exception as exc:
+            logger.warning("playwright: browser detail fetch failed for %s: %s", url, exc)
+            return None, None
+        finally:
+            try:
+                await page.close()
+            except Exception:
+                pass
 
     async def close(self) -> None:
         if self._browser is not None:

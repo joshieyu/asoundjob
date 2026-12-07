@@ -6,13 +6,24 @@ import re
 from datetime import date, datetime
 from time import monotonic
 from typing import TYPE_CHECKING, Any, Optional
-from urllib.parse import parse_qs, quote, urljoin, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
-from scraper.scrapers.detail_enrichment import apply_structured_detail, microdata_location
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
+from scraper.scrapers.detail_enrichment import (
+    apply_structured_detail,
+    microdata_location,
+)
 from scraper.scrapers.fetch import FetchError, fetch_html, parse_date, post_json
+from scraper.scrapers.http_scraper import extract_description
 
 if TYPE_CHECKING:
     from scraper.models import Company
@@ -22,18 +33,31 @@ logger = logging.getLogger(__name__)
 URL_PATTERN = re.compile(
     r"^https?://(?P<host>[^/]{1,253})/"
     r"(?:search/?(?:\?[^\s]{0,2000})?"
-    r"|go/(?P<board>[A-Za-z0-9][A-Za-z0-9-]{0,98})/(?P<board_id>\d{1,20})/?)"
+    r"|go/(?P<board>[A-Za-z0-9][A-Za-z0-9_-]{0,98})/(?P<board_id>\d{1,20})/?(?:\?[^\s]{0,2000})?)"
     r"$",
     re.IGNORECASE,
 )
+
+PREFIXED_URL_PATTERN = re.compile(
+    r"^https?://(?P<host>[^/]{1,253})"
+    r"(?P<prefix>/[A-Za-z0-9_-]{1,64})/"
+    r"(?:search/?(?:\?[^\s]{0,2000})?"
+    r"|go/(?P<board>[A-Za-z0-9][A-Za-z0-9_-]{0,98})/(?P<board_id>\d{1,20})/?(?:\?[^\s]{0,2000})?)"
+    r"$",
+    re.IGNORECASE,
+)
+
+PREFIXED_HOSTS = frozenset({"careers-americas.hyundai.com"})
 
 JAVA_DATE_RE = re.compile(
     r"(?P<month>[A-Z][a-z]{2})\s{1,4}(?P<day>\d{1,2})\s{1,4}"
     r"\d{1,2}:\d{2}:\d{2}\s{1,4}[A-Za-z/_+-]{1,20}\s{1,4}(?P<year>\d{4})"
 )
 
-SEARCH_URL = "{origin}/search/?q={query}&startrow={startrow}"
-API_URL = "{origin}/services/recruiting/v1/jobs"
+SEARCH_URL = "{origin}{prefix}/search/?q={query}&startrow={startrow}"
+GO_URL = "{origin}{prefix}/go/{board}/{board_id}/"
+GO_PAGE_URL = "{origin}{prefix}/go/{board}/{board_id}/{startrow}/"
+API_URL = "{origin}{prefix}/services/recruiting/v1/jobs"
 API_PAGE_MARKER = "reactwidgetloader"
 
 PAGE_SIZE = 10
@@ -60,7 +84,11 @@ class SuccessFactorsScraper(BaseScraper):
             return True
         if not company.careers_url:
             return False
-        return URL_PATTERN.match(company.careers_url.strip()) is not None
+        cleaned = company.careers_url.strip()
+        if URL_PATTERN.match(cleaned) is not None:
+            return True
+        prefixed = PREFIXED_URL_PATTERN.match(cleaned)
+        return prefixed is not None and prefixed.group("host").lower() in PREFIXED_HOSTS
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
         start = monotonic()
@@ -70,25 +98,55 @@ class SuccessFactorsScraper(BaseScraper):
             raise ScrapeError(f"No successfactors host in {company.careers_url}")
         origin = f"{parsed.scheme}://{parsed.netloc}"
         query = (parse_qs(parsed.query).get("q") or [""])[0]
+        match = URL_PATTERN.match(careers_url)
+        prefix = ""
+        if match is None:
+            match = PREFIXED_URL_PATTERN.match(careers_url)
+            prefix = match.group("prefix") if match else ""
+        board = match.group("board") if match else None
+        board_id = match.group("board_id") if match else None
+        category_id = int(board_id) if board_id and board_id.isdigit() else 0
 
         jobs = listing()
         seen_keys: set[str] = set()
+        page_size = PAGE_SIZE
         for page_index in range(MAX_PAGES):
-            startrow = page_index * PAGE_SIZE
-            url = SEARCH_URL.format(
-                origin=origin, query=quote(query), startrow=startrow
-            )
+            startrow = page_index * page_size
+            if board and board_id:
+                url = (
+                    GO_URL.format(
+                        origin=origin, prefix=prefix, board=board, board_id=board_id
+                    )
+                    if page_index == 0
+                    else GO_PAGE_URL.format(
+                        origin=origin,
+                        prefix=prefix,
+                        board=board,
+                        board_id=board_id,
+                        startrow=startrow,
+                    )
+                )
+            else:
+                url = SEARCH_URL.format(
+                    origin=origin, prefix=prefix, query=quote(query), startrow=startrow
+                )
             html_text = await asyncio.to_thread(fetch_html, url, self.settings)
             page_jobs = parse_listing_page(html_text, origin)
             if not page_jobs:
                 if page_index == 0 and API_PAGE_MARKER in html_text.lower():
                     locale = page_locale(html_text)
                     api_jobs = await asyncio.to_thread(
-                        self._fetch_api, origin, query, locale, jobs
+                        self._fetch_api, origin, prefix, query, locale, jobs, category_id
                     )
                     if not api_jobs and locale != DEFAULT_LOCALE:
                         api_jobs = await asyncio.to_thread(
-                            self._fetch_api, origin, query, DEFAULT_LOCALE, jobs
+                            self._fetch_api,
+                            origin,
+                            prefix,
+                            query,
+                            DEFAULT_LOCALE,
+                            jobs,
+                            category_id,
                         )
                     break
                 if page_index == 0 and not _has_successfactors_marker(html_text):
@@ -96,14 +154,21 @@ class SuccessFactorsScraper(BaseScraper):
                         f"{origin} does not look like a SuccessFactors career site"
                     )
                 break
+            if page_index == 0 and board and board_id and len(page_jobs) > PAGE_SIZE:
+                page_size = len(page_jobs)
+            added = 0
             for job in page_jobs:
                 key = job.external_id or job.url
                 if key in seen_keys:
                     continue
                 seen_keys.add(key)
                 jobs.append(job)
-            if len(page_jobs) < PAGE_SIZE:
+                added += 1
+            if added == 0 or len(page_jobs) < page_size:
                 break
+        else:
+            logger.info("successfactors: hit MAX_PAGES=%d cap for %s", MAX_PAGES, origin)
+            mark_partial(f"successfactors: hit MAX_PAGES={MAX_PAGES} cap")
 
         deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         semaphore = asyncio.Semaphore(DETAIL_FETCH_CONCURRENCY)
@@ -126,11 +191,13 @@ class SuccessFactorsScraper(BaseScraper):
     def _fetch_api(
         self,
         origin: str,
-        query: str,
+        prefix: str = "",
+        query: str = "",
         locale: str = DEFAULT_LOCALE,
         collected: list[RawJob] | None = None,
+        category_id: int = 0,
     ) -> list[RawJob]:
-        url = API_URL.format(origin=origin)
+        url = API_URL.format(origin=origin, prefix=prefix)
         jobs: list[RawJob] = []
         seen: set[str] = set()
         for page_number in range(MAX_PAGES):
@@ -143,7 +210,7 @@ class SuccessFactorsScraper(BaseScraper):
                 "facetFilters": {},
                 "brand": "",
                 "skills": [],
-                "categoryId": 0,
+                "categoryId": category_id,
                 "alertId": "",
                 "rcmCandidateId": "",
             }
@@ -166,6 +233,9 @@ class SuccessFactorsScraper(BaseScraper):
             total = payload.get("totalJobs") if isinstance(payload, dict) else None
             if not new_jobs or not isinstance(total, int) or len(jobs) >= total:
                 break
+        else:
+            logger.info("successfactors: API hit MAX_PAGES=%d cap for %s", MAX_PAGES, origin)
+            mark_partial(f"successfactors: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
     async def _enrich_job(
@@ -189,6 +259,10 @@ class SuccessFactorsScraper(BaseScraper):
                 return
         apply_structured_detail(job, detail_html)
         apply_detail(job, detail)
+        if not job.description:
+            fallback = extract_description(detail_html)
+            if fallback:
+                job.description = fallback
         counts["enriched"] += 1
 
 
@@ -294,10 +368,11 @@ def parse_api_jobs(payload: Any, origin: str) -> list[RawJob] | None:
             continue
         locales = response.get("supportedLocales")
         locale = str(locales[0]) if isinstance(locales, list) and locales else "en_US"
+        encoded_title = quote(unquote(url_title), safe="/-")
         jobs.append(
             RawJob(
                 title=title,
-                url=f"{origin}/job/{quote(url_title)}/{job_id}-{locale}/",
+                url=f"{origin}/job/{encoded_title}/{job_id}-{locale}/",
                 external_id=job_id,
                 location=_api_location(response.get("jobLocationShort")),
                 posted_date=_api_date(response.get("unifiedStandardStart")),

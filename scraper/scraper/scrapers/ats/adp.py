@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from time import monotonic
 from typing import TYPE_CHECKING, Any
@@ -9,11 +10,19 @@ from urllib.parse import parse_qs, urlsplit
 from bs4 import BeautifulSoup
 
 from scraper.countries import expand_ambiguous_country_code
-from scraper.scrapers.base import BaseScraper, RawJob, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
+
+logger = logging.getLogger(__name__)
 
 CID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -99,6 +108,9 @@ class AdpScraper(BaseScraper):
                 break
             if not isinstance(total, int) and len(items) < PAGE_SIZE:
                 break
+        else:
+            logger.info("adp: hit MAX_PAGES=%d cap for cid=%s", MAX_PAGES, cid)
+            mark_partial(f"adp: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
     async def _fetch_descriptions(

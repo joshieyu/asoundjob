@@ -700,5 +700,373 @@ class TestAtsAuditFixes(unittest.TestCase):
         )
 
 
+def _make_company(
+    careers_url: str,
+    ats_type: str | None = None,
+    ats_slug: str | None = None,
+    audio_scope: str = "native",
+) -> Company:
+    return Company(
+        id=1,
+        name="Test Audio Co",
+        slug="test-audio-co",
+        category="Audio Hardware",
+        careers_url=careers_url,
+        ats_type=ats_type,
+        ats_slug=ats_slug,
+        audio_scope=audio_scope,
+        verified=True,
+    )
+
+
+class TestFollowUpAuditFixes(unittest.TestCase):
+    def test_mark_partial_sets_partial_on_max_pages_cap(self) -> None:
+        from scraper.scrapers.ats.ultipro import UltiproScraper
+
+        company = _make_company(
+            "https://recruiting2.ultipro.com/STA1003STARK/JobBoard/"
+            "a1b2c3d4-e5f6-4789-9abc-def012345678/",
+            ats_type="ultipro",
+        )
+        scraper = UltiproScraper(load_settings())
+
+        def fake_post_json(url, payload, settings):
+            skip = payload["opportunitySearch"]["Skip"]
+            return {
+                "opportunities": [
+                    {
+                        "Id": f"id-{skip}-{i}",
+                        "Title": f"Audio Role {skip}-{i}",
+                        "BriefDescription": "Short teaser",
+                    }
+                    for i in range(100)
+                ],
+                "totalCount": 5000,
+            }
+
+        with patch("scraper.scrapers.ats.ultipro.MAX_PAGES", 2), patch(
+            "scraper.scrapers.ats.ultipro.post_json", side_effect=fake_post_json
+        ), patch("scraper.scrapers.ats.ultipro.fetch_html", return_value="<html></html>"):
+            result = asyncio.run(scraper.scrape(company))
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.partial)
+        self.assertFalse(result.salvaged)
+        self.assertIn("MAX_PAGES=2", result.error or "")
+
+    def test_workday_max_pages_marks_partial_and_forwards_url_facets(self) -> None:
+        from scraper.scrapers.ats.workday import (
+            AUDIO_TITLE_RE,
+            WorkdayScraper,
+            extract_facets,
+        )
+
+        facets = extract_facets(
+            "https://sky.wd3.myworkdayjobs.com/en-US/sky_careers"
+            "?locationCountry=2e8c5034deb045d49315417c347472ca"
+            "&q=audio&utm_source=linkedin&source=careers"
+        )
+        self.assertEqual(
+            facets, {"locationCountry": ["2e8c5034deb045d49315417c347472ca"]}
+        )
+        self.assertIsNotNone(AUDIO_TITLE_RE.search("Senior Research Engineer for Speech Analysis"))
+        self.assertIsNotNone(AUDIO_TITLE_RE.search("Digital ASIC and Signal Processing Architect"))
+
+        company = _make_company(
+            "https://sky.wd3.myworkdayjobs.com/en-US/sky_careers"
+            "?locationCountry=2e8c5034deb045d49315417c347472ca",
+            ats_type="workday",
+            ats_slug="sky.wd3/sky_careers",
+        )
+        scraper = WorkdayScraper(load_settings())
+        captured_bodies: list[dict] = []
+
+        def fake_post(url, body, settings):
+            captured_bodies.append(body)
+            offset = body["offset"]
+            return {
+                "total": 100,
+                "jobPostings": [
+                    {"title": f"Role {offset + i}", "externalPath": f"/job/{offset + i}"}
+                    for i in range(20)
+                ],
+            }
+
+        with patch("scraper.scrapers.ats.workday.MAX_PAGES", 2), patch(
+            "scraper.scrapers.ats.workday._post_json", side_effect=fake_post
+        ), patch("scraper.scrapers.ats.workday._fetch_detail", return_value={}):
+            result = asyncio.run(scraper.scrape(company))
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.partial)
+        self.assertEqual(
+            captured_bodies[0]["appliedFacets"],
+            {"locationCountry": ["2e8c5034deb045d49315417c347472ca"]},
+        )
+
+    def test_pagination_max_pages_marks_partial(self) -> None:
+        from scraper.scrapers.http_scraper import HttpScraper
+
+        company = _make_company("https://example.com/careers")
+        scraper = HttpScraper(load_settings())
+
+        def fake_fetch_page(url, settings, headers=None, session=None):
+            page_num = 1 if "page=2" not in url else 2
+            html = (
+                f'<a href="/jobs/{page_num}">Audio Engineer {page_num}</a>'
+                f'<a rel="next" href="/careers?page={page_num + 1}">Next</a>'
+            )
+            return html, url
+
+        with patch("scraper.scrapers.pagination.MAX_PAGES", 2), patch(
+            "scraper.scrapers.http_scraper.fetch_page", side_effect=fake_fetch_page
+        ), patch("scraper.scrapers.http_scraper.fetch_html", return_value="<html></html>"):
+            result = asyncio.run(scraper.scrape(company))
+
+        self.assertTrue(result.success)
+        self.assertTrue(result.partial)
+        self.assertIn("max_pages=2", result.error or "")
+
+    def test_ultipro_opportunity_detail_extracts_description_salary_and_remote(self) -> None:
+        from scraper.scrapers.ats.ultipro import (
+            apply_opportunity_detail,
+            extract_opportunity_detail,
+        )
+
+        detail_json = {
+            "Description": "<p>Full acoustic design description " + ("x" * 900) + "</p>",
+            "CompensationAnnualMinimum": 115000.0,
+            "CompensationAnnualMaximum": 145000.0,
+            "CompensationCurrencyCode": "USD",
+            "JobLocationType": "Remote",
+            "FullTime": True,
+        }
+        html_doc = (
+            "<script>US.Opportunity.CandidateOpportunityDetail("
+            + json.dumps(detail_json)
+            + ");</script>"
+        )
+        extracted = extract_opportunity_detail(html_doc)
+        self.assertIsNotNone(extracted)
+        assert extracted is not None
+        job = RawJob(
+            title="Acoustic Engineer",
+            url="https://recruiting2.ultipro.com/T/JobBoard/B/OpportunityDetail?opportunityId=1",
+            description="Truncated teaser",
+        )
+        apply_opportunity_detail(job, extracted)
+        self.assertGreater(len(job.description or ""), 900)
+        self.assertEqual(
+            (job.salary_min, job.salary_max, job.salary_currency),
+            (115000, 145000, "USD"),
+        )
+        self.assertTrue(job.remote_hint)
+
+        hourly_job = RawJob(title="Audio Tech", url="https://example.com/2")
+        apply_opportunity_detail(
+            hourly_job,
+            {
+                "CompensationHourlyMinimum": 35.0,
+                "CompensationHourlyMaximum": 45.0,
+                "CompensationCurrencyCode": "CAD",
+            },
+        )
+        self.assertEqual(
+            (hourly_job.salary_min, hourly_job.salary_max, hourly_job.salary_currency),
+            (72800, 93600, "CAD"),
+        )
+
+    def test_successfactors_go_prefix_no_double_encode_and_fallback_desc(self) -> None:
+        from scraper.scrapers.ats.successfactors import SuccessFactorsScraper, parse_api_jobs
+
+        scraper = SuccessFactorsScraper(load_settings())
+        self.assertTrue(
+            scraper.can_handle(
+                _make_company("https://careers-americas.hyundai.com/hatci/search/?q=audio")
+            )
+        )
+        self.assertFalse(
+            scraper.can_handle(_make_company("https://www.tesla.com/careers/search/"))
+        )
+
+        api_jobs = parse_api_jobs(
+            {
+                "jobSearchResult": [
+                    {
+                        "response": {
+                            "id": "1095",
+                            "unifiedStandardTitle": "Research Fellow (Acoustical engineering)",
+                            "unifiedUrlTitle": "Research-Fellow-%28Acoustical-engineering%29-WX5",
+                            "supportedLocales": ["en_GB"],
+                        }
+                    }
+                ]
+            },
+            "https://careers.singaporetech.edu.sg",
+        )
+        self.assertIsNotNone(api_jobs)
+        assert api_jobs is not None
+        self.assertNotIn("%2528", api_jobs[0].url)
+        self.assertIn("%28Acoustical-engineering%29", api_jobs[0].url)
+
+        visited: list[str] = []
+
+        def fake_fetch(url, settings):
+            visited.append(url)
+            if "/go/All-Jobs/7865610/" in url and "/25/" not in url:
+                return (
+                    '<table><tr><td><a class="jobTitle-link" href="/job/Audio-Eng/123/">'
+                    "Audio Engineer</a></td></tr></table>"
+                )
+            body = "Detailed audio engineering role. " * 20
+            return f"<html><body><main>{body}</main></body></html>"
+
+        company = _make_company("https://careers.acer.com/go/All-Jobs/7865610/")
+        with patch("scraper.scrapers.ats.successfactors.fetch_html", side_effect=fake_fetch):
+            jobs = asyncio.run(scraper.fetch_jobs(company))
+        self.assertEqual(visited[0], "https://careers.acer.com/go/All-Jobs/7865610/")
+        self.assertEqual(len(jobs), 1)
+        self.assertGreater(len(jobs[0].description or ""), 200)
+
+    def test_playwright_html_body_and_browser_detail_fallbacks(self) -> None:
+        from scraper.scrapers.http_scraper import extract_description
+        from scraper.scrapers.playwright_scraper import PlaywrightScraper
+
+        tiny_main_html = (
+            "<html><body><main>Apply Now</main>"
+            "<div>" + ("Acoustic design and DSP modeling responsibilities. " * 15) + "</div>"
+            "</body></html>"
+        )
+        extracted = extract_description(tiny_main_html)
+        self.assertIsNotNone(extracted)
+        assert extracted is not None
+        self.assertGreater(len(extracted), 200)
+        self.assertIn("Acoustic design", extracted)
+
+        http_job = RawJob(
+            title="Acoustic Consultant",
+            url="https://jobs.arup.com/jobs/acoustic-consultant-1",
+        )
+        js_job = RawJob(
+            title="Audio Systems Researcher",
+            url="https://www.metacareers.com/profile/job_details/999",
+        )
+
+        class FakeResp:
+            def __init__(self, status: int) -> None:
+                self.status = status
+
+        class FakeDetailPage:
+            def __init__(self) -> None:
+                self.url = ""
+
+            async def goto(self, url, wait_until=None, timeout=None):
+                self.url = url
+                return FakeResp(200)
+
+            async def wait_for_timeout(self, ms):
+                return None
+
+            async def content(self):
+                return (
+                    '<script type="application/ld+json">'
+                    '{"@type":"JobPosting","title":"Audio Systems Researcher",'
+                    '"url":"https://www.metacareers.com/profile/job_details/999",'
+                    '"description":"' + ("Meta audio research role details. " * 15) + '",'
+                    '"jobLocation":{"@type":"Place","address":{"addressLocality":"Sunnyvale","addressRegion":"CA","addressCountry":"US"}}}'
+                    "</script>"
+                )
+
+            async def close(self):
+                return None
+
+        class FakeCtx:
+            async def add_init_script(self, s):
+                return None
+
+            async def new_page(self):
+                return FakeDetailPage()
+
+            async def close(self):
+                return None
+
+        class FakeB:
+            async def new_context(self):
+                return FakeCtx()
+
+        def fake_fetch_html(url, settings):
+            if "arup" in url:
+                return (
+                    "<html><body><main>"
+                    + ("Deliver architectural acoustics consulting across Europe. " * 10)
+                    + "</main></body></html>"
+                )
+            raise RuntimeError("HTTP 400")
+
+        async def run() -> None:
+            scraper = PlaywrightScraper(load_settings())
+            scraper._browser = FakeB()
+            await scraper._enrich_from_details(
+                [http_job, js_job],
+                "https://example.com/careers",
+                deadline=9999999999.0,
+            )
+
+        with patch("scraper.scrapers.playwright_scraper.fetch_html", side_effect=fake_fetch_html):
+            asyncio.run(run())
+
+        self.assertGreater(len(http_job.description or ""), 200)
+        self.assertIn("architectural acoustics", http_job.description or "")
+        self.assertGreater(len(js_job.description or ""), 200)
+        self.assertEqual(js_job.location, "Sunnyvale, CA, US")
+
+    def test_playwright_browser_detail_aborts_after_consecutive_blocks(self) -> None:
+        from scraper.scrapers.playwright_scraper import PlaywrightScraper
+
+        goto_calls: list[str] = []
+
+        class BlockedPage:
+            async def goto(self, url, wait_until=None, timeout=None):
+                goto_calls.append(url)
+                return SimpleNamespace(status=403)
+
+            async def wait_for_timeout(self, ms):
+                return None
+
+            async def content(self):
+                return "<html>Blocked</html>"
+
+            async def close(self):
+                return None
+
+        class BlockedCtx:
+            async def add_init_script(self, s):
+                return None
+
+            async def new_page(self):
+                return BlockedPage()
+
+            async def close(self):
+                return None
+
+        class BlockedB:
+            async def new_context(self):
+                return BlockedCtx()
+
+        jobs = [
+            RawJob(title=f"Audio Role {i}", url=f"https://blocked.example/job/{i}")
+            for i in range(10)
+        ]
+
+        async def run() -> None:
+            scraper = PlaywrightScraper(load_settings())
+            scraper._browser = BlockedB()
+            await scraper._enrich_via_browser(jobs, deadline=9999999999.0)
+
+        asyncio.run(run())
+        self.assertLessEqual(len(goto_calls), 4)
+        self.assertTrue(all(job.description is None for job in jobs))
+
+
 if __name__ == "__main__":
     unittest.main()

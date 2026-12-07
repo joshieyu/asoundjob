@@ -8,7 +8,14 @@ from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_html, fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -73,6 +80,8 @@ class AlignerrScraper(BaseScraper):
                 return rows
             if not isinstance(total, int) and len(batch) < PAGE_SIZE:
                 return rows
+        logger.info("alignerr: hit MAX_PAGES=%d cap for search=%r", MAX_PAGES, search)
+        mark_partial(f"alignerr: hit MAX_PAGES={MAX_PAGES} cap")
         return rows
 
     async def _describe(

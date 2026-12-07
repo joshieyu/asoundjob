@@ -8,7 +8,14 @@ from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    company_budget,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.detail_enrichment import apply_structured_detail, description_is_thin
 from scraper.scrapers.fetch import fetch_html, fetch_json, parse_date
 from scraper.scrapers.http_scraper import extract_description
@@ -73,6 +80,7 @@ class JTableScraper(BaseScraper):
             if not records or page * PAGE_SIZE + len(records) >= total:
                 return found
         logger.info("jtable: hit MAX_PAGES=%d for %s keyword=%r", MAX_PAGES, origin, keyword)
+        mark_partial(f"jtable: hit MAX_PAGES={MAX_PAGES} cap")
         return found
 
     async def _describe(

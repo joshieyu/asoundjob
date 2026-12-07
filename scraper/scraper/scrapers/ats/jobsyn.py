@@ -6,7 +6,13 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from scraper.countries import detect_country
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -81,6 +87,7 @@ class JobsynScraper(BaseScraper):
             "jobsyn: hit MAX_PAGES=%d cap for %s q=%r, jobs may be truncated",
             MAX_PAGES, host, query,
         )
+        mark_partial(f"jobsyn: hit MAX_PAGES={MAX_PAGES} cap")
 
 
 def normalize_host(url: str) -> str:

@@ -5,7 +5,13 @@ import logging
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
+from scraper.scrapers.base import (
+    BaseScraper,
+    RawJob,
+    ScrapeError,
+    listing,
+    mark_partial,
+)
 from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
@@ -67,6 +73,7 @@ class JibeScraper(BaseScraper):
                     "jibe: hit MAX_PAGES=%d cap for %s, jobs may be truncated",
                     MAX_PAGES, host,
                 )
+                mark_partial(f"jibe: hit MAX_PAGES={MAX_PAGES} cap")
         return jobs
 
 
