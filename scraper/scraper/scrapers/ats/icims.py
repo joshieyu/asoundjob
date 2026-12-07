@@ -5,7 +5,7 @@ import copy
 import re
 from time import monotonic
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from scraper.models import Company
 
 URL_PATTERN = re.compile(
-    r"^https?://(?P<slug>[a-z0-9-]+)\.icims\.com",
+    r"^https?://(?P<slug>[a-z0-9-]{1,63})\.icims\.com",
     re.IGNORECASE,
 )
 
@@ -26,7 +26,7 @@ JOB_PATH_RE = re.compile(r"^/jobs/(?P<id>\d{1,15})/[^/]{1,200}/job/?$", re.IGNOR
 DROP_QUERY_PARAMS = {"in_iframe", "hub"}
 REDIRECT_MARKER = "window.top.location.href"
 REDIRECT_URL_RE = re.compile(
-    r"window\.top\.location\.href\s*=\s*['\"](?P<url>[^'\"]{1,500})['\"]"
+    r"window\.top\.location\.href\s{0,5}=\s{0,5}['\"](?P<url>[^'\"]{1,500})['\"]"
 )
 EMPTY_BOARD_RE = re.compile(
     r"no jobs were found|no results found", re.IGNORECASE
@@ -35,6 +35,7 @@ SCREEN_READER_CLASSES = re.compile(r"sr-only|screen-reader|visually-hidden")
 PAGE_SIZE = 20
 MAX_PAGES = 20
 MAX_DETAIL_FETCHES = 250
+DETAIL_CONCURRENCY = 12
 ENRICHMENT_BUDGET_FRACTION = 0.85
 
 
@@ -66,7 +67,7 @@ class IcimsScraper(BaseScraper):
         for page in range(MAX_PAGES):
             url = LIST_URL.format(slug=slug, page=page)
             html_text = await asyncio.to_thread(fetch_html, url, self.settings)
-            page_jobs = parse_listing_page(html_text)
+            page_jobs = parse_listing_page(html_text, f"https://{slug}.icims.com")
             if not page_jobs:
                 target = redirect_target(html_text)
                 if target:
@@ -87,7 +88,7 @@ class IcimsScraper(BaseScraper):
         return jobs
 
     async def _fetch_descriptions(self, jobs: list[RawJob], deadline: float) -> None:
-        sem = asyncio.Semaphore(self.settings.http_concurrency)
+        sem = asyncio.Semaphore(min(self.settings.http_concurrency, DETAIL_CONCURRENCY))
 
         async def fetch_one(job: RawJob) -> None:
             async with sem:
@@ -103,9 +104,19 @@ class IcimsScraper(BaseScraper):
                 if not detail_jobs:
                     return
                 detail = detail_jobs[0]
-                job.description = detail.description
+                if detail.description:
+                    job.description = detail.description
                 job.location = detail.location or job.location
                 job.posted_date = detail.posted_date or job.posted_date
+                job.job_type = detail.job_type or job.job_type
+                if detail.remote_hint:
+                    job.remote_hint = True
+                if job.salary_min is None and job.salary_max is None and (
+                    detail.salary_min is not None or detail.salary_max is not None
+                ):
+                    job.salary_min = detail.salary_min
+                    job.salary_max = detail.salary_max
+                    job.salary_currency = detail.salary_currency
 
         await asyncio.gather(*(fetch_one(j) for j in jobs[:MAX_DETAIL_FETCHES]))
 
@@ -115,7 +126,7 @@ def detail_url(url: str) -> str:
     return f"{url}{separator}in_iframe=1"
 
 
-def parse_listing_page(html_text: str) -> list[RawJob]:
+def parse_listing_page(html_text: str, origin: str = "") -> list[RawJob]:
     soup = BeautifulSoup(html_text, "html.parser")
     jobs: list[RawJob] = []
     seen: set[str] = set()
@@ -123,6 +134,8 @@ def parse_listing_page(html_text: str) -> list[RawJob]:
         href = str(anchor["href"]).strip()
         if not href:
             continue
+        if origin and not urlsplit(href).scheme:
+            href = urljoin(origin, href)
         path = urlsplit(href).path
         match = JOB_PATH_RE.match(path)
         if not match:

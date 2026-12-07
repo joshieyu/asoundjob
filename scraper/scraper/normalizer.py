@@ -1404,15 +1404,18 @@ SALARY_RANGE_RE = re.compile(
     r"(?P<cur1>[$£€]|USD|EUR|GBP|CAD|AUD|CHF|SEK|NOK|DKK)?\s{0,3}"
     rf"(?P<a>{AMOUNT})\s{{0,3}}(?P<amult>[kK])?\s{{0,3}}"
     r"(?P<sep>[-–—~]|\bto\b|\band\b)\s{0,3}"
-    r"(?:USD|EUR|GBP)?\s{0,3}(?P<cur2>[$£€])?\s{0,3}"
+    r"(?P<cur2>[$£€]|USD|EUR|GBP|CAD|AUD|CHF|SEK|NOK|DKK)?\s{0,3}"
+    r"(?P<cur2sym>[$£€])?\s{0,3}"
     rf"(?P<b>{AMOUNT})\s{{0,3}}(?P<bmult>[kK])?"
     r"(?:\s{0,3}(?P<code>USD|EUR|GBP|CAD|AUD|CHF|SEK|NOK|DKK))?",
 )
 
 SALARY_SINGLE_RE = re.compile(
-    rf"(?P<cur>[$£€])\s{{0,3}}(?P<v>{AMOUNT})\s{{0,3}}(?P<mult>[kK])?"
+    r"(?:(?P<cur>[$£€]|USD|EUR|GBP|CAD|AUD|CHF|SEK|NOK|DKK)\s{0,3}"
+    r"(?:[$£€]\s{0,3})?)?"
+    rf"(?P<v>{AMOUNT})\s{{0,3}}(?P<mult>[kK])?"
     r"\s{0,3}(?P<plus>\+)?"
-    r"(?:\s{0,3}(?P<code>USD|EUR|GBP))?",
+    r"(?:\s{0,3}(?P<code>USD|EUR|GBP|CAD|AUD|CHF|SEK|NOK|DKK))?",
 )
 
 SALARY_LEAD_RE = re.compile(
@@ -1424,7 +1427,9 @@ SALARY_TRAIL_RE = re.compile(
     re.IGNORECASE,
 )
 SALARY_MONTHLY_RE = re.compile(
-    r"^\s{0,3}(?:[A-Z]{3}\s{0,3})?(?:/\s{0,3}(?:month|mo)\b|per\s{1,3}month|a\s{1,3}month|monthly)",
+    r"^\s{0,3}(?:[A-Z]{3}\s{0,3})?"
+    r"(?:/\s{0,3}(?:month|mo|week|wk|day)\b|per\s{1,3}(?:month|week|day)\b|"
+    r"a\s{1,3}(?:month|week|day)\b|monthly|weekly|daily)",
     re.IGNORECASE,
 )
 SALARY_INVISIBLE_RE = re.compile("[\ufeff\u200b\u200c\u200d\u2060]")
@@ -1944,11 +1949,17 @@ def parse_salary(text: str | None) -> tuple[Optional[int], Optional[int], Option
     if not text:
         return None, None, None
     plain = _salary_text(text)
+    rejected_spans: list[tuple[int, int]] = []
     for match in SALARY_RANGE_RE.finditer(plain):
+        if _is_monthly(match, plain):
+            rejected_spans.append((match.start(), match.end()))
+            continue
         found = _range_salary(match, plain)
         if found is not None:
             return found
     for match in SALARY_SINGLE_RE.finditer(plain):
+        if any(start <= match.start() < end for start, end in rejected_spans):
+            continue
         found = _single_salary(match, plain)
         if found is not None:
             return found
@@ -1960,16 +1971,20 @@ def _range_salary(
 ) -> tuple[Optional[int], Optional[int], Optional[str]] | None:
     if _is_monthly(match, text):
         return None
+    noise = text[max(0, match.start() - SALARY_NOISE_WINDOW):match.start()]
+    if SALARY_NOISE_RE.search(noise):
+        return None
+    cur2 = match.group("cur2") or match.group("cur2sym")
     has_context = bool(
         match.group("cur1")
-        or match.group("cur2")
+        or cur2
         or match.group("code")
         or match.group("amult")
         or match.group("bmult")
     )
     if not has_context and not _has_salary_lead(match, text):
         return None
-    if match.group("sep") == "and" and not (match.group("cur1") or match.group("cur2")):
+    if match.group("sep").lower() == "and" and not (match.group("cur1") or cur2):
         return None
     low = _parse_number(match.group("a"))
     high = _parse_number(match.group("b"))
@@ -1986,13 +2001,15 @@ def _range_salary(
     low = _annualize(low)
     high = _annualize(high)
     if _plausible_annual(low) and _plausible_annual(high) and high >= low:
-        return low, high, _resolve_currency(match.group("cur1"), match.group("code"))
+        return low, high, _resolve_currency(match.group("cur1") or cur2, match.group("code"))
     return None
 
 
 def _single_salary(
     match: re.Match[str], text: str
 ) -> tuple[Optional[int], Optional[int], Optional[str]] | None:
+    if not (match.group("cur") or match.group("code")):
+        return None
     if _is_monthly(match, text):
         return None
     trail = text[match.end():match.end() + SALARY_TRAIL_WINDOW]
@@ -2118,11 +2135,12 @@ class Normalizer:
         if self.valid_ids is not None:
             categories = [c for c in categories if c in self.valid_ids]
 
+        cleaned_desc = clean_description(raw.description)
         job_type = normalize_job_type(raw.job_type)
         if job_type is None:
             job_type = normalize_job_type(title)
-        if job_type is None and raw.description:
-            job_type = normalize_job_type(raw.description[:500])
+        if job_type is None and cleaned_desc:
+            job_type = normalize_job_type(cleaned_desc[:1000])
 
         location = clean_location(raw.location) or location_from_text(raw.description)
         return NormalizedJob(
@@ -2132,7 +2150,7 @@ class Normalizer:
             location=location,
             country=detect_country(location),
             description=raw.description,
-            remote=detect_remote(raw.location, title, raw.description) or raw.remote_hint,
+            remote=detect_remote(location, title, cleaned_desc) or raw.remote_hint,
             job_type=job_type,
             seniority=detect_seniority(title),
             salary_min=salary_min,

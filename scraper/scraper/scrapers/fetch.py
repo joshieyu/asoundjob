@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 from datetime import date, datetime, timezone
 from typing import Any, Callable, TypeVar
@@ -115,15 +116,33 @@ def fetch_html(url: str, settings: Settings, timeout: float | None = None) -> st
     return response.text
 
 
+_COMPACT_TZ_RE = re.compile(r"([+-]\d{2})(\d{2})$")
+_FRAC_SECONDS_RE = re.compile(r"\.(\d{1,12})")
+
+
+def _normalize_iso(text: str) -> str:
+    cleaned = text.strip()
+    if cleaned.endswith(("Z", "z")):
+        cleaned = cleaned[:-1] + "+00:00"
+    cleaned = _COMPACT_TZ_RE.sub(r"\1:\2", cleaned)
+    cleaned = _FRAC_SECONDS_RE.sub(lambda m: "." + m.group(1)[:6].ljust(6, "0"), cleaned)
+    return cleaned
+
+
 def parse_date(value: Any) -> date | None:
-    if value is None:
+    if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
         ts = value / 1000 if value > 1e11 else value
-        return datetime.fromtimestamp(ts, tz=timezone.utc).date()
-    text = str(value)
+        try:
+            return datetime.fromtimestamp(ts, tz=timezone.utc).date()
+        except (ValueError, OverflowError, OSError):
+            return None
+    text = str(value).strip()
+    if not text:
+        return None
     try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00")).date()
+        return datetime.fromisoformat(_normalize_iso(text)).date()
     except ValueError:
         return None
 

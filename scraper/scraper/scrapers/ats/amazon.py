@@ -4,10 +4,10 @@ import asyncio
 import re
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs, urlencode, urlparse
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse
 
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
-from scraper.scrapers.fetch import fetch_json
+from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
@@ -31,6 +31,8 @@ class AmazonScraper(BaseScraper):
     name = "amazon"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "amazon":
+            return True
         if not company.careers_url:
             return False
         return URL_PATTERN.match(company.careers_url.strip()) is not None
@@ -49,17 +51,21 @@ class AmazonScraper(BaseScraper):
         for page_index in range(MAX_PAGES):
             url = _search_url(query, offset)
             response = await asyncio.to_thread(fetch_json, url, self.settings)
-            if page_index == 0 and not isinstance(response, dict):
+            if not isinstance(response, dict) or response.get("error"):
                 raise ScrapeError(
-                    f"Unexpected amazon search response for base_query={query!r}"
+                    f"Unexpected amazon search response for base_query={query!r} page={page_index}"
                 )
-            page = response.get("jobs") if isinstance(response, dict) else None
-            if not isinstance(page, list) or not page:
+            page = response.get("jobs")
+            if not isinstance(page, list):
+                raise ScrapeError(
+                    f"Unexpected amazon jobs field for base_query={query!r} page={page_index}"
+                )
+            if not page:
                 break
             jobs.extend(page)
             collected.extend(parse_jobs(page))
-            page_hits = response.get("hits") if isinstance(response, dict) else None
-            if hits is None and page_hits:
+            page_hits = response.get("hits")
+            if hits is None and isinstance(page_hits, int) and page_hits:
                 hits = page_hits
             offset += len(page)
             if (hits is not None and offset >= hits) or len(page) < PAGE_SIZE:
@@ -94,18 +100,30 @@ def _parse_job(item: Any) -> RawJob | None:
         return None
     title = str(item.get("title") or "").strip()
     job_path = item.get("job_path")
-    if not title or not job_path:
+    if not title or not isinstance(job_path, str) or not job_path.strip():
         return None
     id_icims = item.get("id_icims")
     return RawJob(
         title=title,
-        url="https://www.amazon.jobs" + job_path,
+        url=urljoin("https://www.amazon.jobs", job_path.strip()),
         external_id=str(id_icims) if id_icims is not None else None,
-        location=item.get("normalized_location"),
+        location=_format_location(item),
         description=_build_description(item),
         job_type=_parse_job_type(item.get("job_schedule_type")),
         posted_date=_parse_posted_date(item.get("posted_date")),
     )
+
+
+def _format_location(item: dict[str, Any]) -> str | None:
+    primary = item.get("normalized_location")
+    if isinstance(primary, str) and primary.strip():
+        return primary.strip()
+    parts = [
+        str(item.get(field) or "").strip()
+        for field in ("city", "state", "country_code")
+        if item.get(field) and str(item.get(field) or "").strip()
+    ]
+    return ", ".join(dict.fromkeys(parts)) or None
 
 
 def _build_description(item: dict) -> str | None:
@@ -126,7 +144,8 @@ def _parse_job_type(value: Any) -> str | None:
 def _parse_posted_date(value: Any) -> date | None:
     if not value:
         return None
+    text = str(value).strip()
     try:
-        return datetime.strptime(str(value), POSTED_DATE_FORMAT).date()
+        return datetime.strptime(text, POSTED_DATE_FORMAT).date()
     except ValueError:
-        return None
+        return parse_date(text)

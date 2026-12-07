@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode, urlsplit
 
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
-from scraper.scrapers.fetch import fetch_json, parse_date
+from scraper.scrapers.fetch import FetchError, fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
@@ -41,7 +41,12 @@ class AwsmScraper(BaseScraper):
         jobs = listing()
         for page in range(1, MAX_PAGES + 1):
             url = build_api_url(host, page)
-            payload = await asyncio.to_thread(fetch_json, url, self.settings)
+            try:
+                payload = await asyncio.to_thread(fetch_json, url, self.settings)
+            except FetchError as exc:
+                if page > 1 and exc.status == 400:
+                    return jobs
+                raise
             page_jobs = parse_jobs(payload, url)
             jobs.extend(page_jobs)
             if not isinstance(payload, list) or len(payload) < PAGE_SIZE:

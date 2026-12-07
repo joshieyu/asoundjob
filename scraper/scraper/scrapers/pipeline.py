@@ -380,6 +380,8 @@ class ScrapePipeline:
             self.wp_category,
         )
         for ats in ats_scrapers:
+            if ats.name == company.ats_type:
+                continue
             if ats.can_handle(company):
                 result = await self._attempt(ats, company, self.http_semaphore, ats.name)
                 if result.success:
@@ -476,60 +478,61 @@ class ScrapePipeline:
         findings = discover(html, company.careers_url or "")
         if not findings:
             return
-        ats_type, ats_slug = findings[0]
-        if overwrite and (ats_type, ats_slug) == (company.ats_type, company.ats_slug):
-            return
-        if self._board_claimed_elsewhere(company.id, ats_type, ats_slug):
-            logger.info(
-                "skipping ATS %s slug=%s for company_id=%s: claimed by another company",
-                ats_type,
-                ats_slug,
-                company.id,
+        for ats_type, ats_slug in findings[:5]:
+            if overwrite and (ats_type, ats_slug) == (company.ats_type, company.ats_slug):
+                continue
+            if self._board_claimed_elsewhere(company.id, ats_type, ats_slug):
+                logger.info(
+                    "skipping ATS %s slug=%s for company_id=%s: claimed by another company",
+                    ats_type,
+                    ats_slug,
+                    company.id,
+                )
+                continue
+            if not ats_slug.strip():
+                logger.info(
+                    "skipping ATS %s for company_id=%s: discovered slug is empty",
+                    ats_type,
+                    company.id,
+                )
+                continue
+            scraper = self._ats_map.get(ats_type)
+            if scraper is None:
+                logger.info(
+                    "skipping ATS %s slug=%s for company_id=%s: no scraper registered",
+                    ats_type,
+                    ats_slug,
+                    company.id,
+                )
+                continue
+            probe = Company(
+                id=company.id,
+                name=company.name,
+                slug=company.slug,
+                category=company.category,
+                careers_url=company.careers_url,
+                website_url=company.website_url,
+                verified=company.verified,
+                source=company.source,
+                scrape_method=company.scrape_method,
+                audio_scope=company.audio_scope,
+                ats_type=ats_type,
+                ats_slug=ats_slug,
             )
-            return
-        if not ats_slug.strip():
-            logger.info(
-                "skipping ATS %s for company_id=%s: discovered slug is empty",
-                ats_type,
-                company.id,
+            result = await self._attempt(
+                scraper, probe, self.http_semaphore, f"{DISCOVERY_VERIFY_LABEL}:{ats_type}"
             )
+            if not result.success or not result.jobs:
+                logger.info(
+                    "skipping ATS %s slug=%s for company_id=%s: verification failed (%s)",
+                    ats_type,
+                    ats_slug,
+                    company.id,
+                    result.error,
+                )
+                continue
+            self._persist_ats_discovery(company.id, ats_type, ats_slug, overwrite)
             return
-        scraper = self._ats_map.get(ats_type)
-        if scraper is None:
-            logger.info(
-                "skipping ATS %s slug=%s for company_id=%s: no scraper registered",
-                ats_type,
-                ats_slug,
-                company.id,
-            )
-            return
-        probe = Company(
-            id=company.id,
-            name=company.name,
-            slug=company.slug,
-            category=company.category,
-            careers_url=company.careers_url,
-            website_url=company.website_url,
-            verified=company.verified,
-            source=company.source,
-            scrape_method=company.scrape_method,
-            audio_scope=company.audio_scope,
-            ats_type=ats_type,
-            ats_slug=ats_slug,
-        )
-        result = await self._attempt(
-            scraper, probe, self.http_semaphore, f"{DISCOVERY_VERIFY_LABEL}:{ats_type}"
-        )
-        if not result.success or not result.jobs:
-            logger.info(
-                "skipping ATS %s slug=%s for company_id=%s: verification failed (%s)",
-                ats_type,
-                ats_slug,
-                company.id,
-                result.error,
-            )
-            return
-        self._persist_ats_discovery(company.id, ats_type, ats_slug, overwrite)
 
     def _board_claimed_elsewhere(
         self, company_id: int, ats_type: str, ats_slug: str

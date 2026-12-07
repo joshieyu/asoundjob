@@ -824,6 +824,28 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, scraper codebase audit & fixes** — Fixed Greenhouse `decode_content`
+  corrupting ~25% of HTML descriptions via `base64.b64decode` (63 corrupted rows in
+  prod) and unescaped `&lt;` HTML; fixed `BaseScraper._last_html` concurrency race
+  with a `ContextVar`; fixed Python 3.9 `parse_date` for compact `+0000` offsets
+  (all 25 Jibe board rows lacked `posted_date`) and fractional seconds; fixed
+  `countries.py` (`New South Wales, Australia` collided with `wales`, Canadian
+  provinces before `CA`, `Vancouver, WA`, added Iceland + audio-hub cities, expanded
+  ambiguous ISO country codes in JSON-LD/microdata/SmartRecruiters/Lever/ADP/Paylocity/Dayforce);
+  extracted JSON-LD `baseSalary`, `jobLocationType: TELECOMMUTE`, and `applicantLocationRequirements`;
+  fixed `parse_salary` rejected-range fallthrough (`per day`/`per week` and noise-prefixed ranges)
+  plus `CAD`/`EUR`/`CHF` single/range parsing; added session reuse, 429 handling,
+  enrichment budgets, and `listing()` salvage across Workday, Oracle, ResultsList,
+  Jobsyn, Workable, BambooHR, SmartRecruiters, ADP, Alignerr, Dayforce, and generic
+  pagination; added detail `startDate`/`timeType`/`remoteType` in Workday, JSON-LD
+  `job_type` in iCIMS, `published_at`+compensation in Pinpoint, `salary` in Workable,
+  `additionalInformation` in SmartRecruiters, `requirements`+salary in Recruitee,
+  `countryName` in Apple, `postalAddress`+`secondaryLocations`+remote in Ashby,
+  `country`+remote+`salaryDescription` in Lever, `state`+detail fields in BambooHR;
+  stopped silent `trust_empty=True` deactivations on malformed/error payloads across
+  SuccessFactors, Workable, Apple, Greenhouse, Amazon, Ashby, ADP, Eightfold, UltiPro,
+  Taleo (`pageSize`), and WordPress 100-post pagination (`awsm`, `wp_category`).
+
 - **2026-12-02, partial-scope sales cut, Jobvite ids, listing cookies** — Sales titles
   (`SALES_TITLE`: sales, account manager/executive, business development, …) now score 0 at
   `partial` companies unless the title itself is audio (Crestron, Garmin marine, ONErpm B2B

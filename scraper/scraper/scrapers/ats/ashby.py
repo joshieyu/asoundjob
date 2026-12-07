@@ -4,6 +4,7 @@ import asyncio
 import re
 from typing import TYPE_CHECKING, Any
 
+from scraper.countries import detect_country
 from scraper.scrapers.base import BaseScraper, RawJob
 from scraper.scrapers.fetch import fetch_json, parse_date
 from scraper.scrapers.keyword_scope import scope_to_keywords
@@ -12,7 +13,7 @@ if TYPE_CHECKING:
     from scraper.models import Company
 
 URL_PATTERN = re.compile(
-    r"^https?://jobs\.ashbyhq\.com/(?P<slug>[^/?#]+)",
+    r"^https?://jobs\.ashbyhq\.com/(?P<slug>[^/?#]{1,120})",
     re.IGNORECASE,
 )
 
@@ -25,6 +26,8 @@ class AshbyScraper(BaseScraper):
     name = "ashby"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "ashby":
+            return True
         if not company.careers_url:
             return False
         return URL_PATTERN.match(company.careers_url.strip()) is not None
@@ -47,25 +50,29 @@ class AshbyScraper(BaseScraper):
 def parse_jobs(data: Any) -> list[RawJob]:
     if not isinstance(data, dict):
         raise ValueError("Unexpected ashby payload: expected a dict")
-    jobs_raw = data.get("jobs") or data.get("jobBoard") or []
+    if "jobs" in data:
+        jobs_raw = data["jobs"]
+    elif "jobBoard" in data:
+        jobs_raw = data["jobBoard"]
+    else:
+        raise ValueError("Unexpected ashby payload: missing jobs field")
     if not isinstance(jobs_raw, list):
         raise ValueError("Unexpected ashby jobs field: expected a list")
     jobs: list[RawJob] = []
     for item in jobs_raw:
+        if not isinstance(item, dict):
+            continue
         title = (item.get("title") or "").strip()
         url = item.get("jobUrl") or item.get("url") or ""
         if not title or not url:
             continue
-        location_obj = item.get("location") or {}
-        location = None
-        if isinstance(location_obj, str):
-            location = location_obj
-        elif isinstance(location_obj, dict):
-            location = location_obj.get("name") or location_obj.get("city")
+        location = _format_location(item)
         emp_type = item.get("employmentType")
         job_type = _normalize_employment_type(emp_type)
         description = item.get("descriptionHtml") or item.get("descriptionPlain")
         salary_min, salary_max, currency = compensation(item.get("compensation"))
+        workplace = str(item.get("workplaceType") or "").strip().lower()
+        remote = bool(item.get("isRemote")) or workplace == "remote"
         jobs.append(
             RawJob(
                 title=title,
@@ -75,12 +82,53 @@ def parse_jobs(data: Any) -> list[RawJob]:
                 description=description,
                 job_type=job_type,
                 posted_date=parse_date(item.get("publishedAt")),
+                remote_hint=remote,
                 salary_min=salary_min,
                 salary_max=salary_max,
                 salary_currency=currency,
             )
         )
     return jobs
+
+
+def _postal_location(address: Any) -> str | None:
+    if not isinstance(address, dict):
+        return None
+    postal = address.get("postalAddress")
+    if not isinstance(postal, dict):
+        return None
+    parts = [
+        str(postal.get(k) or "").strip()
+        for k in ("addressLocality", "addressRegion", "addressCountry")
+        if postal.get(k)
+    ]
+    return ", ".join(p for p in parts if p) or None
+
+
+def _format_location(item: dict[str, Any]) -> str | None:
+    location_obj = item.get("location")
+    primary: str | None = None
+    if isinstance(location_obj, str):
+        primary = location_obj.strip() or None
+    elif isinstance(location_obj, dict):
+        raw = location_obj.get("name") or location_obj.get("city")
+        primary = str(raw).strip() if raw else None
+    postal = _postal_location(item.get("address"))
+    if postal and (not primary or detect_country(primary) is None):
+        primary = postal
+    places: list[str] = [primary] if primary else []
+    secondary = item.get("secondaryLocations")
+    if isinstance(secondary, list):
+        for entry in secondary[:20]:
+            if not isinstance(entry, dict):
+                continue
+            loc = str(entry.get("location") or "").strip()
+            sec_postal = _postal_location(entry.get("address"))
+            if sec_postal and (not loc or detect_country(loc) is None):
+                loc = sec_postal
+            if loc and loc not in places:
+                places.append(loc)
+    return "; ".join(places) or None
 
 
 def compensation(value: Any) -> tuple[int | None, int | None, str | None]:
@@ -134,6 +182,6 @@ def _normalize_employment_type(value: str | None) -> str | None:
         "part-time": "part-time",
         "contract": "contract",
         "internship": "internship",
-        "temporary": "contract",
+        "temporary": "temporary",
     }
     return mapping.get(lower, lower.replace(" ", "-"))

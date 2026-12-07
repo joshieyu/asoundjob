@@ -8,7 +8,7 @@ from urllib.parse import urlencode, urlsplit
 
 from scraper.scrapers.ats.awsm import parse_jobs
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
-from scraper.scrapers.fetch import fetch_json
+from scraper.scrapers.fetch import FetchError, fetch_json
 
 if TYPE_CHECKING:
     from scraper.models import Company
@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 CATEGORY_PATH_RE = re.compile(r"^/category/(?:[\w-]{1,80}/){0,4}?([\w-]{1,80})/?$")
 PAGE_SIZE = 100
 MAX_PAGES = 5
-POST_FIELDS = "id,date,date_gmt,link,title,content"
+POST_FIELDS = "id,date,date_gmt,link,title,content,class_list"
 
 
 class WpCategoryScraper(BaseScraper):
@@ -41,7 +41,12 @@ class WpCategoryScraper(BaseScraper):
         jobs = listing()
         for page in range(1, MAX_PAGES + 1):
             url = posts_url(origin, category_id, page)
-            payload = await asyncio.to_thread(fetch_json, url, self.settings)
+            try:
+                payload = await asyncio.to_thread(fetch_json, url, self.settings)
+            except FetchError as exc:
+                if page > 1 and exc.status == 400:
+                    return jobs
+                raise
             jobs.extend(parse_jobs(payload, url))
             if not isinstance(payload, list) or len(payload) < PAGE_SIZE:
                 return jobs
@@ -66,8 +71,9 @@ def category_lookup_url(origin: str, slug: str) -> str:
 def category_id_from(payload: Any, slug: str) -> int | None:
     if not isinstance(payload, list):
         return None
+    target = slug.strip().lower()
     for item in payload:
-        if isinstance(item, dict) and item.get("slug") == slug:
+        if isinstance(item, dict) and str(item.get("slug") or "").strip().lower() == target:
             value = item.get("id")
             if isinstance(value, int):
                 return value

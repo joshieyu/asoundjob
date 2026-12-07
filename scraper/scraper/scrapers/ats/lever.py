@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import re
 from typing import TYPE_CHECKING, Any, Optional
 
+from scraper.countries import detect_country, expand_ambiguous_country_code
 from scraper.scrapers.base import BaseScraper, RawJob
 from scraper.scrapers.fetch import fetch_json, parse_date
 from scraper.scrapers.keyword_scope import scope_to_keywords
@@ -33,6 +35,8 @@ class LeverScraper(BaseScraper):
     name = "lever"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "lever":
+            return True
         if not company.careers_url:
             return False
         return URL_PATTERN.match(company.careers_url.strip()) is not None
@@ -59,12 +63,39 @@ def _full_description(item: dict) -> Optional[str]:
         heading = (section.get("text") or "").strip()
         content = (section.get("content") or "").strip()
         if heading:
-            parts.append(f"<h3>{heading}</h3>")
+            parts.append(f"<h3>{html.escape(heading, quote=False)}</h3>")
         if content:
             parts.append(content)
     parts.append(item.get("additional") or "")
+    salary_desc = item.get("salaryDescription") or item.get("salaryDescriptionPlain") or ""
+    if isinstance(salary_desc, str) and salary_desc.strip():
+        parts.append(salary_desc.strip())
     joined = "\n".join(p for p in parts if p)
     return joined or None
+
+
+def _format_location(item: dict[str, Any], categories: dict[str, Any]) -> str | None:
+    country_raw = item.get("country")
+    country = (
+        expand_ambiguous_country_code(country_raw)
+        if isinstance(country_raw, str) and country_raw.strip()
+        else None
+    )
+    all_locs = categories.get("allLocations")
+    names: list[str] = []
+    if isinstance(all_locs, list):
+        for loc in all_locs[:20]:
+            if isinstance(loc, str) and loc.strip() and loc.strip() not in names:
+                names.append(loc.strip())
+    if not names:
+        primary = categories.get("location")
+        if isinstance(primary, str) and primary.strip():
+            names.append(primary.strip())
+    if not names:
+        return country
+    if len(names) == 1 and country and detect_country(names[0]) is None:
+        return f"{names[0]}, {country}"
+    return "; ".join(names)
 
 
 def parse_postings(data: Any) -> list[RawJob]:
@@ -72,23 +103,33 @@ def parse_postings(data: Any) -> list[RawJob]:
         raise ValueError("Unexpected lever payload: expected a list")
     jobs: list[RawJob] = []
     for item in data:
+        if not isinstance(item, dict):
+            continue
         title = (item.get("text") or "").strip()
         url = item.get("hostedUrl") or item.get("applyUrl") or ""
         if not title or not url:
             continue
-        categories = item.get("categories") or {}
+        categories = item.get("categories")
+        if not isinstance(categories, dict):
+            categories = {}
         commitment = categories.get("commitment")
-        job_type = commitment.lower().replace("_", "-") if commitment else None
+        job_type = (
+            commitment.lower().replace("_", "-")
+            if isinstance(commitment, str) and commitment.strip()
+            else None
+        )
         salary_min, salary_max, currency = salary_range(item.get("salaryRange"))
+        workplace = str(item.get("workplaceType") or "").strip().lower()
         jobs.append(
             RawJob(
                 title=title,
                 url=url,
                 external_id=str(item["id"]) if item.get("id") is not None else None,
-                location=categories.get("location"),
+                location=_format_location(item, categories),
                 description=_full_description(item),
                 job_type=job_type,
                 posted_date=parse_date(item.get("createdAt")),
+                remote_hint=workplace == "remote",
                 salary_min=salary_min,
                 salary_max=salary_max,
                 salary_currency=currency,

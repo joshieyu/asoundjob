@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, quote, urljoin, urlsplit
 from bs4 import BeautifulSoup
 
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
-from scraper.scrapers.detail_enrichment import microdata_location
+from scraper.scrapers.detail_enrichment import apply_structured_detail, microdata_location
 from scraper.scrapers.fetch import FetchError, fetch_html, parse_date, post_json
 
 if TYPE_CHECKING:
@@ -84,15 +84,13 @@ class SuccessFactorsScraper(BaseScraper):
                 if page_index == 0 and API_PAGE_MARKER in html_text.lower():
                     locale = page_locale(html_text)
                     api_jobs = await asyncio.to_thread(
-                        self._fetch_api, origin, query, locale
+                        self._fetch_api, origin, query, locale, jobs
                     )
                     if not api_jobs and locale != DEFAULT_LOCALE:
                         api_jobs = await asyncio.to_thread(
-                            self._fetch_api, origin, query, DEFAULT_LOCALE
+                            self._fetch_api, origin, query, DEFAULT_LOCALE, jobs
                         )
-                    if api_jobs is not None:
-                        jobs.extend(api_jobs)
-                        break
+                    break
                 if page_index == 0 and not _has_successfactors_marker(html_text):
                     raise ScrapeError(
                         f"{origin} does not look like a SuccessFactors career site"
@@ -126,8 +124,12 @@ class SuccessFactorsScraper(BaseScraper):
         return jobs
 
     def _fetch_api(
-        self, origin: str, query: str, locale: str = DEFAULT_LOCALE
-    ) -> list[RawJob] | None:
+        self,
+        origin: str,
+        query: str,
+        locale: str = DEFAULT_LOCALE,
+        collected: list[RawJob] | None = None,
+    ) -> list[RawJob]:
         url = API_URL.format(origin=origin)
         jobs: list[RawJob] = []
         seen: set[str] = set()
@@ -147,14 +149,20 @@ class SuccessFactorsScraper(BaseScraper):
             }
             try:
                 payload = post_json(url, body, self.settings)
-            except FetchError:
-                return None if page_number == 0 else jobs
+            except FetchError as exc:
+                raise ScrapeError(
+                    f"successfactors API failed on page {page_number}: {exc}"
+                ) from exc
             page_jobs = parse_api_jobs(payload, origin)
             if page_jobs is None:
-                return None if page_number == 0 else jobs
+                raise ScrapeError(
+                    f"Unexpected successfactors API payload from {url} on page {page_number}"
+                )
             new_jobs = [j for j in page_jobs if (j.external_id or j.url) not in seen]
             seen.update(j.external_id or j.url for j in new_jobs)
             jobs.extend(new_jobs)
+            if collected is not None:
+                collected.extend(new_jobs)
             total = payload.get("totalJobs") if isinstance(payload, dict) else None
             if not new_jobs or not isinstance(total, int) or len(jobs) >= total:
                 break
@@ -179,6 +187,7 @@ class SuccessFactorsScraper(BaseScraper):
                     "successfactors: detail fetch failed for %s: %s", job.url, exc
                 )
                 return
+        apply_structured_detail(job, detail_html)
         apply_detail(job, detail)
         counts["enriched"] += 1
 
@@ -305,8 +314,14 @@ def _api_location(value: Any) -> str | None:
 
 
 def _api_date(value: Any) -> date | None:
+    if not value:
+        return None
+    text = str(value).strip()
+    parsed = parse_date(text)
+    if parsed is not None:
+        return parsed
     try:
-        return datetime.strptime(str(value).strip(), "%m/%d/%y").date()
+        return datetime.strptime(text, "%m/%d/%y").date()
     except ValueError:
         return None
 
@@ -340,6 +355,12 @@ def extract_detail(html_text: str) -> dict[str, Any]:
         if posted_date:
             detail["posted_date"] = posted_date
 
+    emp_node = soup.find(itemprop="employmentType")
+    if emp_node is not None:
+        emp_value = emp_node.get("content") or emp_node.get_text(" ", strip=True)
+        if emp_value and str(emp_value).strip():
+            detail["job_type"] = str(emp_value).strip()
+
     location = microdata_location(html_text)
     if location:
         detail["location"] = location
@@ -372,3 +393,6 @@ def apply_detail(job: RawJob, detail: dict[str, Any]) -> None:
     location = detail.get("location")
     if location:
         job.location = location
+    job_type = detail.get("job_type")
+    if job_type and not job.job_type:
+        job.job_type = job_type

@@ -3,21 +3,25 @@ from __future__ import annotations
 import asyncio
 import json
 import re
-from datetime import date, datetime
+from datetime import date
+from time import monotonic
 from typing import TYPE_CHECKING, Any, Optional
 from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError
-from scraper.scrapers.fetch import fetch_html, fetch_json
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.detail_enrichment import apply_structured_detail
+from scraper.scrapers.fetch import fetch_html, fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
 
 RESULTS_PATH = "/search/searchresultslist"
 PAGES_PER_KEYWORD = 2
+MAX_DETAIL_FETCHES = 80
 DETAIL_CONCURRENCY = 6
+ENRICHMENT_BUDGET_FRACTION = 0.85
 US_DATE = re.compile(r"^(?P<m>\d{1,2})/(?P<d>\d{1,2})/(?P<y>\d{4})$")
 
 
@@ -29,48 +33,64 @@ class ResultsListScraper(BaseScraper):
     name = "results_list"
 
     def can_handle(self, company: Company) -> bool:
-        return company.ats_type == "results_list" or is_results_list_url(
+        return getattr(company, "ats_type", None) == "results_list" or is_results_list_url(
             company.careers_url or ""
         )
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
+        start = monotonic()
         careers_url = (company.careers_url or "").strip()
         parts = urlsplit(careers_url)
         if not parts.netloc:
             raise ScrapeError(f"No results-list host in {company.careers_url}")
         origin = f"{parts.scheme or 'https'}://{parts.netloc}"
         keywords = parse_qs(parts.query).get("keyword") or [""]
-        jobs: dict[str, RawJob] = {}
+        collected = listing()
+        seen_urls: set[str] = set()
         for keyword in keywords:
             for page in range(1, PAGES_PER_KEYWORD + 1):
                 url = page_url(origin, keyword, page)
                 payload = await asyncio.to_thread(fetch_json, url, self.settings)
                 page_jobs, has_more = parse_results(payload, origin)
                 for job in page_jobs:
-                    jobs.setdefault(job.url, job)
+                    if job.url not in seen_urls:
+                        seen_urls.add(job.url)
+                        collected.append(job)
                 if not has_more:
                     break
-        if not jobs:
+        if not collected:
             raise ScrapeError("results list returned no jobs")
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         semaphore = asyncio.Semaphore(DETAIL_CONCURRENCY)
-        await asyncio.gather(*(self._enrich(job, semaphore) for job in jobs.values()))
-        return list(jobs.values())
+        await asyncio.gather(
+            *(
+                self._enrich(job, semaphore, deadline)
+                for job in collected[:MAX_DETAIL_FETCHES]
+            )
+        )
+        return collected
 
-    async def _enrich(self, job: RawJob, semaphore: asyncio.Semaphore) -> None:
+    async def _enrich(
+        self, job: RawJob, semaphore: asyncio.Semaphore, deadline: float | None = None
+    ) -> None:
         async with semaphore:
+            if deadline is not None and monotonic() >= deadline:
+                return
             try:
                 html = await asyncio.to_thread(fetch_html, job.url, self.settings)
             except Exception:
                 return
+        apply_structured_detail(job, html)
         posting = job_posting(html)
         if posting is None:
             return
         description = posting.get("description")
-        if isinstance(description, str) and description.strip():
+        if isinstance(description, str) and description.strip() and not job.description:
             job.description = description.strip()
-        posted = parse_posted(posting.get("datePosted"))
-        if posted:
-            job.posted_date = posted
+        if job.posted_date is None:
+            posted = parse_posted(posting.get("datePosted"))
+            if posted:
+                job.posted_date = posted
 
 
 def page_url(origin: str, keyword: str, page: int) -> str:
@@ -129,11 +149,23 @@ def job_posting(html: str) -> Optional[dict[str, Any]]:
     soup = BeautifulSoup(html, "html.parser")
     for script in soup.find_all("script", type="application/ld+json"):
         try:
-            data = json.loads(script.string or "")
+            data = json.loads(script.string or script.text or "")
         except (TypeError, ValueError):
             continue
-        for candidate in data if isinstance(data, list) else [data]:
-            if isinstance(candidate, dict) and candidate.get("@type") == "JobPosting":
+        items = data if isinstance(data, list) else [data]
+        graph = [
+            node
+            for item in items
+            if isinstance(item, dict) and isinstance(item.get("@graph"), list)
+            for node in item["@graph"][:200]
+        ]
+        for candidate in items + graph:
+            if not isinstance(candidate, dict):
+                continue
+            item_type = candidate.get("@type")
+            if item_type == "JobPosting" or (
+                isinstance(item_type, list) and "JobPosting" in item_type
+            ):
                 return candidate
     return None
 
@@ -146,7 +178,4 @@ def parse_posted(value: Any) -> Optional[date]:
             return date(int(match["y"]), int(match["m"]), int(match["d"]))
         except ValueError:
             return None
-    try:
-        return datetime.fromisoformat(text.replace("Z", "+00:00")).date()
-    except ValueError:
-        return None
+    return parse_date(text)

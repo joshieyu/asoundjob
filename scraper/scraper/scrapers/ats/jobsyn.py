@@ -5,6 +5,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlencode, urlsplit
 
+from scraper.countries import detect_country
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
 from scraper.scrapers.fetch import fetch_json, parse_date
 
@@ -18,13 +19,28 @@ JOBSYN_HOSTS: frozenset[str] = frozenset({"stantec.jobs"})
 API_URL = "https://prod-search-api.jobsyn.org/api/v1/google-talent/search"
 PAGE_SIZE = 50
 MAX_PAGES = 20
+EMP_TYPE_MAP = {
+    "FULL_TIME": "full-time",
+    "PART_TIME": "part-time",
+    "CONTRACTOR": "contract",
+    "CONTRACT": "contract",
+    "TEMPORARY": "temporary",
+    "INTERN": "internship",
+    "VOLUNTEER": "volunteer",
+}
+COMP_UNIT_MULTIPLIERS = {
+    "YEARLY": 1,
+    "HOURLY": 2080,
+}
+MIN_ANNUAL_SALARY = 10_000
+MAX_ANNUAL_SALARY = 5_000_000
 
 
 class JobsynScraper(BaseScraper):
     name = "jobsyn"
 
     def can_handle(self, company: Company) -> bool:
-        if company.ats_type == "jobsyn":
+        if getattr(company, "ats_type", None) == "jobsyn":
             return True
         if not company.careers_url:
             return False
@@ -35,15 +51,21 @@ class JobsynScraper(BaseScraper):
         host = normalize_host(careers_url)
         if not host:
             raise ScrapeError(f"No jobsyn host in {company.careers_url}")
+        collected = listing()
         items: list[dict[str, Any]] = []
         for query in extract_queries(careers_url):
-            items.extend(await self._search(host, query))
-        jobs = listing()
-        jobs.extend(group_jobs(items, host))
-        return jobs
+            await self._search(host, query, items, collected)
+        grouped = group_jobs(items, host)
+        collected[:] = grouped
+        return collected
 
-    async def _search(self, host: str, query: str) -> list[dict[str, Any]]:
-        items: list[dict[str, Any]] = []
+    async def _search(
+        self,
+        host: str,
+        query: str,
+        items: list[dict[str, Any]],
+        collected: list[RawJob],
+    ) -> None:
         headers = {"x-origin": host}
         for page in range(1, MAX_PAGES + 1):
             url = build_api_url(query, page)
@@ -52,13 +74,13 @@ class JobsynScraper(BaseScraper):
             )
             page_items, has_more = parse_page(payload, url)
             items.extend(page_items)
+            collected[:] = group_jobs(items, host)
             if not has_more or not page_items:
-                return items
+                return
         logger.info(
             "jobsyn: hit MAX_PAGES=%d cap for %s q=%r, jobs may be truncated",
             MAX_PAGES, host, query,
         )
-        return items
 
 
 def normalize_host(url: str) -> str:
@@ -119,16 +141,23 @@ def group_jobs(items: list[dict[str, Any]], host: str) -> list[RawJob]:
         attributes = item.get("customAttributes")
         attributes = attributes if isinstance(attributes, dict) else {}
         key = _attribute(attributes, "reqid") or guid
-        location = _attribute(attributes, "city_display") or _first_address(item)
+        location = _best_location(attributes, item)
         if key not in grouped:
+            salary_min, salary_max, salary_currency = _compensation(
+                item.get("compensationInfo")
+            )
             grouped[key] = RawJob(
                 title=title.strip(),
                 url=_job_url(host, attributes, guid),
                 external_id=key,
                 description=item.get("description"),
+                job_type=_employment_type(item.get("employmentTypes")),
                 posted_date=parse_date(
                     item.get("postingPublishTime") or item.get("postingCreateTime")
                 ),
+                salary_min=salary_min,
+                salary_max=salary_max,
+                salary_currency=salary_currency,
             )
             locations[key] = []
         if location and location not in locations[key]:
@@ -136,6 +165,73 @@ def group_jobs(items: list[dict[str, Any]], host: str) -> list[RawJob]:
     for key, job in grouped.items():
         job.location = "; ".join(locations[key]) or None
     return list(grouped.values())
+
+
+def _best_location(attributes: dict[str, Any], item: dict[str, Any]) -> str | None:
+    city = _attribute(attributes, "city_display")
+    address = _first_address(item)
+    if city and detect_country(city) is not None:
+        return city
+    return address or city
+
+
+def _employment_type(value: Any) -> str | None:
+    if not isinstance(value, list):
+        return None
+    for entry in value:
+        mapped = EMP_TYPE_MAP.get(str(entry).strip().upper())
+        if mapped:
+            return mapped
+    return None
+
+
+def _compensation(value: Any) -> tuple[int | None, int | None, str | None]:
+    if not isinstance(value, dict):
+        return None, None, None
+    entries = value.get("entries")
+    if not isinstance(entries, list):
+        return None, None, None
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        unit = str(entry.get("unit") or "").strip().upper()
+        multiplier = COMP_UNIT_MULTIPLIERS.get(unit)
+        if multiplier is None:
+            continue
+        comp_range = entry.get("range")
+        if isinstance(comp_range, dict):
+            low, cur1 = _money(comp_range.get("minCompensation"), multiplier)
+            high, cur2 = _money(comp_range.get("maxCompensation"), multiplier)
+            currency = cur1 or cur2
+        else:
+            low, currency = _money(entry.get("amount"), multiplier)
+            high = None
+        if low is None and high is None:
+            continue
+        if low is not None and high is not None and high < low:
+            continue
+        return low, high, currency
+    return None, None, None
+
+
+def _money(obj: Any, multiplier: int) -> tuple[int | None, str | None]:
+    if not isinstance(obj, dict):
+        return None, None
+    raw_units = obj.get("units")
+    if raw_units is None or isinstance(raw_units, bool):
+        return None, None
+    try:
+        units = float(raw_units)
+    except (TypeError, ValueError):
+        return None, None
+    if units <= 0:
+        return None, None
+    annual = int(round(units * multiplier))
+    if not (MIN_ANNUAL_SALARY <= annual <= MAX_ANNUAL_SALARY):
+        return None, None
+    code = obj.get("currencyCode")
+    currency = code.strip().upper() if isinstance(code, str) and code.strip() else None
+    return annual, currency
 
 
 def _from_solr(doc: dict[str, Any]) -> dict[str, Any]:

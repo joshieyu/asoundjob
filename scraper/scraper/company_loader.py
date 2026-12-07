@@ -318,16 +318,16 @@ def load_companies(session: Session, companies: list[dict[str, Any]]) -> LoadSta
 
 def _deactivate_unverified_jobs(session: Session) -> int:
     unverified = select(Company.id).where(Company.verified.is_(False))
-    stale = select(func.count()).where(
-        Job.company_id.in_(unverified), Job.is_active.is_(True)
+    cond = (
+        Job.company_id.in_(unverified),
+        Job.source == "scraper",
+        Job.is_active.is_(True),
+        Job.is_active_override.is_not(True),
     )
+    stale = select(func.count()).where(*cond)
     count = int(session.execute(stale).scalar_one())
     if count:
-        session.execute(
-            update(Job)
-            .where(Job.company_id.in_(unverified), Job.is_active.is_(True))
-            .values(is_active=False)
-        )
+        session.execute(update(Job).where(*cond).values(is_active=False))
     return count
 
 

@@ -68,7 +68,7 @@ class TestGreenhouseParser(unittest.TestCase):
         )
         self.assertEqual(
             GreenhouseScraper.extract_slug("https://boards.greenhouse.io/embed/job_board?for=acme"),
-            "embed",
+            "acme",
         )
         self.assertEqual(
             GreenhouseScraper.extract_slug("https://boards.eu.greenhouse.io/dicefm-careers"),

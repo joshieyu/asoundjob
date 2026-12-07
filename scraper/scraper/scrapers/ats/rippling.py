@@ -16,22 +16,35 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 BOARD_URL_RE = re.compile(
-    r"^https?://ats\.rippling\.com/(?:[a-z]{2}-[A-Z]{2}/)?(?P<slug>[A-Za-z0-9-]{1,100})(?:/|$)"
+    r"^https?://ats\.rippling\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<slug>[A-Za-z0-9-]{1,100})(?:/|$)",
+    re.IGNORECASE,
 )
 API_URL = "https://api.rippling.com/platform/api/ats/v1/board/{slug}/jobs"
 JOB_ID_RE = re.compile(r"^[0-9a-fA-F-]{8,64}$")
 MAX_DETAIL_FETCHES = 100
 DETAIL_FETCH_CONCURRENCY = 6
 ENRICHMENT_BUDGET_FRACTION = 0.7
+PAY_FREQ_MULTIPLIERS = {
+    "YEARLY": 1,
+    "ANNUAL": 1,
+    "ANNUALLY": 1,
+    "HOURLY": 2080,
+}
+MIN_ANNUAL_SALARY = 10_000
+MAX_ANNUAL_SALARY = 5_000_000
 
 
 class RipplingScraper(BaseScraper):
     name = "rippling"
 
     def can_handle(self, company: Company) -> bool:
-        if company.ats_type == "rippling":
+        if getattr(company, "ats_type", None) == "rippling":
             return True
         return board_slug(company.careers_url or "") is not None
+
+    @staticmethod
+    def extract_slug(url: str) -> str | None:
+        return board_slug(url)
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
         start = monotonic()
@@ -84,12 +97,18 @@ def parse_board(payload: Any, url: str) -> list[RawJob]:
             continue
         location = item.get("workLocation")
         label = location.get("label") if isinstance(location, dict) else None
+        loc_type = (
+            str(location.get("type") or "").strip().lower()
+            if isinstance(location, dict)
+            else ""
+        )
         jobs.append(
             RawJob(
                 title=title,
                 url=link,
                 external_id=job_id,
                 location=str(label).strip() if label else None,
+                remote_hint=loc_type == "remote",
             )
         )
     return jobs
@@ -100,7 +119,7 @@ def apply_detail(job: RawJob, detail: Any) -> None:
         return
     description = detail.get("description")
     if isinstance(description, dict):
-        role = description.get("role")
+        role = description.get("role") or description.get("company")
         if isinstance(role, str) and role.strip():
             job.description = role.strip()
     locations = detail.get("workLocations")
@@ -108,4 +127,57 @@ def apply_detail(job: RawJob, detail: Any) -> None:
         names = [str(n).strip() for n in locations if isinstance(n, str) and n.strip()]
         if names:
             job.location = "; ".join(dict.fromkeys(names))
+    if not job.job_type:
+        emp = detail.get("employmentType")
+        if isinstance(emp, dict):
+            emp = emp.get("label") or emp.get("id")
+        if isinstance(emp, str) and emp.strip():
+            job.job_type = emp.strip()
+    if job.salary_min is None and job.salary_max is None:
+        smin, smax, currency = _parse_pay(detail.get("payRangeDetails"))
+        if smin is not None or smax is not None:
+            job.salary_min = smin
+            job.salary_max = smax
+            job.salary_currency = currency
     job.posted_date = job.posted_date or parse_date(detail.get("createdOn"))
+
+
+def _parse_pay(pay: Any) -> tuple[int | None, int | None, str | None]:
+    if isinstance(pay, list):
+        for entry in pay[:5]:
+            parsed = _parse_pay(entry)
+            if parsed[0] is not None or parsed[1] is not None:
+                return parsed
+        return None, None, None
+    if not isinstance(pay, dict):
+        return None, None, None
+    freq = str(pay.get("frequency") or "YEARLY").strip().upper()
+    multiplier = PAY_FREQ_MULTIPLIERS.get(freq)
+    if multiplier is None:
+        return None, None, None
+    low = _annual(pay.get("rangeStart") or pay.get("min"), multiplier)
+    high = _annual(pay.get("rangeEnd") or pay.get("max"), multiplier)
+    if low is None and high is None:
+        return None, None, None
+    if low is not None and high is not None and high < low:
+        return None, None, None
+    currency_raw = pay.get("currency")
+    currency = (
+        currency_raw.strip().upper()
+        if isinstance(currency_raw, str) and currency_raw.strip()
+        else None
+    )
+    return low, high, currency
+
+
+def _annual(value: Any, multiplier: int) -> int | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        num = float(str(value).replace(",", "").strip())
+    except ValueError:
+        return None
+    if num <= 0:
+        return None
+    annual = int(round(num * multiplier))
+    return annual if MIN_ANNUAL_SALARY <= annual <= MAX_ANNUAL_SALARY else None

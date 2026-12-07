@@ -9,7 +9,8 @@ from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, quote, urlsplit
 
-from scraper.scrapers.base import BaseScraper, RawJob, company_budget, listing
+from scraper.countries import detect_country
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
 from scraper.scrapers.fetch import fetch_html, parse_date
 
 if TYPE_CHECKING:
@@ -21,9 +22,8 @@ SEARCH_URL = "https://jobs.apple.com/en-us/search?search={term}&page={page}"
 DEFAULT_SEARCH_TERM = "audio"
 MAX_SEARCH_TERM_LEN = 40
 DETAIL_URL = "https://jobs.apple.com/en-us/details/{job_id}/{slug}"
-HYDRATION_RE = re.compile(
-    r'__staticRouterHydrationData\s*=\s*JSON\.parse\("(.*?)"\);',
-    re.DOTALL,
+HYDRATION_START_RE = re.compile(
+    r'__staticRouterHydrationData\s{0,10}=\s{0,10}JSON\.parse\("'
 )
 PAGE_SIZE = 20
 MAX_PAGES = 20
@@ -46,13 +46,15 @@ class AppleScraper(BaseScraper):
     name = "apple"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "apple":
+            return True
         if not company.careers_url:
             return False
-        return "jobs.apple.com" in company.careers_url.strip().lower()
+        return urlsplit(company.careers_url.strip()).netloc.lower() == "jobs.apple.com"
 
     @staticmethod
     def extract_slug(url: str) -> str | None:
-        return "apple" if "jobs.apple.com" in url.lower() else None
+        return "apple" if urlsplit(url.strip()).netloc.lower() == "jobs.apple.com" else None
 
     @staticmethod
     def search_term(careers_url: str | None) -> str:
@@ -75,12 +77,14 @@ class AppleScraper(BaseScraper):
         for page in range(1, MAX_PAGES + 1):
             url = SEARCH_URL.format(term=quote(term, safe=""), page=page)
             html_text = await asyncio.to_thread(fetch_html, url, self.settings)
-            page_pairs = _parse_search_page_with_teams(html_text)
+            page_pairs, raw_count, total = _parse_search_page_meta(html_text)
             if not page_pairs:
                 break
             pairs.extend(page_pairs)
             collected.extend(job for job, _team in page_pairs)
-            if len(page_pairs) < PAGE_SIZE:
+            if total is not None and len(pairs) >= total:
+                break
+            if raw_count < PAGE_SIZE:
                 break
 
         deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
@@ -131,33 +135,57 @@ def _parse_search_page(html_text: str) -> list[RawJob]:
     return [job for job, _team_name in _parse_search_page_with_teams(html_text)]
 
 
-def _parse_search_page_with_teams(html_text: str) -> list[tuple[RawJob, str | None]]:
+def _parse_search_page_meta(
+    html_text: str,
+) -> tuple[list[tuple[RawJob, str | None]], int, int | None]:
     data = _extract_hydration_data(html_text)
     if data is None:
-        return []
-    search = data.get("loaderData", {}).get("search", {})
-    results = search.get("searchResults", [])
+        raise ScrapeError("Apple page missing router hydration data")
+    loader = data.get("loaderData")
+    search = loader.get("search") if isinstance(loader, dict) else None
+    if not isinstance(search, dict) or not isinstance(search.get("searchResults"), list):
+        raise ScrapeError("Apple hydration data missing searchResults")
+    results = search["searchResults"]
+    total = search.get("totalRecords")
     pairs: list[tuple[RawJob, str | None]] = []
     for item in results:
+        if not isinstance(item, dict):
+            continue
         job = _parse_result(item)
         if job is None:
             continue
         team = item.get("team") or {}
         team_name = team.get("teamName") if isinstance(team, dict) else None
         pairs.append((job, team_name))
-    return pairs
+    return pairs, len(results), total if isinstance(total, int) else None
+
+
+def _parse_search_page_with_teams(html_text: str) -> list[tuple[RawJob, str | None]]:
+    try:
+        pairs, _raw_count, _total = _parse_search_page_meta(html_text)
+        return pairs
+    except ScrapeError:
+        return []
 
 
 def _extract_hydration_data(html_text: str) -> dict[str, Any] | None:
-    m = HYDRATION_RE.search(html_text)
+    m = HYDRATION_START_RE.search(html_text)
     if not m:
         return None
-    raw = m.group(1).replace('\\"', '"').replace("\\\\", "\\")
+    start = m.end() - 1
     try:
-        return json.loads(raw)
+        raw_str, _ = json.JSONDecoder().raw_decode(html_text, start)
+    except (json.JSONDecodeError, ValueError) as exc:
+        logger.warning("failed to decode apple hydration string: %s", exc)
+        return None
+    if not isinstance(raw_str, str):
+        return None
+    try:
+        parsed = json.loads(raw_str, strict=False)
     except (json.JSONDecodeError, ValueError) as exc:
         logger.warning("failed to parse apple hydration data: %s", exc)
         return None
+    return parsed if isinstance(parsed, dict) else None
 
 
 def _extract_jobs_data(html_text: str) -> dict[str, Any] | None:
@@ -282,17 +310,31 @@ def _map_employment_type(value: Any) -> str | None:
 
 
 def _format_location(locations: list[dict[str, Any]]) -> str | None:
-    if not locations:
+    if not isinstance(locations, list) or not locations:
         return None
-    first = locations[0]
-    name = first.get("name")
-    if name:
-        return str(name)
-    city = first.get("city")
-    country = first.get("countryName")
-    if city and country:
-        return f"{city}, {country}"
-    return city or country or None
+    formatted: list[str] = []
+    for entry in locations[:20]:
+        if not isinstance(entry, dict):
+            continue
+        name = str(entry.get("name") or "").strip()
+        city = str(entry.get("city") or "").strip()
+        state = str(entry.get("stateProvince") or "").strip()
+        country = str(entry.get("countryName") or "").strip()
+        if name:
+            place = name
+            if detect_country(place) is None:
+                extras = [
+                    p for p in (state, country)
+                    if p and p.lower() not in place.lower()
+                ]
+                if extras:
+                    place = ", ".join([place, *extras])
+        else:
+            parts = [p for p in (city, state, country) if p]
+            place = ", ".join(parts)
+        if place and place not in formatted:
+            formatted.append(place)
+    return "; ".join(formatted) or None
 
 
 def _parse_apple_date(value: str | None) -> Any:

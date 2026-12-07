@@ -63,10 +63,11 @@ PRIORITY_BUDGET_MULTIPLIER = 2.0
 _LISTING: ContextVar[Optional[list[list[RawJob]]]] = ContextVar(
     "listing_progress", default=None
 )
+_LAST_HTML: ContextVar[Optional[str]] = ContextVar("last_html", default=None)
 
 
 def company_budget(settings: Settings, company: Company) -> float:
-    multiplier = PRIORITY_BUDGET_MULTIPLIER if company.priority else 1.0
+    multiplier = PRIORITY_BUDGET_MULTIPLIER if getattr(company, "priority", False) else 1.0
     return settings.per_company_timeout * multiplier
 
 
@@ -150,7 +151,14 @@ class BaseScraper(ABC):
 
     def __init__(self, settings: Settings) -> None:
         self.settings = settings
-        self._last_html: Optional[str] = None
+
+    @property
+    def _last_html(self) -> Optional[str]:
+        return _LAST_HTML.get()
+
+    @_last_html.setter
+    def _last_html(self, value: Optional[str]) -> None:
+        _LAST_HTML.set(value)
 
     def can_handle(self, company: Company) -> bool:
         return True
@@ -162,29 +170,32 @@ class BaseScraper(ABC):
     async def scrape(self, company: Company) -> ScrapeResult:
         import time
 
-        self._last_html = None
+        html_token = _LAST_HTML.set(None)
         result = ScrapeResult(company_id=company.id, method=self.name)
         started = time.monotonic()
         try:
-            result.jobs = await self.fetch_jobs(company)
-            result.success = True
-        except Exception as exc:
-            logger.warning(
-                "scraper=%s company=%s failed: %s", self.name, company.name, exc
-            )
-            result.error = f"{type(exc).__name__}: {exc}"
-            result.rate_limited = isinstance(exc, RateLimitedError)
-            result.timed_out = is_timeout(exc)
-            kept = salvage(_LISTING.get())
-            if kept:
-                result = salvaged_result(
-                    company.id,
-                    self.name,
-                    kept,
-                    result.error,
-                    rate_limited=result.rate_limited,
-                    timed_out=result.timed_out,
+            try:
+                result.jobs = await self.fetch_jobs(company)
+                result.success = True
+            except Exception as exc:
+                logger.warning(
+                    "scraper=%s company=%s failed: %s", self.name, company.name, exc
                 )
-        result.html = self._last_html
-        result.duration = round(time.monotonic() - started, 2)
-        return result
+                result.error = f"{type(exc).__name__}: {exc}"
+                result.rate_limited = isinstance(exc, RateLimitedError)
+                result.timed_out = is_timeout(exc)
+                kept = salvage(_LISTING.get())
+                if kept:
+                    result = salvaged_result(
+                        company.id,
+                        self.name,
+                        kept,
+                        result.error,
+                        rate_limited=result.rate_limited,
+                        timed_out=result.timed_out,
+                    )
+            result.html = _LAST_HTML.get()
+            result.duration = round(time.monotonic() - started, 2)
+            return result
+        finally:
+            _LAST_HTML.reset(html_token)

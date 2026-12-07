@@ -6,6 +6,7 @@ from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, urlsplit
 
+from scraper.countries import detect_country
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError
 from scraper.scrapers.fetch import fetch_json
 
@@ -119,7 +120,9 @@ def generate_job_url(item: dict) -> str | None:
     job_country = slugify(country) if country is not None else None
 
     job_location: str | None
-    if job_country is None and job_cities is not None:
+    if job_country is None and job_cities is None:
+        job_location = None
+    elif job_country is None and job_cities is not None:
         job_location = job_cities
     elif job_country is not None and job_cities is None:
         job_location = job_country
@@ -134,7 +137,9 @@ def generate_job_url(item: dict) -> str | None:
     title = (item.get("title") or {}).get(locale) or ""
     job_title = _title_slug(title)
     segment = "sv/position" if locale == "sv" else "position"
-    return f"https://www.sigma.se/{segment}/{job_title}-{job_location}-{locale}-{formatted_date}"
+    if job_location:
+        return f"https://www.sigma.se/{segment}/{job_title}-{job_location}-{locale}-{formatted_date}"
+    return f"https://www.sigma.se/{segment}/{job_title}-{locale}-{formatted_date}"
 
 
 def parse_jobs(items: list[Any], prefix: str) -> list[RawJob]:
@@ -162,12 +167,31 @@ def _parse_job(item: dict) -> RawJob | None:
     if url is None:
         return None
     cities = city_list_for(item)
+    country_obj = item.get("country")
+    country = (
+        (country_obj.get(locale) or country_obj.get("en") or country_obj.get("sv"))
+        if isinstance(country_obj, dict)
+        else None
+    )
+    country_str = str(country).strip() if isinstance(country, str) and country.strip() else None
+    if cities:
+        if (
+            len(cities) == 1
+            and country_str
+            and detect_country(cities[0]) is None
+            and country_str.lower() not in cities[0].lower()
+        ):
+            location: str | None = f"{cities[0]}, {country_str}"
+        else:
+            location = "; ".join(cities)
+    else:
+        location = country_str
     external_id = item.get("id")
     return RawJob(
         title=title,
         url=url,
         external_id=str(external_id) if external_id is not None else None,
-        location=", ".join(cities) if cities else None,
+        location=location,
         description=_build_description(item, locale),
         posted_date=_parse_posted_date(item.get("publicationDate")),
     )
@@ -176,7 +200,10 @@ def _parse_job(item: dict) -> RawJob | None:
 def _build_description(item: dict, locale: str) -> str | None:
     parts = []
     for field in DESCRIPTION_FIELDS:
-        value = (item.get(field) or {}).get(locale)
+        field_obj = item.get(field)
+        if not isinstance(field_obj, dict):
+            continue
+        value = field_obj.get(locale) or field_obj.get("en") or field_obj.get("sv")
         if isinstance(value, str) and value.strip():
             parts.append(value)
     return "\n".join(parts) if parts else None

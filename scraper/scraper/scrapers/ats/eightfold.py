@@ -4,7 +4,7 @@ import asyncio
 import re
 from time import monotonic
 from typing import TYPE_CHECKING, Any
-from urllib.parse import parse_qs, quote, urlparse
+from urllib.parse import parse_qs, quote, urljoin, urlparse
 
 from scraper.scrapers.base import (
     BaseScraper,
@@ -61,8 +61,14 @@ class EightfoldScraper(BaseScraper):
         super().__init__(settings)
         self._search_slots: asyncio.Semaphore | None = None
         self._detail_slots: asyncio.Semaphore | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     def _slots(self, kind: str) -> asyncio.Semaphore:
+        loop = asyncio.get_running_loop()
+        if self._loop is not loop:
+            self._loop = loop
+            self._search_slots = None
+            self._detail_slots = None
         if kind == "search":
             if self._search_slots is None:
                 self._search_slots = asyncio.Semaphore(SEARCH_CONCURRENCY)
@@ -91,11 +97,24 @@ class EightfoldScraper(BaseScraper):
         raise AssertionError("unreachable")
 
     def can_handle(self, company: Company) -> bool:
-        if company.ats_type == "eightfold":
+        if getattr(company, "ats_type", None) == "eightfold":
             return True
         if not company.careers_url:
             return False
         return URL_PATTERN.match(company.careers_url.strip()) is not None
+
+    @staticmethod
+    def extract_slug(url: str) -> str | None:
+        parsed = urlparse(url.strip())
+        query_domain = (parse_qs(parsed.query).get("domain") or [""])[0].strip()
+        if query_domain:
+            return query_domain
+        if not parsed.netloc:
+            return None
+        match = URL_PATTERN.match(url.strip())
+        if match:
+            return f"{match.group('slug').lower()}.com"
+        return registrable_domain(parsed.netloc)
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
         deadline = monotonic() + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
@@ -104,11 +123,19 @@ class EightfoldScraper(BaseScraper):
         host = parsed.netloc
         if not host:
             raise ScrapeError(f"No eightfold host in {company.careers_url}")
-        domain = company.ats_slug or registrable_domain(host)
-        query = (parse_qs(parsed.query).get("query") or [""])[0]
+        query_params = parse_qs(parsed.query)
+        url_domain = (query_params.get("domain") or [""])[0].strip()
+        domain = (
+            company.ats_slug
+            or url_domain
+            or self.extract_slug(careers_url)
+            or registrable_domain(host)
+        )
+        query = (query_params.get("query") or [""])[0]
 
-        all_positions: list[Any] = []
         collected = listing()
+        seen_ids: set[str] = set()
+        total_seen = 0
         start = 0
         for page_index in range(MAX_PAGES):
             url = (
@@ -116,28 +143,31 @@ class EightfoldScraper(BaseScraper):
                 f"&query={quote(query)}&location=&start={start}&sort_by=relevance"
             )
             payload = await self._search_page(url)
-            if page_index == 0:
-                try:
-                    parse_positions(payload, host)
-                except ValueError as exc:
-                    raise ScrapeError(
-                        f"Unexpected eightfold search response for domain="
-                        f"{domain}: {exc}"
-                    ) from exc
-            data = payload.get("data") if isinstance(payload, dict) else None
-            page_positions = data.get("positions") if isinstance(data, dict) else None
-            if not isinstance(page_positions, list) or not page_positions:
+            try:
+                page_jobs = parse_positions(payload, host)
+            except ValueError as exc:
+                raise ScrapeError(
+                    f"Unexpected eightfold search response for domain="
+                    f"{domain} page={page_index}: {exc}"
+                ) from exc
+            data = payload["data"]
+            page_positions = data["positions"]
+            if not page_positions:
                 break
-            all_positions.extend(page_positions)
-            collected.extend(parse_positions({"data": {"positions": page_positions}}, host))
-            count = data.get("count") if isinstance(data, dict) else None
+            for job in page_jobs:
+                key = job.external_id or job.url
+                if key in seen_ids:
+                    continue
+                seen_ids.add(key)
+                collected.append(job)
+            total_seen += len(page_positions)
+            count = data.get("count")
             start += len(page_positions)
-            if isinstance(count, int) and len(all_positions) >= count:
+            if isinstance(count, int) and total_seen >= count:
                 break
 
-        jobs = parse_positions({"data": {"positions": all_positions}}, host)
-        await self._enrich_descriptions(jobs, host, domain, deadline)
-        return jobs
+        await self._enrich_descriptions(collected, host, domain, deadline)
+        return collected
 
     async def _enrich_descriptions(
         self, jobs: list[RawJob], host: str, domain: str, deadline: float
@@ -198,18 +228,20 @@ def _parse_position(item: Any, host: str) -> RawJob | None:
     if not isinstance(item, dict):
         return None
     title = str(item.get("name") or "").strip()
-    position_url = str(item.get("positionUrl") or "")
-    url = f"https://{host}{position_url}" if position_url else ""
+    position_url = str(item.get("positionUrl") or "").strip()
+    url = urljoin(f"https://{host}/", position_url) if position_url else ""
     if not title or not url:
         return None
     locations = item.get("locations")
-    location = (
-        "; ".join(str(loc) for loc in locations)
-        if isinstance(locations, list) and locations
-        else None
+    clean_locs = (
+        list(dict.fromkeys(str(loc).strip() for loc in locations if loc and str(loc).strip()))
+        if isinstance(locations, list)
+        else []
     )
+    location = "; ".join(clean_locs) if clean_locs else None
     position_id = item.get("id")
     external_id = str(position_id) if position_id is not None else None
+    work_option = str(item.get("workLocationOption") or "").strip().lower()
     return RawJob(
         title=title,
         url=url,
@@ -218,7 +250,7 @@ def _parse_position(item: Any, host: str) -> RawJob | None:
         description=None,
         job_type=None,
         posted_date=parse_date(item.get("postedTs")),
-        remote_hint=item.get("workLocationOption") == "remote",
+        remote_hint=work_option == "remote",
     )
 
 

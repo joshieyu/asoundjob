@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import html
 import json
+import logging
 import re
 from datetime import date, datetime
 from time import monotonic
@@ -10,19 +11,21 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, unquote, urlparse
 
 from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
-from scraper.scrapers.fetch import FetchError, _send, fetch_html
+from scraper.scrapers.fetch import FetchError, _send, fetch_html, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
 
+logger = logging.getLogger(__name__)
+
 URL_PATTERN = re.compile(
-    r"^https?://(?P<host>[a-z0-9-]+\.taleo\.net)/careersection/(?P<section>[A-Za-z0-9_-]+)/",
+    r"^https?://(?P<host>[a-z0-9-]{1,63}\.taleo\.net)/careersection/(?P<section>[A-Za-z0-9_-]{1,80})(?:/|$)",
     re.IGNORECASE,
 )
 
 PORTAL_RE = re.compile(r"portal=(\d{3,20})")
 
-HISTORY_RE = re.compile(r'id="initialHistory"\s+value="([^"]*)"')
+HISTORY_RE = re.compile(r'id="initialHistory"\s{1,10}value="([^"]{0,500000})"')
 
 RICH_TEXT_MARKER = "!*!"
 
@@ -30,7 +33,7 @@ PAGE_SIZE = 25
 MAX_PAGES = 20
 MAX_DETAIL_FETCHES = 60
 DETAIL_CONCURRENCY = 6
-ENRICHMENT_BUDGET_FRACTION = 0.3
+ENRICHMENT_BUDGET_FRACTION = 0.75
 MIN_DESCRIPTION_PART = 200
 EEO_HINTS = ("affirmative action", "employment equity", "equal opportunity")
 
@@ -39,7 +42,7 @@ class TaleoScraper(BaseScraper):
     name = "taleo"
 
     def can_handle(self, company: Company) -> bool:
-        if company.ats_type == "taleo":
+        if getattr(company, "ats_type", None) == "taleo":
             return True
         if not company.careers_url:
             return False
@@ -62,15 +65,30 @@ class TaleoScraper(BaseScraper):
             raise ScrapeError(f"No taleo portal id on {search_page}")
 
         jobs = listing()
+        seen_ids: set[str] = set()
         for page_no in range(1, MAX_PAGES + 1):
             payload = await asyncio.to_thread(
                 self._search, host, portal.group(1), keyword, page_no
             )
             page_jobs = parse_search(payload, host, section)
-            jobs.extend(page_jobs)
+            new_jobs = [job for job in page_jobs if job.external_id not in seen_ids]
+            seen_ids.update(job.external_id or "" for job in new_jobs)
+            jobs.extend(new_jobs)
             paging = payload.get("pagingData") if isinstance(payload, dict) else None
             total = paging.get("totalCount") if isinstance(paging, dict) else None
-            if not page_jobs or not isinstance(total, int) or page_no * PAGE_SIZE >= total:
+            page_size = paging.get("pageSize") if isinstance(paging, dict) else None
+            effective_size = (
+                page_size
+                if isinstance(page_size, int) and page_size > 0
+                else (len(page_jobs) or PAGE_SIZE)
+            )
+            if not new_jobs:
+                break
+            if isinstance(total, int) and (
+                len(seen_ids) >= total or page_no * effective_size >= total
+            ):
+                break
+            if not isinstance(total, int) and len(page_jobs) < effective_size:
                 break
 
         semaphore = asyncio.Semaphore(DETAIL_CONCURRENCY)
@@ -107,7 +125,8 @@ class TaleoScraper(BaseScraper):
                 return
             try:
                 page = await asyncio.to_thread(fetch_html, job.url, self.settings)
-            except FetchError:
+            except Exception as exc:
+                logger.warning("taleo: detail fetch failed for %s: %s", job.url, exc)
                 return
         description = parse_detail_description(page)
         if description:
@@ -144,10 +163,13 @@ def parse_search(payload: Any, host: str, section: str) -> list[RawJob]:
 
 
 def _posted(value: Any) -> date | None:
-    try:
-        return datetime.strptime(str(value).strip(), "%b %d, %Y").date()
-    except ValueError:
+    if not value:
         return None
+    text = str(value).strip()
+    try:
+        return datetime.strptime(text, "%b %d, %Y").date()
+    except ValueError:
+        return parse_date(text)
 
 
 def _location(columns: list[Any], location_indexes: Any) -> str | None:
@@ -155,7 +177,7 @@ def _location(columns: list[Any], location_indexes: Any) -> str | None:
         return None
     names: list[str] = []
     for index in location_indexes:
-        if not isinstance(index, int) or index >= len(columns):
+        if not isinstance(index, int) or index < 0 or index >= len(columns):
             continue
         raw = columns[index]
         try:

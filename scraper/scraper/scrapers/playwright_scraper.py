@@ -6,7 +6,7 @@ from time import monotonic
 from typing import Any, Optional
 from urllib.parse import urlparse
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget
 from scraper.scrapers.detail_enrichment import apply_structured_detail, needs_detail
 from scraper.scrapers.fetch import fetch_html
 from scraper.scrapers.pagination import collect_paginated
@@ -99,9 +99,12 @@ class PlaywrightScraper(BaseScraper):
         url = company.careers_url.strip()
         status: Optional[int] = None
 
+        landed: list[str] = []
+
         async def fetch_checked(page_url: str) -> tuple[str, str]:
             html = await self.fetch_page_html(page_url)
             final_url = self._final_url.pop(page_url, page_url)
+            landed.append(final_url)
             if page_url != url:
                 page_status = self._page_status.pop(page_url, None)
                 if page_status is not None and page_status >= 400:
@@ -119,9 +122,10 @@ class PlaywrightScraper(BaseScraper):
             if status is not None and status >= 400:
                 raise ScrapeError(f"HTTP {status} for {url}")
             raise ScrapeError("page loaded but no job links found")
-        deadline = start + self.settings.per_company_timeout * PDF_ENRICHMENT_BUDGET_FRACTION
+        deadline = start + company_budget(self.settings, company) * PDF_ENRICHMENT_BUDGET_FRACTION
         await enrich_pdf_jobs(jobs, self.settings, deadline, MIN_PDF_DESCRIPTION_CHARS)
-        await self._enrich_from_details(jobs, url, deadline)
+        listing_url = landed[0] if landed else url
+        await self._enrich_from_details(jobs, listing_url, deadline)
         return jobs
 
     async def _enrich_from_details(

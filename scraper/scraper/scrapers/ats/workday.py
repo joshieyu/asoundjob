@@ -4,11 +4,23 @@ import asyncio
 import logging
 import re
 from datetime import date, timedelta
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 
 from scraper.countries import detect_country
-from scraper.scrapers.base import BaseScraper, RawJob, listing
-from scraper.scrapers.fetch import FetchError, extract_query, retry_on_timeout
+from scraper.scrapers.base import (
+    BaseScraper,
+    RateLimitedError,
+    RawJob,
+    company_budget,
+    listing,
+)
+from scraper.scrapers.fetch import (
+    FetchError,
+    _send,
+    extract_query,
+    parse_date,
+)
 
 if TYPE_CHECKING:
     from scraper.models import Company
@@ -16,18 +28,18 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 URL_PATTERN = re.compile(
-    r"^https?://(?P<tenant>[a-z0-9]+)\.(?P<dc>wd\d+)\.myworkdayjobs\.com"
-    r"(?:/[a-z]{2}-[a-z]{2})?/(?P<site>[^/?#]+)",
+    r"^https?://(?P<tenant>[a-z0-9-]{1,63})\.(?P<dc>wd\d{1,3})\.myworkdayjobs\.com"
+    r"(?:/[a-z]{2}(?:-[a-z]{2})?)?/(?P<site>[^/?#]{1,120})",
     re.IGNORECASE,
 )
 
 SITE_URL_PATTERN = re.compile(
-    r"^https?://(?P<dc>wd\d{1,3})\.myworkdaysite\.com(?:/[a-z]{2}-[a-z]{2})?"
-    r"/recruiting/(?P<tenant>[a-z0-9]{1,63})/(?P<site>[^/?#]{1,120})",
+    r"^https?://(?P<dc>wd\d{1,3})\.myworkdaysite\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?"
+    r"/recruiting/(?P<tenant>[a-z0-9-]{1,63})/(?P<site>[^/?#]{1,120})",
     re.IGNORECASE,
 )
 
-HOST_WITH_DC_RE = re.compile(r"^[a-z0-9]{1,63}\.wd\d+$", re.IGNORECASE)
+HOST_WITH_DC_RE = re.compile(r"^[a-z0-9-]{1,63}\.wd\d{1,3}$", re.IGNORECASE)
 LOCATION_COUNT_RE = re.compile(r"^\s{0,3}\d{1,4}\s{1,3}Locations?\s{0,3}$", re.IGNORECASE)
 MAX_EXTRA_LOCATIONS = 20
 
@@ -35,6 +47,8 @@ LIST_BODY = {"appliedFacets": {}, "limit": 20, "offset": 0, "searchText": ""}
 PAGE_SIZE = 20
 MAX_PAGES = 50
 MAX_DETAIL_FETCHES = 100
+DETAIL_CONCURRENCY = 12
+ENRICHMENT_BUDGET_FRACTION = 0.85
 
 AUDIO_TITLE_RE = re.compile(
     r"(audio|sound|acoustic|dsp|transducer|microphone|loudspeaker|speaker|"
@@ -44,10 +58,11 @@ AUDIO_TITLE_RE = re.compile(
 )
 
 RELATIVE_DATE_RE = re.compile(
-    r"posted\s+(?:(?P<today>today)|"
-    r"(?P<days>\d+)\s+day(?:s)?\s+ago|"
-    r"(?P<weeks>\d+)\s+week(?:s)?\s+ago|"
-    r"(?P<hours>\d+)\s+hour(?:s)?\s+ago)",
+    r"posted\s{1,3}(?:(?P<today>today)|"
+    r"(?P<yesterday>yesterday)|"
+    r"(?P<days>\d{1,3})\s{1,3}day(?:s)?\s{1,3}ago|"
+    r"(?P<weeks>\d{1,2})\s{1,3}week(?:s)?\s{1,3}ago|"
+    r"(?P<hours>\d{1,3})\s{1,3}hour(?:s)?\s{1,3}ago)",
     re.IGNORECASE,
 )
 
@@ -56,6 +71,8 @@ class WorkdayScraper(BaseScraper):
     name = "workday"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "workday":
+            return True
         if not company.careers_url:
             return False
         return match_board_url(company.careers_url) is not None
@@ -72,6 +89,7 @@ class WorkdayScraper(BaseScraper):
         return f"{tenant}.{match.group('dc')}/{site}"
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
+        start = monotonic()
         slug = company.ats_slug or self.extract_slug(company.careers_url or "")
         if not slug:
             raise ValueError(f"No workday slug in {company.careers_url}")
@@ -80,9 +98,10 @@ class WorkdayScraper(BaseScraper):
         base = _build_base(company.careers_url or "", host)
         query = extract_query(company.careers_url or "")
         jobs = await self._fetch_all(base, tenant, site, query)
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         should_fetch_details = company.audio_scope == "native"
         await self._fetch_descriptions(
-            base, tenant, site, jobs, should_fetch_details
+            base, tenant, site, jobs, should_fetch_details, deadline
         )
         return jobs
 
@@ -98,15 +117,19 @@ class WorkdayScraper(BaseScraper):
             data = await asyncio.to_thread(
                 _post_json, url, body, self.settings
             )
-            postings = data.get("jobPostings", [])
+            postings = data.get("jobPostings")
+            if not isinstance(postings, list):
+                raise FetchError(f"Unexpected workday payload from {url}: missing jobPostings")
             if not postings:
                 break
             for item in postings:
+                if not isinstance(item, dict):
+                    continue
                 parsed = _parse_list_item(item, base, site, tenant)
                 if parsed:
                     jobs.append(parsed)
             page_total = data.get("total", 0)
-            if total is None and page_total:
+            if total is None and isinstance(page_total, int) and page_total:
                 total = page_total
             offset += len(postings)
             if (total is not None and offset >= total) or len(postings) < PAGE_SIZE:
@@ -119,8 +142,13 @@ class WorkdayScraper(BaseScraper):
         return jobs
 
     async def _fetch_descriptions(
-        self, base: str, tenant: str, site: str,
-        jobs: list[RawJob], force_all: bool,
+        self,
+        base: str,
+        tenant: str,
+        site: str,
+        jobs: list[RawJob],
+        force_all: bool,
+        deadline: float | None = None,
     ) -> None:
         if force_all:
             fetch_list = jobs[:MAX_DETAIL_FETCHES]
@@ -129,23 +157,35 @@ class WorkdayScraper(BaseScraper):
                 j for j in jobs if AUDIO_TITLE_RE.search(j.title)
             ][:MAX_DETAIL_FETCHES]
 
-        sem = asyncio.Semaphore(self.settings.http_concurrency)
+        sem = asyncio.Semaphore(min(self.settings.http_concurrency, DETAIL_CONCURRENCY))
+        counts = {"enriched": 0, "budget_skipped": 0}
 
         async def fetch_one(job: RawJob) -> None:
             if not job.external_id:
                 return
             async with sem:
+                if deadline is not None and monotonic() >= deadline:
+                    counts["budget_skipped"] += 1
+                    return
                 try:
                     detail = await asyncio.to_thread(
                         _fetch_detail, base, tenant, site,
                         job.external_id, self.settings,
                     )
-                    job.description = _extract_description(detail)
-                    apply_detail_location(job, detail)
+                    apply_detail(job, detail)
+                    counts["enriched"] += 1
                 except Exception:
                     pass
 
         await asyncio.gather(*(fetch_one(j) for j in fetch_list))
+        if counts["budget_skipped"] > 0:
+            logger.info(
+                "workday: enrichment budget exhausted for %s/%s, enriched %d/%d jobs",
+                tenant,
+                site,
+                counts["enriched"],
+                len(fetch_list),
+            )
 
 
 def job_root(base: str, tenant: str, site: str) -> str:
@@ -164,7 +204,7 @@ def _build_base(url: str, host: str) -> str:
     if site_match:
         return f"https://{site_match.group('dc').lower()}.myworkdaysite.com"
     m = re.match(
-        r"^(https?://[a-z0-9]+\.wd\d+\.myworkdayjobs\.com)",
+        r"^(https?://[a-z0-9-]{1,63}\.wd\d{1,3}\.myworkdayjobs\.com)",
         url.strip(),
         re.IGNORECASE,
     )
@@ -176,22 +216,21 @@ def _build_base(url: str, host: str) -> str:
 
 
 def _post_json(url: str, body: dict, settings) -> Any:
-    import requests as req
-
-    response = retry_on_timeout(
-        lambda: req.post(
-            url,
-            json=body,
-            timeout=settings.request_timeout,
-            headers={
-                "User-Agent": settings.user_agent,
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            },
-        )
+    response = _send(
+        "POST",
+        url,
+        settings,
+        None,
+        json=body,
+        headers={
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        },
     )
+    if response.status_code == 429:
+        raise RateLimitedError(f"HTTP 429 for {url}")
     if response.status_code != 200:
-        raise FetchError(f"HTTP {response.status_code} for {url}")
+        raise FetchError(f"HTTP {response.status_code} for {url}", response.status_code)
     try:
         return response.json()
     except Exception as exc:
@@ -201,19 +240,16 @@ def _post_json(url: str, body: dict, settings) -> Any:
 def _fetch_detail(
     base: str, tenant: str, site: str, external_path: str, settings
 ) -> Any:
-    import requests as req
-
     url = f"{base}/wday/cxs/{tenant}/{site}{external_path}"
-    response = req.get(
+    response = _send(
+        "GET",
         url,
-        timeout=settings.request_timeout,
-        headers={
-            "User-Agent": settings.user_agent,
-            "Accept": "application/json",
-        },
+        settings,
+        None,
+        headers={"Accept": "application/json"},
     )
     if response.status_code != 200:
-        raise FetchError(f"HTTP {response.status_code} for {url}")
+        raise FetchError(f"HTTP {response.status_code} for {url}", response.status_code)
     return response.json()
 
 
@@ -227,6 +263,7 @@ def _parse_list_item(
     url = f"{job_root(base, tenant, site)}{external_path}"
     job_type = _parse_time_type(item.get("timeType"))
     posted = _parse_relative_date(item.get("postedOn"))
+    remote = _is_remote_type(item.get("remoteType"))
     return RawJob(
         title=title,
         url=url,
@@ -235,7 +272,33 @@ def _parse_list_item(
         description=None,
         job_type=job_type,
         posted_date=posted,
+        remote_hint=remote,
     )
+
+
+def apply_detail(job: RawJob, detail: Any) -> None:
+    if not isinstance(detail, dict):
+        return
+    description = _extract_description(detail)
+    if description:
+        job.description = description
+    apply_detail_location(job, detail)
+    info = detail.get("jobPostingInfo")
+    if not isinstance(info, dict):
+        return
+    if not job.job_type:
+        job.job_type = _parse_time_type(info.get("timeType"))
+    if job.posted_date is None:
+        job.posted_date = parse_date(info.get("startDate"))
+    if _is_remote_type(info.get("remoteType")):
+        job.remote_hint = True
+
+
+def _is_remote_type(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    lowered = value.strip().lower()
+    return lowered == "remote" or lowered.startswith("remote ")
 
 
 def _extract_description(detail: dict[str, Any]) -> str | None:
@@ -296,7 +359,7 @@ def _parse_time_type(value: Any) -> str | None:
             "part time": "part-time",
             "fixed term": "contract",
             "contract": "contract",
-            "temporary": "contract",
+            "temporary": "temporary",
             "internship": "internship",
         }
         return mapping.get(lower, lower.replace(" ", "-"))
@@ -310,10 +373,10 @@ def _parse_relative_date(value: str | None) -> date | None:
     if not m:
         return None
     today = date.today()
-    if m.group("today"):
+    if m.group("today") or m.group("hours"):
         return today
-    if m.group("hours"):
-        return today
+    if m.group("yesterday"):
+        return today - timedelta(days=1)
     days = m.group("days")
     if days:
         return today - timedelta(days=int(days))

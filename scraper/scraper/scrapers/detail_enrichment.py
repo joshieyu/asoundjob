@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
+from scraper.countries import expand_ambiguous_country_code
 from scraper.scrapers.base import RawJob
 from scraper.scrapers.link_extraction import extract_jsonld_jobs
 
@@ -35,6 +36,14 @@ def apply_structured_detail(job: RawJob, html: str) -> None:
             job.posted_date = posting.posted_date
         if not job.job_type and posting.job_type:
             job.job_type = posting.job_type
+        if posting.remote_hint:
+            job.remote_hint = True
+        if job.salary_min is None and job.salary_max is None and (
+            posting.salary_min is not None or posting.salary_max is not None
+        ):
+            job.salary_min = posting.salary_min
+            job.salary_max = posting.salary_max
+            job.salary_currency = posting.salary_currency
     if not job.location:
         job.location = microdata_location(html)
 
@@ -72,6 +81,8 @@ def microdata_location(html: str) -> Optional[str]:
         if not isinstance(part, Tag):
             continue
         value = str(part.get("content") or part.get_text(" ", strip=True)).strip()
+        if prop == "addressCountry" and value:
+            value = expand_ambiguous_country_code(value) or value
         if value and value not in parts:
             parts.append(value)
     if parts:

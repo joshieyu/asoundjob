@@ -41,12 +41,16 @@ class JibeScraper(BaseScraper):
 
     async def _fetch_all(self, host: str, keywords: str | None) -> list[RawJob]:
         jobs = listing()
+        seen_ids: set[str] = set()
         total: int | None = None
         fetched = 0
         for page_index in range(MAX_PAGES):
             url = _build_api_url(host, keywords, page_index + 1)
             payload = await asyncio.to_thread(fetch_json, url, self.settings)
-            jobs.extend(parse_jobs(payload, host))
+            page_jobs = parse_jobs(payload, host)
+            new_jobs = [job for job in page_jobs if job.external_id not in seen_ids]
+            seen_ids.update(job.external_id or "" for job in new_jobs)
+            jobs.extend(new_jobs)
             jobs_raw = payload.get("jobs") if isinstance(payload, dict) else None
             raw_count = len(jobs_raw) if isinstance(jobs_raw, list) else 0
             fetched += raw_count
@@ -54,7 +58,7 @@ class JibeScraper(BaseScraper):
                 total_value = payload.get("totalCount")
                 if isinstance(total_value, int):
                     total = total_value
-            if raw_count == 0:
+            if raw_count == 0 or not new_jobs:
                 break
             if total is not None and fetched >= total:
                 break
@@ -113,16 +117,24 @@ def _parse_job(data: dict, host: str) -> RawJob | None:
         return None
     job_type = data.get("employment_type")
     job_type = job_type.strip() if isinstance(job_type, str) and job_type.strip() else None
+    desc_parts = [
+        str(data.get(field)).strip()
+        for field in ("description", "responsibilities", "qualifications")
+        if isinstance(data.get(field), str) and str(data.get(field)).strip()
+    ]
+    description = "\n\n".join(desc_parts) if desc_parts else None
+    remote_val = data.get("remote") or data.get("is_remote")
     return RawJob(
         title=title,
         url=f"https://{host}/jobs/{slug}",
         external_id=str(slug),
         location=_build_location(data),
-        description=data.get("description"),
+        description=description,
         job_type=job_type,
         posted_date=parse_date(
             data.get("posted_date") or data.get("create_date") or data.get("update_date")
         ),
+        remote_hint=bool(remote_val),
     )
 
 

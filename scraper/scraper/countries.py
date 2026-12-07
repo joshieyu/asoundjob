@@ -34,6 +34,7 @@ COUNTRY_NAMES: dict[str, str] = {
     "IE": "Ireland",
     "IL": "Israel",
     "IN": "India",
+    "IS": "Iceland",
     "IT": "Italy",
     "JP": "Japan",
     "KR": "South Korea",
@@ -112,6 +113,7 @@ COUNTRY_ALIASES: dict[str, str] = {
     "malaysia": "MY",
     "indonesia": "ID",
     "australia": "AU",
+    "new south wales": "AU",
     "new zealand": "NZ",
     "canada": "CA",
     "mexico": "MX",
@@ -157,6 +159,7 @@ COUNTRY_ALIASES: dict[str, str] = {
     "lithuania": "LT",
     "luxembourg": "LU",
     "israel": "IL",
+    "iceland": "IS",
     "united arab emirates": "AE",
     "uae": "AE",
     "saudi arabia": "SA",
@@ -199,6 +202,25 @@ CA_PROVINCE_CODES: frozenset = frozenset({
 })
 
 CITY_COUNTRY: dict[str, str] = {
+    "calgary": "CA",
+    "coimbatore": "IN",
+    "eppingen": "DE",
+    "erlangen": "DE",
+    "guildford": "GB",
+    "horb am neckar": "DE",
+    "kusterdingen": "DE",
+    "louvain la neuve": "BE",
+    "omaha": "US",
+    "pavia": "IT",
+    "penn state university park": "US",
+    "renningen": "DE",
+    "reutlingen": "DE",
+    "reykjavik": "IS",
+    "saint louis": "US",
+    "santa monica": "US",
+    "st louis": "US",
+    "uppsala": "SE",
+    "villach": "AT",
     "aachen": "DE",
     "agawam": "US",
     "alkmaar": "NL",
@@ -366,7 +388,7 @@ COUNTRY_ALPHA3: dict[str, str] = {
     "chn": "CN", "col": "CO", "cze": "CZ", "deu": "DE", "dnk": "DK",
     "egy": "EG", "esp": "ES", "est": "EE", "fin": "FI", "fra": "FR",
     "gbr": "GB", "grc": "GR", "hkg": "HK", "hun": "HU", "idn": "ID",
-    "ind": "IN", "irl": "IE", "isr": "IL", "ita": "IT", "jpn": "JP",
+    "ind": "IN", "irl": "IE", "isl": "IS", "isr": "IL", "ita": "IT", "jpn": "JP",
     "kor": "KR", "ltu": "LT", "lux": "LU", "lva": "LV", "mar": "MA",
     "mex": "MX", "mys": "MY", "nld": "NL", "nor": "NO", "nzl": "NZ",
     "per": "PE", "phl": "PH", "pol": "PL", "prt": "PT", "rou": "RO",
@@ -415,6 +437,70 @@ def _sole(votes: set[str]) -> Optional[str]:
     return next(iter(votes)) if len(votes) == 1 else None
 
 
+AMBIGUOUS_COUNTRY_CODES: frozenset = frozenset(
+    code for code in COUNTRY_NAMES if code.lower() in US_STATE_CODES
+)
+
+
+def expand_ambiguous_country_code(code: str | None) -> Optional[str]:
+    if not code:
+        return None
+    cleaned = code.strip()
+    if cleaned.upper() in AMBIGUOUS_COUNTRY_CODES:
+        return COUNTRY_NAMES[cleaned.upper()]
+    return cleaned
+
+
+def _named_countries(segments: list[str]) -> set[str]:
+    found: set[str] = set()
+    for segment in segments:
+        if segment in COUNTRY_ALIASES:
+            found.add(COUNTRY_ALIASES[segment])
+            continue
+        words = segment.split()
+        if len(words) < 2:
+            continue
+        covered: set[int] = set()
+        for size in range(min(MAX_PHRASE_WORDS, len(words)), 0, -1):
+            for start in range(len(words) - size + 1):
+                span = set(range(start, start + size))
+                if span & covered:
+                    continue
+                phrase = " ".join(words[start : start + size])
+                if phrase in COUNTRY_ALIASES:
+                    found.add(COUNTRY_ALIASES[phrase])
+                    covered |= span
+    return found
+
+
+def _city_countries(segments: list[str]) -> set[str]:
+    found: set[str] = set()
+    for idx, segment in enumerate(segments):
+        if (
+            segment == "vancouver"
+            and idx + 1 < len(segments)
+            and segments[idx + 1] in ("wa", "washington")
+        ):
+            found.add("US")
+            continue
+        matched = False
+        if segment in CITY_COUNTRY:
+            found.add(CITY_COUNTRY[segment])
+            matched = True
+        if matched:
+            continue
+        words = segment.split()
+        if len(words) < 2:
+            continue
+        for size in range(min(MAX_PHRASE_WORDS, len(words)), 0, -1):
+            for start in range(len(words) - size + 1):
+                phrase = " ".join(words[start : start + size])
+                if phrase in CITY_COUNTRY:
+                    found.add(CITY_COUNTRY[phrase])
+                    break
+    return found
+
+
 def detect_country(location: str | None) -> Optional[str]:
     if not location or not location.strip():
         return None
@@ -423,7 +509,7 @@ def detect_country(location: str | None) -> Optional[str]:
         return None
     phrases = _phrases(segments)
 
-    named = {COUNTRY_ALIASES[phrase] for phrase in phrases if phrase in COUNTRY_ALIASES}
+    named = _named_countries(segments)
     resolved = _sole(named)
     if resolved is not None:
         return resolved
@@ -433,12 +519,19 @@ def detect_country(location: str | None) -> Optional[str]:
     if any(phrase in US_STATE_NAMES for phrase in phrases):
         return "US"
 
-    cities = {CITY_COUNTRY[phrase] for phrase in phrases if phrase in CITY_COUNTRY}
+    cities = _city_countries(segments)
     resolved = _sole(cities)
     if resolved is not None:
         return resolved
     if cities:
         return None
+
+    has_ca_prov_code = any(seg in CA_PROVINCE_CODES for seg in segments)
+    has_non_ca_us_state = any(
+        seg in US_STATE_CODES and seg != "ca" for seg in segments
+    )
+    if has_ca_prov_code and not has_non_ca_us_state:
+        return "CA"
 
     if any(seg in US_STATE_CODES for seg in segments):
         return "US"

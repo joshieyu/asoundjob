@@ -1,24 +1,29 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, quote, urlparse
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, listing
-from scraper.scrapers.fetch import FetchError, fetch_json, parse_date
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
+from scraper.scrapers.fetch import fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
 
+logger = logging.getLogger(__name__)
+
 URL_PATTERN = re.compile(
-    r"^https?://(?P<host>[a-z0-9-]+\.fa(?:\.[a-z0-9-]+)?\.oraclecloud\.com)"
-    r"/hcmUI/CandidateExperience/(?P<lang>[a-z]{2}(?:-[A-Za-z]{2})?)/sites/(?P<site>[A-Za-z0-9_-]+)",
+    r"^https?://(?P<host>[a-z0-9-]{1,63}\.fa(?:\.[a-z0-9-]{1,20})?\.oraclecloud\.com)"
+    r"/hcmUI/CandidateExperience/(?P<lang>[a-z]{2}(?:-[A-Za-z]{2})?)/sites/(?P<site>[A-Za-z0-9_-]{1,80})",
     re.IGNORECASE,
 )
 CUSTOM_HOST_PATTERN = re.compile(
     r"^https://(?P<host>[a-z0-9-]{1,63}(?:\.[a-z0-9-]{1,63}){1,6})"
-    r"/hcmUI/CandidateExperience/(?P<lang>[a-z]{2}(?:-[A-Za-z]{2})?)/sites/(?P<site>[A-Za-z0-9_-]+)",
+    r"/hcmUI/CandidateExperience/(?P<lang>[a-z]{2}(?:-[A-Za-z]{2})?)/sites/(?P<site>[A-Za-z0-9_-]{1,80})",
     re.IGNORECASE,
 )
 
@@ -38,6 +43,7 @@ PAGE_SIZE = 25
 MAX_PAGES = 20
 MAX_DETAIL_FETCHES = 60
 DETAIL_CONCURRENCY = 6
+ENRICHMENT_BUDGET_FRACTION = 0.85
 DESCRIPTION_FIELDS = (
     "ExternalDescriptionStr",
     "ExternalResponsibilitiesStr",
@@ -56,6 +62,7 @@ class OracleScraper(BaseScraper):
         return URL_PATTERN.match(company.careers_url.strip()) is not None
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
+        start = monotonic()
         careers_url = (company.careers_url or "").strip()
         match = URL_PATTERN.match(careers_url)
         if not match and company.ats_type == "oracle":
@@ -79,27 +86,51 @@ class OracleScraper(BaseScraper):
             new_jobs = [job for job in page_jobs if job.external_id not in seen]
             seen.update(job.external_id or "" for job in new_jobs)
             jobs.extend(new_jobs)
-            if not new_jobs or total is None or len(seen) >= total:
+            if not new_jobs:
+                break
+            if total is not None and len(seen) >= total:
+                break
+            if total is None and len(page_jobs) < PAGE_SIZE:
                 break
 
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
+        fetch_list = _prioritize_detail_jobs(jobs, MAX_DETAIL_FETCHES)
         semaphore = asyncio.Semaphore(DETAIL_CONCURRENCY)
         await asyncio.gather(
-            *(self._describe(job, host, site, semaphore) for job in jobs[:MAX_DETAIL_FETCHES])
+            *(self._describe(job, host, site, semaphore, deadline) for job in fetch_list)
         )
         return jobs
 
     async def _describe(
-        self, job: RawJob, host: str, site: str, semaphore: asyncio.Semaphore
+        self,
+        job: RawJob,
+        host: str,
+        site: str,
+        semaphore: asyncio.Semaphore,
+        deadline: float | None = None,
     ) -> None:
-        url = API_ROOT.format(host=host) + DETAIL_PATH.format(job_id=job.external_id, site=site)
+        if not job.external_id:
+            return
+        url = API_ROOT.format(host=host) + DETAIL_PATH.format(
+            job_id=quote(job.external_id, safe=""), site=quote(site, safe="")
+        )
         async with semaphore:
+            if deadline is not None and monotonic() >= deadline:
+                return
             try:
                 payload = await asyncio.to_thread(fetch_json, url, self.settings)
-            except FetchError:
+            except Exception as exc:
+                logger.warning("oracle: detail fetch failed for %s: %s", job.url, exc)
                 return
-        description = parse_detail_description(payload)
-        if description:
-            job.description = description
+        apply_detail(job, payload)
+
+
+def _prioritize_detail_jobs(jobs: list[RawJob], limit: int) -> list[RawJob]:
+    if len(jobs) <= limit:
+        return jobs
+    audio = [job for job in jobs if AUDIO_TITLE_RE.search(job.title)]
+    others = [job for job in jobs if not AUDIO_TITLE_RE.search(job.title)]
+    return (audio + others)[:limit]
 
 
 def parse_requisitions(
@@ -123,7 +154,8 @@ def parse_requisitions(
         title = str(row.get("Title") or "").strip()
         if not job_id or not title:
             continue
-        location = str(row.get("PrimaryLocation") or "").strip() or None
+        location = _format_locations(row)
+        workplace = str(row.get("WorkplaceTypeCode") or "").upper()
         jobs.append(
             RawJob(
                 title=title,
@@ -132,10 +164,50 @@ def parse_requisitions(
                 location=location,
                 description=row.get("ShortDescriptionStr") or None,
                 posted_date=parse_date(row.get("PostedDate")),
-                remote_hint=str(row.get("WorkplaceTypeCode") or "").upper() == "ORA_REMOTE",
+                remote_hint=workplace == "ORA_REMOTE" or "REMOTE" in workplace,
             )
         )
     return jobs, total if isinstance(total, int) else None
+
+
+def _format_locations(row: dict[str, Any]) -> str | None:
+    places: list[str] = []
+    primary = str(row.get("PrimaryLocation") or "").strip()
+    if primary:
+        places.append(primary)
+    for key in ("secondaryLocations", "otherWorkLocations"):
+        extra = row.get(key)
+        if not isinstance(extra, list):
+            continue
+        for entry in extra[:20]:
+            if isinstance(entry, dict):
+                name = str(entry.get("Name") or entry.get("LocationName") or "").strip()
+                if name and name not in places:
+                    places.append(name)
+            elif isinstance(entry, str) and entry.strip() and entry.strip() not in places:
+                places.append(entry.strip())
+    return "; ".join(places) or None
+
+
+def apply_detail(job: RawJob, payload: Any) -> None:
+    description = parse_detail_description(payload)
+    if description:
+        job.description = description
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items or not isinstance(items[0], dict):
+        return
+    detail = items[0]
+    if not job.job_type:
+        schedule = (
+            detail.get("JobSchedule")
+            or detail.get("WorkerType")
+            or detail.get("ContractType")
+        )
+        if isinstance(schedule, str) and schedule.strip():
+            job.job_type = schedule.strip()
+    workplace = str(detail.get("WorkplaceTypeCode") or "").upper()
+    if workplace == "ORA_REMOTE" or "REMOTE" in workplace:
+        job.remote_hint = True
 
 
 def parse_detail_description(payload: Any) -> str | None:

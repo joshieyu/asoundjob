@@ -147,14 +147,27 @@ def keep_stored_descriptions(session, company_id: int, jobs: list[RawJob]) -> No
         )
     ).scalars()
     stored = {
-        ident: row.description
+        ident: row
         for row in rows
         if row.description and (ident := identity_for_job(row)) is not None
     }
     for job in missing:
-        description = stored.get(identity_for_raw(job))
-        if description:
-            job.description = description
+        row = stored.get(identity_for_raw(job))
+        if row is None:
+            continue
+        job.description = row.description
+        if not job.location and row.location:
+            job.location = row.location
+        if not job.job_type and row.job_type:
+            job.job_type = row.job_type
+        if job.posted_date is None and row.posted_date is not None:
+            job.posted_date = row.posted_date
+        if job.salary_min is None and job.salary_max is None and (
+            row.salary_min is not None or row.salary_max is not None
+        ):
+            job.salary_min = row.salary_min
+            job.salary_max = row.salary_max
+            job.salary_currency = row.salary_currency
 
 
 async def run_cycle(
@@ -348,7 +361,12 @@ def _deactivate_duplicate_jobs(companies: list[Company]) -> None:
         )
         session.execute(
             sa_update(Job)
-            .where(Job.company_id.in_(company_ids))
+            .where(
+                Job.company_id.in_(company_ids),
+                Job.source == "scraper",
+                Job.is_active.is_(True),
+                Job.is_active_override.is_not(True),
+            )
             .values(is_active=False)
         )
 

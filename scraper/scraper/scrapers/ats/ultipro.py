@@ -60,40 +60,41 @@ class UltiproScraper(BaseScraper):
         query = (parse_qs(parsed.query).get("q") or [""])[0]
 
         search_url = SEARCH_URL.format(host=host, tenant=tenant, board=board)
-        all_opportunities: list[Any] = []
         collected = listing()
+        seen_ids: set[str] = set()
+        raw_seen = 0
         total_count: int | None = None
         for page_index in range(MAX_PAGES):
             payload = _build_payload(query, page_index * PAGE_SIZE)
             response = await asyncio.to_thread(
                 post_json, search_url, payload, self.settings
             )
-            if page_index == 0:
-                try:
-                    parse_opportunities(response, host, tenant, board)
-                except ValueError as exc:
-                    raise ScrapeError(
-                        f"Unexpected ultipro search response for "
-                        f"{tenant}/{board}: {exc}"
-                    ) from exc
-            opportunities = (
-                response.get("opportunities") if isinstance(response, dict) else None
-            )
-            if not isinstance(opportunities, list) or not opportunities:
+            try:
+                page_jobs = parse_opportunities(response, host, tenant, board)
+            except ValueError as exc:
+                raise ScrapeError(
+                    f"Unexpected ultipro search response for "
+                    f"{tenant}/{board} page={page_index}: {exc}"
+                ) from exc
+            opportunities = response["opportunities"]
+            if not opportunities:
                 break
-            all_opportunities.extend(opportunities)
-            collected.extend(
-                parse_opportunities({"opportunities": opportunities}, host, tenant, board)
-            )
-            count = response.get("totalCount") if isinstance(response, dict) else None
+            for job in page_jobs:
+                key = job.external_id or job.url
+                if key in seen_ids:
+                    continue
+                seen_ids.add(key)
+                collected.append(job)
+            raw_seen += len(opportunities)
+            count = response.get("totalCount")
             if isinstance(count, int):
                 total_count = count
-            if isinstance(total_count, int) and len(all_opportunities) >= total_count:
+            if isinstance(total_count, int) and raw_seen >= total_count:
+                break
+            if len(opportunities) < PAGE_SIZE:
                 break
 
-        return parse_opportunities(
-            {"opportunities": all_opportunities}, host, tenant, board
-        )
+        return collected
 
 
 def _build_payload(query: str, skip: int) -> dict[str, Any]:
@@ -174,11 +175,17 @@ def _format_address(address: dict[str, Any]) -> str | None:
     if city:
         parts.append(str(city))
     state = address.get("State")
-    state_code = state.get("Code") if isinstance(state, dict) else None
-    if state_code:
-        parts.append(str(state_code))
+    state_val = (
+        (state.get("Code") or state.get("Name")) if isinstance(state, dict) else None
+    )
+    if state_val:
+        parts.append(str(state_val))
     country = address.get("Country")
-    country_code = country.get("Code") if isinstance(country, dict) else None
-    if country_code:
-        parts.append(str(country_code))
+    country_val = (
+        (country.get("Code") or country.get("Name"))
+        if isinstance(country, dict)
+        else None
+    )
+    if country_val:
+        parts.append(str(country_val))
     return ", ".join(parts) if parts else None

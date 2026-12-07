@@ -2,17 +2,19 @@ from __future__ import annotations
 
 import asyncio
 import re
+from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from scraper.scrapers.base import BaseScraper, RawJob, listing
+from scraper.countries import expand_ambiguous_country_code
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget, listing
 from scraper.scrapers.fetch import extract_query, fetch_json, parse_date
 
 if TYPE_CHECKING:
     from scraper.models import Company
 
 URL_PATTERN = re.compile(
-    r"^https?://(?:careers|jobs)\.smartrecruiters\.com/(?P<slug>[^/?#]+)",
+    r"^https?://(?:careers|jobs)\.smartrecruiters\.com/(?P<slug>[^/?#]{1,120})",
     re.IGNORECASE,
 )
 
@@ -21,7 +23,10 @@ PUBLIC_URL = "https://jobs.smartrecruiters.com/{slug}/{job_id}"
 API_URL = "https://api.smartrecruiters.com/v1/companies/{slug}/postings"
 DETAIL_URL = "https://api.smartrecruiters.com/v1/companies/{slug}/postings/{job_id}"
 PAGE_SIZE = 100
+MAX_PAGES = 50
 MAX_DETAIL_FETCHES = 100
+DETAIL_CONCURRENCY = 12
+ENRICHMENT_BUDGET_FRACTION = 0.85
 
 AUDIO_TITLE_RE = re.compile(
     r"(audio|sound|acoustic|dsp|transducer|microphone|loudspeaker|speaker|"
@@ -35,6 +40,8 @@ class SmartRecruitersScraper(BaseScraper):
     name = "smartrecruiters"
 
     def can_handle(self, company: Company) -> bool:
+        if getattr(company, "ats_type", None) == "smartrecruiters":
+            return True
         if not company.careers_url:
             return False
         return URL_PATTERN.match(company.careers_url.strip()) is not None
@@ -45,39 +52,46 @@ class SmartRecruitersScraper(BaseScraper):
         return match.group("slug") if match else None
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
+        start = monotonic()
         slug = company.ats_slug or self.extract_slug(company.careers_url or "")
         if not slug:
             raise ValueError(f"No smartrecruiters slug in {company.careers_url}")
         query = extract_query(company.careers_url or "")
         jobs = await self._fetch_all(slug, query)
-        await self._fetch_descriptions(jobs, slug)
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
+        await self._fetch_descriptions(jobs, slug, deadline)
         return jobs
 
     async def _fetch_all(self, slug: str, query: str = "") -> list[RawJob]:
         jobs = listing()
         offset = 0
         search = f"&q={quote(query)}" if query else ""
-        while True:
+        encoded_slug = quote(slug, safe="")
+        for _ in range(MAX_PAGES):
             url = (
-                f"{API_URL.format(slug=slug)}"
+                f"{API_URL.format(slug=encoded_slug)}"
                 f"?limit={PAGE_SIZE}&offset={offset}{search}"
             )
             data = await asyncio.to_thread(fetch_json, url, self.settings)
-            content = data.get("content", [])
+            if not isinstance(data, dict) or not isinstance(data.get("content"), list):
+                raise ScrapeError(f"Unexpected smartrecruiters payload from {url}")
+            content = data["content"]
             if not content:
                 break
             for item in content:
+                if not isinstance(item, dict):
+                    continue
                 parsed = _parse_list_item(item, slug)
                 if parsed is not None:
                     jobs.append(parsed)
             total = data.get("totalFound", 0)
             offset += len(content)
-            if offset >= total or len(content) < PAGE_SIZE:
+            if (isinstance(total, int) and offset >= total) or len(content) < PAGE_SIZE:
                 break
         return jobs
 
     async def _fetch_descriptions(
-        self, jobs: list[RawJob], slug: str
+        self, jobs: list[RawJob], slug: str, deadline: float | None = None
     ) -> None:
         fetch_list = jobs[:MAX_DETAIL_FETCHES]
         if len(jobs) > MAX_DETAIL_FETCHES:
@@ -85,16 +99,22 @@ class SmartRecruitersScraper(BaseScraper):
                 j for j in jobs if AUDIO_TITLE_RE.search(j.title)
             ][:MAX_DETAIL_FETCHES]
 
-        sem = asyncio.Semaphore(self.settings.http_concurrency)
+        sem = asyncio.Semaphore(min(self.settings.http_concurrency, DETAIL_CONCURRENCY))
+        encoded_slug = quote(slug, safe="")
 
         async def fetch_one(job: RawJob) -> None:
             if not job.external_id:
                 return
             async with sem:
+                if deadline is not None and monotonic() >= deadline:
+                    return
                 try:
                     detail = await asyncio.to_thread(
                         fetch_json,
-                        DETAIL_URL.format(slug=slug, job_id=job.external_id),
+                        DETAIL_URL.format(
+                            slug=encoded_slug,
+                            job_id=quote(job.external_id, safe=""),
+                        ),
                         self.settings,
                     )
                     job.description = _extract_detail_description(detail)
@@ -127,6 +147,7 @@ def _parse_list_item(item: dict[str, Any], slug: str | None = None) -> RawJob | 
         return None
     location_obj = item.get("location") or {}
     location = _format_location(location_obj)
+    remote = bool(location_obj.get("remote")) if isinstance(location_obj, dict) else False
     emp_type = item.get("typeOfEmployment") or {}
     job_type = None
     if isinstance(emp_type, dict):
@@ -139,19 +160,23 @@ def _parse_list_item(item: dict[str, Any], slug: str | None = None) -> RawJob | 
         description=None,
         job_type=job_type,
         posted_date=parse_date(item.get("releasedDate")),
+        remote_hint=remote,
     )
 
 
 def _format_location(loc: Any) -> str | None:
     if isinstance(loc, str):
-        return loc or None
+        return loc.strip() or None
     if not isinstance(loc, dict):
         return None
-    city = loc.get("city")
-    country = loc.get("country")
-    if city and country:
-        return f"{city}, {country}"
-    return city or country or None
+    city = str(loc.get("city") or "").strip()
+    region = str(loc.get("region") or "").strip()
+    raw_country = str(loc.get("country") or "").strip()
+    country = expand_ambiguous_country_code(raw_country) or raw_country
+    if len(country) == 2:
+        country = country.upper()
+    parts = [p for p in (city, region, country) if p]
+    return ", ".join(dict.fromkeys(parts)) or None
 
 
 def _extract_detail_description(detail: dict[str, Any]) -> str | None:
@@ -162,7 +187,12 @@ def _extract_detail_description(detail: dict[str, Any]) -> str | None:
     if not isinstance(sections, dict):
         return None
     parts: list[str] = []
-    for key in ("jobDescription", "companyDescription", "qualifications"):
+    for key in (
+        "jobDescription",
+        "companyDescription",
+        "qualifications",
+        "additionalInformation",
+    ):
         section = sections.get(key)
         if isinstance(section, dict):
             text = section.get("text")
@@ -179,7 +209,7 @@ def _normalize_employment_type(label: str | None) -> str | None:
         "full-time": "full-time",
         "part-time": "part-time",
         "contract": "contract",
-        "temporary": "contract",
+        "temporary": "temporary",
         "internship": "internship",
     }
     return mapping.get(lower, lower)

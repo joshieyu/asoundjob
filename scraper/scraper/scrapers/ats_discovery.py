@@ -21,25 +21,25 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "lever",
         re.compile(
-            r"jobs\.lever\.co/(?P<slug>[a-z0-9_-]+)", re.IGNORECASE
+            r"jobs\.(?:eu\.)?lever\.co/(?P<slug>[a-z0-9_-]{1,120})", re.IGNORECASE
         ),
     ),
     (
         "workable",
         re.compile(
-            r"apply\.workable\.com/(?P<slug>[a-z0-9_-]+)", re.IGNORECASE
+            r"apply\.workable\.com/(?P<slug>[a-z0-9_-]{1,120})", re.IGNORECASE
         ),
     ),
     (
         "ashby",
         re.compile(
-            r"jobs\.ashbyhq\.com/(?P<slug>[a-z0-9_-]+)", re.IGNORECASE
+            r"jobs\.ashbyhq\.com/(?P<slug>[a-z0-9_-]{1,120})", re.IGNORECASE
         ),
     ),
     (
         "smartrecruiters",
         re.compile(
-            r"careers\.smartrecruiters\.com/(?P<slug>[a-z0-9_-]+)",
+            r"(?:careers|jobs)\.smartrecruiters\.com/(?P<slug>[a-z0-9_-]{1,120})",
             re.IGNORECASE,
         ),
     ),
@@ -52,8 +52,16 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "workday",
         re.compile(
-            r"(?P<tenant>[a-z0-9]{1,63})\.(?P<dc>wd\d+)\.myworkdayjobs\.com"
-            r"(?:/[a-z]{2}-[a-z]{2})?/(?P<site>[a-z0-9_-]{1,80})",
+            r"(?P<tenant>[a-z0-9-]{1,63})\.(?P<dc>wd\d{1,3})\.myworkdayjobs\.com"
+            r"(?:/[a-z]{2}(?:-[a-z]{2})?)?/(?P<site>[a-z0-9_-]{1,80})",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "workday",
+        re.compile(
+            r"(?P<dc>wd\d{1,3})\.myworkdaysite\.com(?:/[a-z]{2}(?:-[a-z]{2})?)?"
+            r"/recruiting/(?P<tenant>[a-z0-9-]{1,63})/(?P<site>[a-z0-9_-]{1,80})",
             re.IGNORECASE,
         ),
     ),
@@ -82,9 +90,34 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         ),
     ),
     (
+        "teamtailor",
+        re.compile(
+            r"(?P<slug>[a-z0-9-]{1,63})\.teamtailor\.com", re.IGNORECASE
+        ),
+    ),
+    (
+        "personio",
+        re.compile(
+            r"(?P<slug>[a-z0-9-]{1,63})\.jobs\.personio\.(?:de|com)", re.IGNORECASE
+        ),
+    ),
+    (
+        "rippling",
+        re.compile(
+            r"ats\.rippling\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<slug>[a-z0-9-]{1,100})",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "homerun",
+        re.compile(
+            r"(?P<slug>[a-z0-9-]{1,63})\.homerun\.co", re.IGNORECASE
+        ),
+    ),
+    (
         "adp",
         re.compile(
-            r"myjobs\.adp\.com/(?P<slug>[a-z0-9_]+)", re.IGNORECASE
+            r"myjobs\.adp\.com/(?P<slug>[a-z0-9_]{1,120})", re.IGNORECASE
         ),
     ),
     (

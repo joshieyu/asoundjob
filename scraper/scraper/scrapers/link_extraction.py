@@ -8,7 +8,7 @@ from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup, Tag
 
-from scraper.countries import detect_country
+from scraper.countries import detect_country, expand_ambiguous_country_code
 from scraper.scrapers.base import RawJob
 
 JOB_HINT = re.compile(
@@ -1433,17 +1433,24 @@ def _parse_jsonld_job(item: dict, base_url: str) -> RawJob | None:
     location = _parse_jsonld_location(
         item.get("jobLocation") or item.get("location")
     )
+    remote_hint = str(item.get("jobLocationType") or "").strip().upper() == "TELECOMMUTE"
+    if not location and remote_hint:
+        location = _parse_jsonld_applicant_location(
+            item.get("applicantLocationRequirements")
+        )
     posted_date = _parse_jsonld_date(item.get("datePosted"))
-    external_id = item.get("identifier") or item.get("uid")
-    if external_id is not None:
-        external_id = str(external_id)
+    external_id = _parse_jsonld_identifier(item.get("identifier") or item.get("uid"))
 
     job_type = None
     emp_type = item.get("employmentType")
     if isinstance(emp_type, str):
         job_type = _normalize_employment_type(emp_type)
     elif isinstance(emp_type, list) and emp_type:
-        job_type = _normalize_employment_type(emp_type[0])
+        job_type = _normalize_employment_type(str(emp_type[0]))
+
+    salary_min, salary_max, salary_currency = _parse_jsonld_salary(
+        item.get("baseSalary") or item.get("estimatedSalary")
+    )
 
     return RawJob(
         title=title,
@@ -1453,7 +1460,115 @@ def _parse_jsonld_job(item: dict, base_url: str) -> RawJob | None:
         description=description,
         job_type=job_type,
         posted_date=posted_date,
+        remote_hint=remote_hint,
+        salary_min=salary_min,
+        salary_max=salary_max,
+        salary_currency=salary_currency,
     )
+
+
+def _parse_jsonld_identifier(value: object) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, dict):
+        inner = value.get("value")
+        return str(inner).strip() if inner is not None and str(inner).strip() else None
+    text = str(value).strip()
+    return text or None
+
+
+JSONLD_SALARY_MULTIPLIERS = {
+    "YEAR": 1,
+    "YR": 1,
+    "ANNUAL": 1,
+    "ANNUALLY": 1,
+    "HOUR": 2080,
+    "HR": 2080,
+    "HOURLY": 2080,
+}
+JSONLD_MIN_ANNUAL_SALARY = 10_000
+JSONLD_MAX_ANNUAL_SALARY = 5_000_000
+
+
+def _jsonld_number(value: object) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return float(value) if value > 0 else None
+    if isinstance(value, str):
+        cleaned = value.strip().replace(",", "")
+        try:
+            num = float(cleaned)
+            return num if num > 0 else None
+        except ValueError:
+            return None
+    return None
+
+
+def _parse_jsonld_salary(
+    salary: object,
+) -> tuple[Optional[int], Optional[int], Optional[str]]:
+    if isinstance(salary, list):
+        for entry in salary[:5]:
+            parsed = _parse_jsonld_salary(entry)
+            if parsed[0] is not None or parsed[1] is not None:
+                return parsed
+        return None, None, None
+    if not isinstance(salary, dict):
+        return None, None, None
+    currency_raw = salary.get("currency")
+    currency = (
+        currency_raw.strip().upper()
+        if isinstance(currency_raw, str) and currency_raw.strip()
+        else None
+    )
+    value = salary.get("value")
+    if isinstance(value, dict):
+        unit = str(value.get("unitText") or salary.get("unitText") or "YEAR").strip().upper()
+        multiplier = JSONLD_SALARY_MULTIPLIERS.get(unit)
+        if multiplier is None:
+            return None, None, None
+        low_raw = _jsonld_number(value.get("minValue"))
+        high_raw = _jsonld_number(value.get("maxValue"))
+        if low_raw is None and high_raw is None:
+            low_raw = _jsonld_number(value.get("value"))
+    else:
+        unit = str(salary.get("unitText") or "YEAR").strip().upper()
+        multiplier = JSONLD_SALARY_MULTIPLIERS.get(unit)
+        if multiplier is None:
+            return None, None, None
+        low_raw = _jsonld_number(salary.get("minValue"))
+        high_raw = _jsonld_number(salary.get("maxValue"))
+        if low_raw is None and high_raw is None:
+            low_raw = _jsonld_number(value)
+    low = int(round(low_raw * multiplier)) if low_raw is not None else None
+    high = int(round(high_raw * multiplier)) if high_raw is not None else None
+    if low is not None and not (JSONLD_MIN_ANNUAL_SALARY <= low <= JSONLD_MAX_ANNUAL_SALARY):
+        low = None
+    if high is not None and not (JSONLD_MIN_ANNUAL_SALARY <= high <= JSONLD_MAX_ANNUAL_SALARY):
+        high = None
+    if low is None and high is None:
+        return None, None, None
+    if low is not None and high is not None and high < low:
+        return None, None, None
+    return low, high, currency
+
+
+def _parse_jsonld_applicant_location(value: object) -> str | None:
+    if isinstance(value, list):
+        names: list[str] = []
+        for entry in value[:MAX_JSONLD_LOCATIONS]:
+            parsed = _parse_jsonld_applicant_location(entry)
+            if parsed and parsed not in names:
+                names.append(parsed)
+        return "; ".join(names) or None
+    if isinstance(value, str):
+        return value.strip() or None
+    if isinstance(value, dict):
+        name = value.get("name")
+        if isinstance(name, str) and name.strip():
+            return expand_ambiguous_country_code(name) or name.strip()
+    return None
 
 
 MAX_JSONLD_LOCATIONS = 10
@@ -1471,22 +1586,29 @@ def _parse_jsonld_location(loc: object) -> str | None:
         return loc.strip() or None
     if not isinstance(loc, dict):
         return None
-    if "name" in loc:
-        return str(loc["name"])
     address = loc.get("address")
     if isinstance(address, dict):
         locality = address.get("addressLocality")
         region = address.get("addressRegion")
-        country = address.get("addressCountry")
+        country_raw = address.get("addressCountry")
+        if isinstance(country_raw, dict):
+            country_raw = country_raw.get("name")
+        country_str = (
+            expand_ambiguous_country_code(str(country_raw))
+            if country_raw and str(country_raw).strip().upper() != "UNAVAILABLE"
+            else None
+        )
         parts = [
-            str(part)
-            for part in (locality, region, country)
-            if part and str(part).strip().upper() != "UNAVAILABLE"
+            str(part).strip()
+            for part in (locality, region, country_str)
+            if part and str(part).strip() and str(part).strip().upper() != "UNAVAILABLE"
         ]
         if parts:
             return ", ".join(parts)
-    if "addressLocality" in loc:
-        return str(loc["addressLocality"])
+    if "name" in loc and str(loc["name"] or "").strip():
+        return str(loc["name"]).strip()
+    if "addressLocality" in loc and str(loc["addressLocality"] or "").strip():
+        return str(loc["addressLocality"]).strip()
     return None
 
 
@@ -1531,7 +1653,7 @@ def _normalize_employment_type(value: str) -> str | None:
         "part-time": "part-time",
         "contract": "contract",
         "contractor": "contract",
-        "temporary": "contract",
+        "temporary": "temporary",
         "intern": "internship",
         "internship": "internship",
     }

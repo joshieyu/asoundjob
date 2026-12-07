@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 
 from bs4 import BeautifulSoup, Tag
 
-from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError
+from scraper.scrapers.base import BaseScraper, RawJob, ScrapeError, company_budget
 from scraper.scrapers.detail_enrichment import (
     MIN_DESCRIPTION_CHARS,
     apply_structured_detail,
@@ -55,7 +55,7 @@ class HttpScraper(BaseScraper):
         if not jobs:
             raise ScrapeError("page loaded but no job links found")
 
-        deadline = start + self.settings.per_company_timeout * ENRICHMENT_BUDGET_FRACTION
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         await enrich_pdf_jobs(jobs, self.settings, deadline, MIN_DESCRIPTION_CHARS)
 
         listing_url = landed[0] if landed else url
@@ -130,7 +130,9 @@ def extract_description(html_text: str) -> Optional[str]:
     if not isinstance(container, Tag):
         return None
 
-    text = container.get_text(" ", strip=True)
+    text = "\n".join(
+        line.strip() for line in container.get_text("\n", strip=True).splitlines() if line.strip()
+    )
     return text or None
 
 

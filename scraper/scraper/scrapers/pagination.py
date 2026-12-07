@@ -6,7 +6,7 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 from bs4 import BeautifulSoup, Tag
 
-from scraper.scrapers.base import RawJob
+from scraper.scrapers.base import RawJob, listing
 from scraper.scrapers.link_extraction import (
     extract_accordion_jobs,
     extract_jobs,
@@ -178,7 +178,7 @@ async def collect_paginated(
     start_url: str,
     max_pages: int = MAX_PAGES,
 ) -> Tuple[List[RawJob], Optional[str]]:
-    jobs: List[RawJob] = []
+    jobs: List[RawJob] = listing()
     seen_job_urls: Set[str] = set()
     visited_pages: Set[Tuple[str, str, str]] = {_page_key(start_url)}
     first_page_html: Optional[str] = None
@@ -209,6 +209,6 @@ async def collect_paginated(
         url = next_url
 
     if not jobs and first_page_html is not None:
-        jobs = extract_accordion_jobs(first_page_html, first_page_url)
+        jobs.extend(extract_accordion_jobs(first_page_html, first_page_url))
 
     return jobs, first_page_html

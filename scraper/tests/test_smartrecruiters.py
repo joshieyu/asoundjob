@@ -52,7 +52,7 @@ class TestSmartRecruitersParser(unittest.TestCase):
         self.assertEqual(job.title, "Senior Audio Engineer")
         self.assertEqual(job.external_id, "744000056999494")
         self.assertEqual(job.url, "https://careers.smartrecruiters.com/acme/744000056999494")
-        self.assertEqual(job.location, "Montréal, ca")
+        self.assertEqual(job.location, "Montréal, QC, Canada")
         self.assertEqual(job.job_type, "full-time")
         self.assertEqual(job.posted_date, date(2026, 8, 1))
 
