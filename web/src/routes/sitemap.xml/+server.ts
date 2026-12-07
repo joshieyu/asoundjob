@@ -1,10 +1,14 @@
 import type { RequestHandler } from './$types';
 import { SITE_URL, api } from '$lib/server/api';
+import { isIndexableCompany } from '$lib/jsonld';
 import type { CategoryInfo, Job, Paginated } from '$lib/types';
 import { SPECIALTY_BY_ID } from '$lib/specialties';
 
-interface CompanySlug {
+interface CompanySitemapItem {
 	slug: string;
+	board_jobs_count: number;
+	description: string | null;
+	last_scraped_at: string | null;
 	created_at: string;
 }
 
@@ -58,12 +62,14 @@ export const GET: RequestHandler = async () => {
 	const companyEntries: string[] = [];
 	try {
 		for (let page = 1; page <= MAX_COMPANY_PAGES; page++) {
-			const result = await api<Paginated<CompanySlug>>(
-				`/api/companies?per_page=${PER_PAGE}&page=${page}`
+			const result = await api<Paginated<CompanySitemapItem>>(
+				`/api/companies?per_page=${PER_PAGE}&page=${page}&sort=board&direction=desc`
 			);
 			for (const company of result.items) {
+				if (!isIndexableCompany(company)) continue;
+				const lastmod = (company.last_scraped_at ?? '').slice(0, 10);
 				companyEntries.push(
-					`\t<url><loc>${SITE_URL}/companies/${company.slug}</loc><priority>0.5</priority></url>`
+					`\t<url><loc>${SITE_URL}/companies/${company.slug}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}<priority>0.5</priority></url>`
 				);
 			}
 			if (page >= result.pages) break;

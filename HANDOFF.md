@@ -824,6 +824,15 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, GSC indexing & JobPosting JSON-LD fixes** — Trimmed `sitemap.xml` to
+  include only companies with open board roles or a written description (with `<lastmod>`),
+  and added `<meta name="robots" content="noindex" />` to empty `/companies/<slug>` stubs
+  so crawl budget focuses on live `/jobs/<id>` listings instead of ~1,200+ empty stubs;
+  exposed `headquarters` on `CompanyBrief` and hardened `buildJobPosting` in `web/src/lib/jsonld.ts`
+  so `JobPosting` JSON-LD falls back to `company.headquarters`, never emits `TELECOMMUTE`
+  without `applicantLocationRequirements`, and omits schema when required location,
+  description, or organization fields are missing.
+
 - **2026-12-07, scraper follow-ups (partial caps, UltiPro/SF/Workday/Playwright details)** —
   Added `mark_partial()` `ContextVar` in `base.py` and wired all 20 `MAX_PAGES` loops
   so page-cap truncation marks `result.partial=True` (suppressing false deactivation);

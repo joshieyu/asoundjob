@@ -27,6 +27,7 @@ class CompanyBrief(BaseModel):
     slug: str
     logo_url: Optional[str] = None
     website_url: Optional[str] = None
+    headquarters: Optional[str] = None
 
 
 class JobSummary(BaseModel):

@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { isIndexableCompany } from '$lib/jsonld';
 import { getCategories, getCompany, getCompanyCategories, SITE_URL, ApiError } from '$lib/server/api';
 
 export const load: PageServerLoad = async ({ params }) => {
@@ -19,6 +20,7 @@ export const load: PageServerLoad = async ({ params }) => {
 	return {
 		siteUrl: SITE_URL,
 		company,
+		indexable: isIndexableCompany(company),
 		categoryNames: (categories?.categories ?? []).map((c) => c.name),
 		jobCategoryNames: (jobCategories?.categories ?? []).map(
 			(c) => [c.id, c.name] as [string, string]

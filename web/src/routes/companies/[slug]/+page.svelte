@@ -15,6 +15,9 @@
 	<title>{data.meta.title}</title>
 	<meta name="description" content={data.meta.description} />
 	<link rel="canonical" href="{data.siteUrl}/companies/{company.slug}" />
+	{#if !data.indexable}
+		<meta name="robots" content="noindex" />
+	{/if}
 </svelte:head>
 
 <header class="mt-6 border-b border-rule pb-6">
