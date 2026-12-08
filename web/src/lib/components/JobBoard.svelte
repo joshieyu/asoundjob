@@ -599,23 +599,14 @@
 
 	<section class="min-w-0" aria-label="Job results">
 		<p
-			class="coord sticky top-16 z-30 -mx-1 mb-4 truncate border-b border-muted bg-ground/95 px-1 py-2 backdrop-blur"
+			class="coord sticky top-16 z-30 -mx-1 mb-4 truncate border-b border-muted bg-ground/95 px-1 py-2.5 !text-[0.875rem] !font-semibold text-ink backdrop-blur"
 			aria-live="polite"
 			aria-label="Current board coordinates"
 		>
 			{coordinates}
 		</p>
-		<div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-			<p class="flex items-baseline gap-3">
-				<span class="text-display leading-none font-light">
-					{(jobs?.total ?? 0).toLocaleString('en-US')}
-				</span>
-				<span class="coord text-muted">
-					{(jobs?.total ?? 0) === 1 ? 'open role' : 'open roles'}
-				</span>
-			</p>
-
-			<div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
+		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
 				<a
 					href={earlyCareerHref}
 					class={earlyCareerActive
@@ -626,35 +617,36 @@
 					Internships &amp; early career
 				</a>
 				{#if discord}
+					<span class="h-3.5 w-px bg-rule" aria-hidden="true"></span>
 					<a
 						href={discord}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="coord border-b border-transparent pb-0.5 text-muted transition-colors hover:border-rule hover:text-ink"
+						class="coord inline-flex items-center gap-1 border-b border-transparent pb-0.5 text-accent transition-colors hover:border-accent hover:text-ink"
 					>
-						Daily alerts on Discord<span class="sr-only"> (opens in a new tab)</span>
+						Daily alerts on Discord<svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3L6.5 9.5M11 11v2H3V5h2"/></svg><span class="sr-only"> (opens in a new tab)</span>
 					</a>
 				{/if}
-				<form method="get" action="/jobs" class="flex items-center gap-2">
-					{#each sortCarry as [key, value], i (key + i)}
-						<input type="hidden" name={key} value={value} />
-					{/each}
-					<label class="axis-label shrink-0" for="sort-select">Sort</label>
-					<select
-						id="sort-select"
-						name="sort"
-						class="field w-auto"
-						onchange={(e) => e.currentTarget.form?.requestSubmit()}
-					>
-						{#each SORTS as [value, labelText] (value)}
-							<option {value} selected={(params.sort ?? 'newest') === value}>{labelText}</option>
-						{/each}
-					</select>
-					<noscript>
-						<button type="submit" class="btn btn-quiet">Go</button>
-					</noscript>
-				</form>
 			</div>
+			<form method="get" action="/jobs" class="flex items-center gap-2 sm:ml-auto">
+				{#each sortCarry as [key, value], i (key + i)}
+					<input type="hidden" name={key} value={value} />
+				{/each}
+				<label class="axis-label shrink-0" for="sort-select">Sort</label>
+				<select
+					id="sort-select"
+					name="sort"
+					class="field w-auto"
+					onchange={(e) => e.currentTarget.form?.requestSubmit()}
+				>
+					{#each SORTS as [value, labelText] (value)}
+						<option {value} selected={(params.sort ?? 'newest') === value}>{labelText}</option>
+					{/each}
+				</select>
+				<noscript>
+					<button type="submit" class="btn btn-quiet">Go</button>
+				</noscript>
+			</form>
 		</div>
 
 		{#if activeFilters.length > 0}
