@@ -1067,6 +1067,56 @@ class TestFollowUpAuditFixes(unittest.TestCase):
         self.assertLessEqual(len(goto_calls), 4)
         self.assertTrue(all(job.description is None for job in jobs))
 
+    def test_pagination_repairs_curren_entity_in_next_href(self) -> None:
+        from scraper.scrapers.pagination import find_next_page
+
+        html = (
+            '<a href="/phf03/ats/careers/v2/searchResults?next&rowFrom=10'
+            '&act=null&sortColumn=null&sortOrder=null&currentTime=1796692528349">Next</a>'
+        )
+        nxt = find_next_page(
+            html,
+            "https://phf.tbe.taleo.net/phf03/ats/careers/v2/searchResults?org=CALTECH&cws=37",
+        )
+        self.assertIsNotNone(nxt)
+        assert nxt is not None
+        self.assertIn("&currentTime=1796692528349", nxt)
+        self.assertNotIn("\u00a4", nxt)
+
+    def test_extract_accordion_jobs_accepts_idless_job_details(self) -> None:
+        from scraper.scrapers.link_extraction import extract_accordion_jobs
+
+        html = (
+            '<ul class="jobs"><li><details class="job">'
+            '<summary><span class="jobs__title">'
+            "Audio Products Field Applications Engineer</span>"
+            '<span class="jobs__location">Shenzhen</span></summary>'
+            '<div class="jobs__description">'
+            + ("Design piezo-MEMS speakers and acoustic transducers. " * 10)
+            + "</div></details></li></ul>"
+        )
+        jobs = extract_accordion_jobs(html, "https://xmems.com/careers/")
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(jobs[0].title, "Audio Products Field Applications Engineer")
+        self.assertEqual(jobs[0].location, "Shenzhen")
+        self.assertIn("#", jobs[0].url)
+
+    def test_structural_title_skips_non_job_heading_wrapper(self) -> None:
+        from scraper.scrapers.link_extraction import extract_jobs
+
+        html = (
+            '<div class="wpb_wrapper">'
+            "<h2>Embedded C/C++ Engineer - Advanced Audio Electronics</h2>"
+            '<div class="nectar-cta"><h6><span>'
+            '<a href="/careers/embedded-c-engineer/">Find out more</a>'
+            "</span></h6></div></div>"
+        )
+        jobs = extract_jobs(html, "https://en.antelopeaudio.com/careers/")
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(
+            jobs[0].title, "Embedded C/C++ Engineer - Advanced Audio Electronics"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

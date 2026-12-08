@@ -44,6 +44,8 @@ SHOW_MORE_RE = re.compile(
     re.IGNORECASE,
 )
 
+CURREN_ENTITY_RE = re.compile(r"\u00a4([A-Za-z])")
+
 
 def _rel_has_next(anchor: Tag) -> bool:
     rel = anchor.get("rel")
@@ -132,6 +134,8 @@ def find_next_page(html: str, base_url: str) -> Optional[str]:
         href = anchor.get("href")
         if not href or not isinstance(href, str):
             continue
+        if "\u00a4" in href:
+            href = CURREN_ENTITY_RE.sub(r"&curren\1", href)
         resolved = urljoin(link_base, href)
         parsed = urlparse(resolved)
         if parsed.scheme not in ("http", "https"):

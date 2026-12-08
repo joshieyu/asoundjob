@@ -797,11 +797,15 @@ MAX_ANCESTOR_WALK = 4
 
 
 def _heading_text(node: Tag) -> Optional[str]:
-    heading = node.find(HEADING_TAGS)
-    if heading is None:
-        return None
-    text = _clean_text(heading.get_text(" ", strip=True))
-    return text or None
+    for heading in node.find_all(HEADING_TAGS):
+        text = _clean_text(heading.get_text(" ", strip=True))
+        if not text:
+            continue
+        lowered = text.lower()
+        if lowered in NON_JOB_TEXT or lowered in LISTING_LABELS:
+            continue
+        return text
+    return None
 
 
 def _has_single_job_anchor(node: Tag, anchor: Tag) -> bool:
@@ -1209,8 +1213,11 @@ def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
 
         id_value = _clean_text(details.get("id"))
         ident = id_value.lstrip("#")
-        if not ident:
-            continue
+        details_classes = " ".join(details.get("class") or []).lower()
+        has_job_class = any(
+            token in details_classes.split()
+            for token in ("job", "jobs", "position", "role", "opening", "vacancy")
+        )
 
         raw_title = _summary_part(summary, SUMMARY_TITLE_CLASS_RE) or _clean_text(
             summary.get_text(" ", strip=True)
@@ -1229,13 +1236,21 @@ def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
             continue
 
         body_text = details.get_text(" ", strip=True)
+        if not ident:
+            if len(body_text) < ACCORDION_MIN_PANEL_CHARS:
+                continue
+            if not has_job_class and not has_role_noun(title):
+                continue
+
         link_chars = sum(
             len(link.get_text(" ", strip=True)) for link in details.find_all("a")
         )
         if link_chars / max(len(body_text), 1) >= ACCORDION_MAX_LINK_TEXT_RATIO:
             continue
 
-        url = f"{base_without_fragment}#{ident}"
+        external_id = same_page_external_id(title, taken_external_ids)
+        fragment = ident or external_id
+        url = f"{base_without_fragment}#{fragment}"
         if url in seen_urls:
             continue
         seen_urls.add(url)
@@ -1253,7 +1268,7 @@ def extract_accordion_jobs(html: str, base_url: str) -> list[RawJob]:
                 description=description or None,
                 job_type=job_type,
                 location=location,
-                external_id=same_page_external_id(title, taken_external_ids),
+                external_id=external_id,
             )
         )
 

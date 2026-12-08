@@ -824,6 +824,15 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, failing-company recovery (Caltech, xMEMS, Antelope Audio)** — Fixed
+  `pagination.find_next_page` repairing HTML5 `&curren` entity corruption (`¤tTime=` →
+  `&currentTime=`) on Taleo TBE next links (Caltech: 5× HTTP 500 → 91 jobs); updated
+  `link_extraction.extract_accordion_jobs` to accept `id`-less `<details class="job">`
+  accordions with role/job-class guard (xMEMS: 4× fail → 3 jobs); updated
+  `link_extraction._heading_text` to skip `NON_JOB_TEXT`/`LISTING_LABELS` headings so
+  CTA wrappers (`<h6>Find out more</h6>`) climb to the real card heading (Antelope Audio:
+  54× fail → 5/5 audio jobs).
+
 - **2026-12-07, seed file audit & expansion** — Audited `data/audio_companies_final.json`
   against live production scrape logs (1,538 → 1,550 companies, preserving all `source: manual`
   entries): fixed & live-verified 10 broken/unverified existing boards (`Avid Technology` Workday,
