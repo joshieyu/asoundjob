@@ -1,7 +1,10 @@
 <script lang="ts">
+	import discordLink from '$lib/data/discord-link.txt?raw';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	const discord = discordLink.trim();
 
 	function padPart(idx: number): string {
 		return `Part ${String(idx + 1).padStart(2, '0')}`;
@@ -27,9 +30,8 @@
 			Audio engineering interview prep.
 		</h1>
 		<p class="mt-4 max-w-[68ch] text-body leading-relaxed text-muted">
-			Work straight through from general signal-chain screens to your specialty rounds — DSP,
-			acoustics, live sound assessments, real-time C++ coding, and what major audio employers
-			screen for.
+			Work straight through from general signal-chain screens to your specialty rounds: DSP,
+			acoustics, live sound assessments, real-time C++ coding, and what audio employers look for.
 		</p>
 
 		<dl class="mt-8 grid grid-cols-2 gap-6 border-y border-rule py-5 sm:grid-cols-3">
@@ -40,7 +42,7 @@
 			<div>
 				<dt class="axis-label">Reading time</dt>
 				<dd class="coord mt-1 text-ink">
-					{data.totalReadTime > 0 ? `~${data.totalReadTime} min total` : '—'}
+					{data.totalReadTime > 0 ? `~${data.totalReadTime} min total` : '-'}
 				</dd>
 			</div>
 			<div class="col-span-2 sm:col-span-1">
@@ -51,7 +53,7 @@
 							Begin Part 01
 						</a>
 					{:else}
-						<span class="coord text-muted">—</span>
+						<span class="coord text-muted">-</span>
 					{/if}
 				</dd>
 			</div>
@@ -108,6 +110,16 @@
 			</p>
 		</div>
 		<div class="flex flex-wrap gap-3">
+			{#if discord}
+				<a
+					href={discord}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="btn btn-quiet"
+				>
+					Join the Discord<span class="sr-only"> (opens in a new tab)</span>
+				</a>
+			{/if}
 			<a href="/resources" class="btn btn-quiet">All career resources</a>
 			<a href="/jobs" class="btn btn-primary">Browse open jobs</a>
 		</div>

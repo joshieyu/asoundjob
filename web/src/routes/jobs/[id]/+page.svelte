@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { specialtyPath } from '$lib/specialties';
+	import discordLink from '$lib/data/discord-link.txt?raw';
 	import { formatDate, formatSalary, timeAgo } from '$lib/format';
 	import { serializeJsonLd } from '$lib/jsonld';
 	import { FEATURE_REQUEST_KINDS, JOB_FEEDBACK_KINDS } from '$lib/feedback';
 	import FeedbackDialog from '$lib/components/FeedbackDialog.svelte';
 
 	let { data } = $props();
+
+	const discord = discordLink.trim();
 
 	const job = $derived(data.job);
 	const salary = $derived(formatSalary(job.salary_min, job.salary_max, job.salary_currency));
@@ -164,6 +167,23 @@
 		<button type="button" class="btn btn-quiet w-full" onclick={() => (reportOpen = true)}>
 			Report an issue
 		</button>
+		{#if discord}
+			<div class="mt-2 border-t border-rule pt-4">
+				<p class="axis-label">YAP Discord</p>
+				<p class="mt-1.5 text-meta leading-relaxed text-muted">
+					Thinking about applying? Ask for resume or portfolio feedback, or see if someone in the
+					community works here.
+				</p>
+				<a
+					href={discord}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="link mt-2 inline-block text-meta font-semibold"
+				>
+					Join the Discord<span class="sr-only"> (opens in a new tab)</span>
+				</a>
+			</div>
+		{/if}
 	</aside>
 </div>
 

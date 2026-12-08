@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import discordLink from '$lib/data/discord-link.txt?raw';
 	import JobStrip from '$lib/components/JobStrip.svelte';
 	import Pagination from '$lib/components/Pagination.svelte';
 	import FeedbackDialog from '$lib/components/FeedbackDialog.svelte';
@@ -10,6 +11,8 @@
 	import type { BoardData } from '$lib/server/board';
 
 	let { data }: { data: BoardData } = $props();
+
+	const discord = discordLink.trim();
 
 	const specialty = $derived(data.specialty);
 	const boardPath = $derived(specialty ? `/jobs/${specialty.slug}` : '/jobs');
@@ -278,17 +281,6 @@
 		return out;
 	});
 
-	const rssHref = $derived.by(() => {
-		const next = new URLSearchParams();
-		for (const [key, value] of boardSearch) {
-			if (!value || key === 'page' || key === 'sort' || key === 'bookmarked' || key === 'ids')
-				continue;
-			next.set(key === 'q' ? 'search' : key, value);
-		}
-		const qs = next.toString();
-		return qs ? `/jobs.rss?${qs}` : '/jobs.rss';
-	});
-
 	function pageHref(p: number): string {
 		const next = new URLSearchParams(page.url.searchParams);
 		next.set('page', String(p));
@@ -300,7 +292,6 @@
 	<title>{headTitle}</title>
 	<meta name="description" content={headDescription} />
 	<link rel="canonical" href={canonical} />
-	<link rel="alternate" type="application/rss+xml" title={headTitle} href={rssHref} />
 	{#if noindex}
 		<meta name="robots" content="noindex" />
 	{/if}
@@ -634,13 +625,16 @@
 				>
 					Internships &amp; early career
 				</a>
-				<a
-					href={rssHref}
-					class="coord border-b border-transparent pb-0.5 text-muted transition-colors hover:border-rule hover:text-ink"
-					title="Subscribe to this job view via RSS"
-				>
-					RSS
-				</a>
+				{#if discord}
+					<a
+						href={discord}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="coord border-b border-transparent pb-0.5 text-muted transition-colors hover:border-rule hover:text-ink"
+					>
+						Daily alerts on Discord<span class="sr-only"> (opens in a new tab)</span>
+					</a>
+				{/if}
 				<form method="get" action="/jobs" class="flex items-center gap-2">
 					{#each sortCarry as [key, value], i (key + i)}
 						<input type="hidden" name={key} value={value} />

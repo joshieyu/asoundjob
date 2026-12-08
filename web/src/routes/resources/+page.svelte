@@ -33,8 +33,8 @@
 			Field notes for audio careers.
 		</h1>
 		<p class="mt-5 max-w-[68ch] text-body leading-relaxed text-muted">
-			Practical guides written for Young Audio Professionals across DSP, acoustics, live sound,
-			hardware, and audio software — no generic career filler.
+			Practical notes written for Young Audio Professionals across DSP, acoustics, live sound,
+			hardware, and audio software, without generic career filler.
 		</p>
 		<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-rule py-3.5">
 			<p class="coord text-muted">{coordinates}</p>

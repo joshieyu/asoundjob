@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { formatDate } from '$lib/format';
+	import discordLink from '$lib/data/discord-link.txt?raw';
 	import { serializeJsonLd } from '$lib/jsonld';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
+
+	const discord = discordLink.trim();
 
 	const resource = $derived(data.resource);
 	const isInterviewPrep = $derived(resource.category === 'interview-prep');
@@ -121,13 +124,23 @@
 		<section class="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8">
 			<div>
 				<h2 class="text-title font-semibold tracking-tight">Ready to apply?</h2>
-				<p class="mt-1 text-meta text-muted">
-					Filter open roles by specialty, level, country, and minimum salary.
+				<p class="mt-1 max-w-[56ch] text-meta text-muted">
+					Filter open roles on the board, or ask for resume and interview feedback in the Young
+					Audio Professionals Discord.
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-3">
 				<a href="/jobs" class="btn btn-primary">Browse open jobs</a>
-				<a href="/resources" class="btn btn-quiet">All resources</a>
+				{#if discord}
+					<a
+						href={discord}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="btn btn-quiet"
+					>
+						Join the Discord<span class="sr-only"> (opens in a new tab)</span>
+					</a>
+				{/if}
 			</div>
 		</section>
 	</article>

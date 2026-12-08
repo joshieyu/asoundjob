@@ -31,16 +31,17 @@ RESOURCES: tuple[ResourceSeed, ...] = (
         slug="common-audio-engineering-interview-questions",
         title="Common Audio Engineering Interview Questions",
         summary=(
-            "Signal chain fundamentals, debugging prompts, track-specific rounds, and "
-            "high-signal questions to ask audio hiring teams."
+            "Signal chain basics, debugging prompts, what different audio tracks test, "
+            "and useful questions to ask the team."
         ),
         category="interview-prep",
         sort_order=1,
         body="""\
 ## How audio interviews are structured
 
-"Audio engineer" covers at least five distinct jobs. Before preparing, map the role to its
-primary discipline so you do not spend a week drilling room modes for a real-time C++ role.
+"Audio engineer" gets used for at least five completely different jobs. Before you start
+studying, figure out which track the posting belongs to so you don't spend a week drilling room
+modes for a real-time C++ role.
 
 | Track | Typical screens | Core evaluation focus |
 | --- | --- | --- |
@@ -50,98 +51,101 @@ primary discipline so you do not spend a week drilling room modes for a real-tim
 | Live sound & AV | Signal-flow + bench test | Gain staging, RF, Dante, fault isolation |
 | Game & studio audio | Reel review + implementation test | Wwise/FMOD, voice budgets, loudness |
 
-Most technical interviews share three phases: a 30-minute hiring manager screen, one or two
-deep-dive technical rounds (often whiteboard or live code), and a system-design or portfolio
-walkthrough where you defend engineering trade-offs from your past work.
+Most technical loops follow the same rough shape: a 30-minute chat with the hiring manager, one
+or two technical rounds (whiteboard, math, or live coding), and a walkthrough of a past project
+where you explain the trade-offs you made.
 
-## Signal chain fundamentals every track gets asked
+## Signal chain basics every track gets asked
 
-Even software-heavy teams ask basic analog and digital signal-chain questions to check whether
-you have intuition for real hardware and real listeners.
+Even pure software teams will throw in a few analog and digital signal-chain questions to see if
+you have an intuitive feel for real hardware and listeners.
 
 ### Decibel references and gain staging
 
-Know the difference between absolute and relative decibel scales without hesitation:
+Make sure you can keep absolute and relative decibel scales straight without guessing:
 
-- **dBFS** (Full Scale): Digital level relative to maximum unclipped sample (`0 dBFS`). Every
-  valid PCM sample sits at or below `0 dBFS`.
+- **dBFS** (Full Scale): Digital level relative to the maximum unclipped sample (`0 dBFS`).
+  Every valid PCM sample sits at or below `0 dBFS`.
 - **dBu**: Analog voltage relative to `0.7746 Vrms` (derived from `1 mW` into `600 ohm`).
-  Professional line level is `+4 dBu` (`1.228 Vrms`).
+  Pro line level is `+4 dBu` (`1.228 Vrms`).
 - **dBV**: Analog voltage relative to `1.0 Vrms`. Consumer line level is `-10 dBV`
-  (`0.316 Vrms`), roughly `11.8 dB` quieter than `+4 dBu`.
-- **dB SPL**: Acoustic pressure relative to `20 uPa` (approximate threshold of human hearing
+  (`0.316 Vrms`), about `11.8 dB` quieter than `+4 dBu`.
+- **dB SPL**: Acoustic pressure relative to `20 uPa` (roughly the threshold of human hearing
   at `1 kHz`).
 
-A classic follow-up: *Why do you lose SNR if a mic preamp is set too low and you make up
-`30 dB` later in the chain?* Because every downstream stage (ADC, bus summing, line amp)
-contributes its own noise floor, and boosting after those stages raises both signal and
-downstream noise together. Conversely, setting the preamp too hot clips the converter before
-downstream headroom can help.
+A very common follow-up: *Why do you lose SNR if a mic preamp is set too low and you add `30 dB`
+later in the chain?* Because every downstream stage (ADC, bus summing, line amp) adds its own
+noise floor. Turning it up afterward boosts that downstream noise right along with your signal.
+On the flip side, running the preamp too hot clips the converter before downstream headroom can
+save you.
 
 ### Balanced lines, phantom power, and impedance
 
-- **Balanced audio** transmits signal on hot (`+`) and inverted polarity on cold (`-`) with
-  matched source impedances. A differential receiver subtracts the two, rejecting common-mode
-  electromagnetic interference (measured by CMRR). Notice it is impedance matching between
-  legs—not strictly having an active inverted leg—that makes rejection work.
-- **Phantom power (`+48 V`)** applies DC equally to pins 2 and 3 relative to pin 1 (shield).
-  Because the voltage is common-mode, a properly wired dynamic mic ignores it; however,
-  hot-patching on a TT/TRS patchbay momentarily shorts pins and can damage vintage ribbons or
-  unprotected preamps.
+- **Balanced audio** sends signal on hot (`+`) and inverted polarity on cold (`-`) with matched
+  source impedances. A differential receiver subtracts the two legs and rejects common-mode
+  electromagnetic interference (measured by CMRR). The actual trick behind rejection is matched
+  impedance on both legs; an active inverted signal just gives you extra headroom.
+- **Phantom power (`+48 V`)** puts equal DC voltage on pins 2 and 3 relative to pin 1 (shield).
+  Because it's common-mode, a properly wired dynamic mic ignores it. Hot-patching on a TT/TRS
+  patchbay can still momentarily short pins together, though, which can wreck vintage ribbons
+  or unprotected preamps.
 - **Impedance bridging** is standard in modern audio: keep input impedance at least `10x`
-  higher than output impedance (for example, `150 ohm` mic into `1.5-3 kohm` preamp) to
-  maximize voltage transfer rather than power transfer.
+  higher than output impedance (for example, a `150 ohm` mic into a `1.5-3 kohm` preamp) to
+  maximize voltage transfer instead of power transfer.
 
 ### Sample rate, bit depth, and headroom
 
-- **Bit depth** sets dynamic range (`~6.02 dB` per bit: `~96 dB` for 16-bit, `~144 dB`
-  theoretical for 24-bit, though real ADCs top out around `120-128 dB` due to thermal noise).
-- **Sample rate** sets the Nyquist ceiling (`fs / 2`) and gives anti-aliasing filters a wider
-  transition band at `48 kHz` or `96 kHz` compared to `44.1 kHz`. Higher rates also cut
-  buffer latency in milliseconds for a fixed sample block size.
+- **Bit depth** sets dynamic range (`~6.02 dB` per bit: `~96 dB` for 16-bit and `~144 dB`
+  theoretical for 24-bit, though real ADCs top out around `120-128 dB` because of thermal
+  noise).
+- **Sample rate** sets the Nyquist limit (`fs / 2`) and gives anti-aliasing filters a wider
+  transition band at `48 kHz` or `96 kHz` compared to `44.1 kHz`. Higher rates also cut buffer
+  latency in milliseconds for the same sample block size.
 
 ## Debugging and trade-off prompts
 
-Strong interviewers prefer open-ended diagnostic scenarios over trivia. Practice narrating a
-structured hypothesis tree out loud.
+Good interviewers care much more about how you debug a weird symptom than whether you memorized
+textbook trivia. Practice talking through your hypothesis list out loud.
 
 1. **"A user hears periodic clicks every few seconds in our audio app. Where do you look?"**
-   Separate causes cleanly: clock drift between unsynchronized devices (sample slips), audio
-   thread priority inversion or lock contention (buffer underruns), unsmoothed parameter
-   changes (discontinuities), or DC offset jumps on mute/bypass transitions.
+   Group the likely culprits cleanly: clock drift between unsynchronized devices (sample slips),
+   audio thread priority inversion or lock contention (buffer underruns), unsmoothed parameter
+   changes (discontinuities), or DC offset jumps on mute/bypass toggles.
 2. **"Our Bluetooth speaker sounds muddy at low volume and harsh at max SPL. Why?"**
-   Connect psychoacoustics (Fletcher-Munson equal-loudness contours reducing bass sensitivity
-   at quiet levels) with nonlinear transducer behavior at high excursion (Bl(x) motor
-   asymmetry, suspension stiffness Kms(x), port chuffing, and aggressive limiter pumping).
-3. **"Walk me through an audio bug or measurement anomaly you actually solved."**
-   Use a tight four-part arc: symptom, how you isolated the variable (A/B capture, loopback,
-   oscilloscope, or profiler), root cause, and the regression test or process fix you added.
+   Tie together psychoacoustics (Fletcher-Munson equal-loudness curves make us less sensitive to
+   bass at quiet levels) and nonlinear transducer behavior at high excursion (`Bl(x)` motor
+   asymmetry, suspension stiffness `Kms(x)`, port chuffing, and heavy limiter pumping).
+3. **"Walk me through an audio bug or measurement anomaly you solved."**
+   Keep it to four parts: what went wrong, how you isolated it (A/B capture, loopback, scope,
+   or profiler), the root cause, and whatever test or check you added so it wouldn't come back.
 
-> When you do not know an exact constant or derivation, state the physical relationship and
-> units first. Interviewers forgive a rough number; they rarely forgive guessing units or
-> confusing power (`10 log10`) with amplitude (`20 log10`).
+> If you blank on an exact constant or derivation, start with the physical relationship and the
+> units. Most interviewers won't ding you for a rough number, but guessing units or mixing up
+> power (`10 log10`) and amplitude (`20 log10`) is hard to recover from.
 
-## High-signal questions to ask your interviewer
+## Good questions to ask the team
 
-Reserve five minutes to evaluate whether the team does rigorous engineering:
+Save five minutes at the end to see how the engineering team works day to day:
 
-- *How do you validate audio quality before a release—objective automated metrics, blind
-  listening panels, or both?*
-- *What measurement hardware or simulation tools does the team use day to day (APx, Klippel,
+- *How do you validate audio quality before a release: automated metrics, blind listening
+  panels, or both?*
+- *What measurement gear or simulation tools does the team use regularly (APx, Klippel,
   anechoic chamber, COMSOL, profiling harness)?*
 - *How are real-time CPU, memory, and latency budgets tracked across firmware or plugin
   builds?*
-- *Who owns taking an algorithm or transducer prototype from lab bench to mass production?*
+- *Who handles taking an algorithm or transducer prototype from the lab bench to mass
+  production?*
 
 ## Pre-interview checklist
 
-- Re-read your own resume projects and be ready to sketch every block diagram from memory.
-- Drill unit conversions: `dB` power vs voltage, `lambda = c / f`, `buffer_ms = N / fs * 1000`,
-  and octave/decade filter slopes (`6 dB/oct = 20 dB/dec` per pole).
-- Test your mic, headphones, and screen-sharing setup beforehand—an audio candidate clipping
-  their Zoom mic leaves an avoidable first impression.
-- Browse live openings on [ASoundJob](/jobs) to match your prep to the exact tools employers
-  are listing this month.
+- Re-read every project on your resume and make sure you can sketch the block diagram from
+  memory.
+- Brush up on quick unit math: `dB` power vs voltage, `lambda = c / f`,
+  `buffer_ms = N / fs * 1000`, and filter slopes (`6 dB/oct = 20 dB/dec` per pole).
+- Check your mic, headphones, and screen sharing beforehand. Clipping your Zoom mic during an
+  audio engineering interview is an easy own-goal to avoid.
+- Browse current listings on [ASoundJob](/jobs) to see which tools and standards employers are
+  asking for right now.
 """,
     ),
     ResourceSeed(
@@ -149,32 +153,32 @@ Reserve five minutes to evaluate whether the team does rigorous engineering:
         title="DSP Concepts You Should Know",
         summary=(
             "FIR vs IIR trade-offs, phase and group delay, FFT windowing, fixed-point "
-            "arithmetic, sample-rate conversion, and real-time latency budgets."
+            "math, sample-rate conversion, and real-time latency budgets."
         ),
         category="interview-prep",
         sort_order=2,
         body="""\
 ## Sampling, aliasing, and quantization
 
-Discrete-time audio starts with the Nyquist-Shannon theorem: a band-limited signal with
+Discrete-time audio starts with the Nyquist-Shannon theorem: a band-limited signal with a
 maximum frequency `f_max` can be reconstructed cleanly when sampled at `fs > 2 * f_max`. Any
 energy above `fs / 2` folds back into the baseband at `|f - k * fs|`.
 
-- **Anti-aliasing filters** live before the ADC (analog low-pass) and inside oversampled
+- **Anti-aliasing filters** sit before the ADC (analog low-pass) and inside oversampled
   converters (digital decimation filters). Running converters at `64x-256x` oversampling lets
   the analog front end use a gentle, low-order filter with minimal phase distortion.
-- **Quantization error** for a full-scale sine wave in an `N`-bit uniform quantizer yields
+- **Quantization error** for a full-scale sine wave in an `N`-bit uniform quantizer gives
   `SQNR = 6.02 * N + 1.76 dB`. At very low signal levels, quantization error correlates with
-  the input and produces audible harmonic distortion.
-- **Dither** adds small uncorrelated noise (typically TPDF, 2 LSB peak-to-peak) before
-  quantization to decorrelate error from the signal, trading a tiny increase in broadband
-  noise floor for distortion-free low-level decay. **Noise shaping** pushes quantization noise
-  energy into less sensitive upper frequencies (`>12 kHz`).
+  the input and turns into audible harmonic distortion.
+- **Dither** adds a tiny amount of uncorrelated noise (usually TPDF, 2 LSB peak-to-peak) before
+  quantization to decorrelate that error from the signal. You pay a small broadband noise floor
+  penalty in exchange for clean low-level decay. **Noise shaping** pushes quantization noise up
+  into less sensitive high frequencies (`>12 kHz`).
 
 ## FIR vs IIR filters
 
-Expect to compare finite impulse response (FIR) and infinite impulse response (IIR) filters
-from memory and justify which fits a given product constraint.
+Be ready to compare finite impulse response (FIR) and infinite impulse response (IIR) filters
+from memory and pick the right one for a given product constraint.
 
 | Property | FIR | IIR (e.g. Biquad) |
 | --- | --- | --- |
@@ -187,7 +191,7 @@ from memory and justify which fits a given product constraint.
 
 ### Biquad topologies worth knowing
 
-A second-order IIR section (biquad) has transfer function:
+A second-order IIR section (biquad) has the transfer function:
 
 ```text
 H(z) = (b0 + b1*z^-1 + b2*z^-2) / (1 + a1*z^-1 + a2*z^-2)
@@ -196,36 +200,37 @@ H(z) = (b0 + b1*z^-1 + b2*z^-2) / (1 + a1*z^-1 + a2*z^-2)
 - **Direct Form I (DF1)** keeps separate input and output delay lines. In fixed-point DSP, it
   avoids large internal node gain before feedback scaling and handles modest coefficient
   modulation well.
-- **Transposed Direct Form II (TDF2)** uses only two state variables and has better numerical
-  behavior in floating-point than standard DF2.
-- **State Variable Filter (SVF / Topology-Preserving Transform)** stays well-behaved under
-  fast audio-rate cutoff modulation where DF1/TDF2 biquads can blow up or click.
+- **Transposed Direct Form II (TDF2)** only needs two state variables and behaves better
+  numerically in floating-point than standard DF2.
+- **State Variable Filter (SVF / Topology-Preserving Transform)** stays stable under fast
+  audio-rate cutoff modulation where DF1 and TDF2 biquads can blow up or click.
 
 ## Phase response and group delay
 
-Magnitude plots only tell half the story. Group delay is defined as:
+Magnitude plots only show half of what a filter does. Group delay is defined as:
 
 ```text
 tau_g(omega) = -d(phi(omega)) / d(omega)
 ```
 
-- **Linear-phase filters** delay every frequency equally (constant group delay), preserving
-  waveform shape and avoiding phase smear in crossovers—but symmetric impulse responses create
-  **pre-ringing** before sharp transients and add large latency at low frequencies.
-- **Minimum-phase filters** pack energy as early as possible in the impulse response, giving
-  the lowest possible latency and no pre-ringing, which makes them the default for live sound,
-  ANC feedback paths, and musical EQs.
+- **Linear-phase filters** delay every frequency equally (constant group delay), which preserves
+  waveform shape and avoids phase smear in crossovers. The catch is that symmetric impulse
+  responses cause **pre-ringing** before sharp transients and add a lot of latency at low
+  frequencies.
+- **Minimum-phase filters** put energy as early as possible in the impulse response, giving you
+  the lowest possible latency and no pre-ringing. That makes them the default for live sound,
+  ANC feedback paths, and most musical EQs.
 
 ## FFT, STFT, and windowing
 
-An `N`-point DFT has bin spacing `Delta_f = fs / N`. Two common interview traps:
+An `N`-point DFT has bin spacing `Delta_f = fs / N`. Two traps come up constantly in interviews:
 
 1. **Zero-padding does not increase true frequency resolution.** Appending zeros before an FFT
-   interpolates the spectrum smoothly (finer grid spacing), but resolving two close sinusoids
-   still depends on the actual time-window length `N / fs`.
-2. **Spectral leakage** happens whenever a tone does not complete an exact integer number of
-   cycles inside the FFT frame. Applying a taper window trades main-lobe width (frequency
-   resolution) against side-lobe attenuation (leakage suppression):
+   interpolates the spectrum onto a finer grid, so it looks smoother, but telling two close
+   sinusoids apart still depends on your actual time-window length `N / fs`.
+2. **Spectral leakage** happens whenever a tone doesn't complete an exact integer number of
+   cycles inside the FFT frame. A taper window trades main-lobe width (frequency resolution)
+   against side-lobe attenuation (leakage suppression):
 
 | Window | Main-lobe width | Peak side lobe | Common use |
 | --- | --- | --- | --- |
@@ -234,38 +239,40 @@ An `N`-point DFT has bin spacing `Delta_f = fs / N`. Two common interview traps:
 | Hamming | Moderate | `-43 dB` | Speech analysis, narrowband detection |
 | Blackman-Harris | Wide | `-92 dB` | THD+N and high-dynamic-range measurement |
 
-For real-time spectral processing, explain **STFT overlap-add (OLA / WOLA)**: satisfy the
-Constant Overlap-Add (COLA) condition (for example, Hann window with `50%` or `75%` hop) so
-unmodified frames reconstruct cleanly, and zero-pad linear convolution to avoid time-domain
-circular wrap-around artifacts.
+For real-time spectral processing, know **STFT overlap-add (OLA / WOLA)**: meet the Constant
+Overlap-Add (COLA) condition (for example, a Hann window with `50%` or `75%` hop) so unmodified
+frames reconstruct cleanly, and zero-pad linear convolution to avoid time-domain circular
+wrap-around artifacts.
 
 ## Fixed-point vs floating-point arithmetic
 
-Consumer earbuds, hearing aids, and automotive amplifiers often run fixed-point DSPs (or
-hybrid MCUs) for power efficiency.
+Consumer earbuds, hearing aids, and car amplifiers still lean heavily on fixed-point DSPs (or
+hybrid MCUs) to save power.
 
 - **Q-format (`Q15`, `Q31`)**: `Q15` stores values in `[-1.0, 1 - 2^-15]` inside `int16_t`.
-  Multiplying two `Q15` values yields a `Q30` product in a `32`-bit accumulator, which must be
-  shifted right by `15` (with rounding) and **saturated**—never wrapped, because wrap-around
-  turns a mild overload into a full-scale polarity inversion blast.
-- **Guard bits**: DSP MAC accumulators (e.g., `40-bit` or `56-bit`) let intermediate sums
-  exceed `1.0` cleanly before final scaling.
+  Multiplying two `Q15` numbers gives a `Q30` product in a `32`-bit accumulator, which you
+  shift right by `15` (with rounding) and **saturate**. Never let it wrap around, because
+  wrap-around turns a mild overload into a full-scale polarity inversion blast.
+- **Guard bits**: DSP MAC accumulators (`40-bit` or `56-bit`) let intermediate sums exceed
+  `1.0` cleanly before final scaling.
 - **Floating-point pitfalls**: IEEE-754 `float32` gives `24` bits of mantissa precision and
   huge dynamic range, but watch out for **denormal numbers** (`~1e-38`) in decaying IIR tails
-  and reverb feedback paths, which can spike CPU `10x` unless FTZ/DAZ hardware flags are set.
+  and reverb feedback paths. Denormals can spike CPU `10x` if FTZ/DAZ hardware flags aren't
+  enabled.
 
 ## Sample-rate conversion (SRC)
 
-- **Rational ratio (`L / M`)**: Conceptually upsample by `L`, low-pass filter at
+- **Rational ratio (`L / M`)**: Conceptually you upsample by `L`, low-pass filter at
   `min(pi/L, pi/M)`, then downsample by `M`. In practice, use a **polyphase FIR** bank so you
-  never multiply by inserted zeros or compute discarded output samples.
+  don't waste cycles multiplying by inserted zeros or computing discarded samples.
 - **Fractional delay & asynchronous SRC (ASRC)**: When two hardware clocks drift by `50 ppm`,
-  ratio `L/M` varies slightly over time. Systems use a PLL/drift estimator feeding a
-  high-oversampling polyphase table with linear/cubic interpolation (or Farrow structure).
+  the ratio `L/M` shifts slightly over time. Systems handle this with a PLL or drift estimator
+  feeding a high-oversampling polyphase table with linear/cubic interpolation (or a Farrow
+  structure).
 
 ## Real-time buffer latency math
 
-Always break end-to-end round-trip latency into its real pieces:
+Always break end-to-end round-trip latency into its actual pieces:
 
 ```text
 Total latency = ADC group delay
@@ -276,39 +283,40 @@ Total latency = ADC group delay
 ```
 
 At `48 kHz` with a `128`-sample buffer, one buffer is `2.67 ms`. Double-buffering I/O plus
-converter delays (`~1-2 ms`) puts basic round-trip near `7-8 ms`—acceptable for live
-monitoring (target `<10 ms`), while Bluetooth A2DP codecs add `40-200 ms`.
+converter delays (`~1-2 ms`) puts basic round-trip latency near `7-8 ms`, which is fine for
+live monitoring (target `<10 ms`). By comparison, Bluetooth A2DP codecs add `40-200 ms`.
 """,
     ),
     ResourceSeed(
         slug="acoustics-fundamentals-for-interviews",
         title="Acoustics Fundamentals for Interviews",
         summary=(
-            "Wave propagation, decibel summing, room modes, RT60 Sabine vs Eyring, "
-            "isolation vs absorption (STC/NRC), and Thiele-Small transducer parameters."
+            "Wave propagation, decibel summing, room modes, Sabine vs Eyring RT60, "
+            "isolation vs absorption (STC/NRC), and Thiele-Small parameters."
         ),
         category="interview-prep",
         sort_order=3,
         body="""\
 ## Wave propagation and spatial behavior
 
-In air at `20 C` (`68 F`), sound speed is `c ~ 343 m/s` (scaling roughly with `sqrt(T)` in
+In air at `20 C` (`68 F`), sound travels at `c ~ 343 m/s` (scaling roughly with `sqrt(T)` in
 Kelvin). Wavelength is `lambda = c / f`:
 
-- At `34 Hz`, `lambda ~ 10 m` (longer than most rooms—sound behaves like uniform pressure).
-- At `1 kHz`, `lambda ~ 34 cm` (comparable to a human head or loudspeaker baffle).
-- At `10 kHz`, `lambda ~ 3.4 cm` (highly directional; small obstacles cast acoustic shadows).
+- At `34 Hz`, `lambda ~ 10 m` (longer than most rooms, so sound behaves more like uniform
+  pressure).
+- At `1 kHz`, `lambda ~ 34 cm` (close to the size of a human head or loudspeaker baffle).
+- At `10 kHz`, `lambda ~ 3.4 cm` (highly directional; small objects cast acoustic shadows).
 
 ### Propagation loss and fields
 
 - **Point source (free field)**: Spherical spreading drops level by `-6 dB` per doubling of
   distance (inverse square law).
 - **Line source (near field)**: Cylindrical spreading drops `-3 dB` per doubling of distance
-  until the transition distance (proportional to array height squared times frequency), after
-  which it falls back to `-6 dB`.
-- **Critical distance (`D_c`)**: The distance from a source where direct sound SPL equals
-  diffuse reverberant field SPL. Inside `D_c`, direct sound dominates; beyond `D_c`, moving
-  farther away barely reduces overall level, which hurts speech intelligibility.
+  until the transition distance (proportional to array height squared times frequency), where
+  it falls back to `-6 dB`.
+- **Critical distance (`D_c`)**: The distance from a source where direct sound SPL equals the
+  diffuse reverberant field SPL. Inside `D_c`, direct sound dominates. Past `D_c`, moving
+  farther away barely drops overall level, which hurts speech intelligibility.
 
 ## Decibels, SPL, SWL, and summing
 
@@ -318,18 +326,18 @@ Kelvin). Wavelength is `lambda = c / f`:
 | Sound Power (SWL / Lw) | `1 pW` | `10 * log10(W / W0)` | Intrinsic, room-independent |
 | Sound Intensity Level (SIL) | `1 pW/m^2` | `10 * log10(I / I0)` | Power per unit area |
 
-Know the summing rules cold:
+Have the summing rules down cold:
 
-- **Two identical incoherent sources** (e.g., two uncorrelated noise generators or musicians):
-  `+3 dB` (`10 * log10(2)`).
-- **Two identical coherent, in-phase sources** (e.g., tightly coupled subwoofers playing the
-  same mono signal where spacing `<< lambda`): `+6 dB` (`20 * log10(2)`).
+- **Two identical incoherent sources** (for example, two uncorrelated noise generators or
+  musicians): `+3 dB` (`10 * log10(2)`).
+- **Two identical coherent, in-phase sources** (for example, tightly coupled subwoofers playing
+  the same mono signal where spacing `<< lambda`): `+6 dB` (`20 * log10(2)`).
 - **Perceptual loudness**: `+10 dB` is roughly perceived as twice as loud (`10x` acoustic
   power, `3.16x` pressure amplitude).
 
 ## Room modes and the Schroeder frequency
 
-A rectangular room of dimensions `L x W x H` supports standing waves at frequencies:
+A rectangular room of dimensions `L x W x H` supports standing waves at:
 
 ```text
 f(nx, ny, nz) = (c / 2) * sqrt((nx / L)^2 + (ny / W)^2 + (nz / H)^2)
@@ -340,7 +348,7 @@ f(nx, ny, nz) = (c / 2) * sqrt((nx / L)^2 + (ny / W)^2 + (nz / H)^2)
 - **Tangential modes** (two non-zero indices) involve four surfaces (`-3 dB` relative).
 - **Oblique modes** (three non-zero indices) involve all six surfaces (`-6 dB` relative).
 
-The **Schroeder frequency** marks the transition between isolated room resonances and a dense,
+The **Schroeder frequency** marks the crossover between isolated room resonances and a dense,
 statistically diffuse sound field:
 
 ```text
@@ -348,46 +356,47 @@ f_s ~ 2000 * sqrt(RT60 / V)   (V in m^3, RT60 in seconds)
 ```
 
 In a typical `60 m^3` studio with `RT60 = 0.3 s`, `f_s ~ 140 Hz`. Below `f_s`, thin foam does
-almost nothing because acoustic particle velocity is near zero at rigid boundaries—you need
+almost nothing because acoustic particle velocity is near zero right at rigid walls. You need
 quarter-wavelength depth, resonant membrane/Helmholtz traps, or multi-subwoofer placement.
 
 ## Reverberation time and room metrics
 
-`RT60` is the time for sound energy to decay by `60 dB` after a source stops.
+`RT60` is the time it takes sound energy to decay by `60 dB` after a source stops.
 
 - **Sabine equation**: `RT60 = 0.161 * V / A`, where `V` is room volume (`m^3`) and
-  `A = sum(S_i * alpha_i)` is total absorption in metric sabins. Accurate for live rooms with
-  uniformly distributed absorption where average absorption `alpha_bar < 0.2`.
-- **Eyring equation**: `RT60 = 0.161 * V / (-S * ln(1 - alpha_bar))`. Required for dead or
-  heavily treated rooms (`alpha_bar >= 0.2`), because Sabine erroneously predicts non-zero
-  `RT60` even when `alpha_bar = 1.0` (an anechoic chamber).
+  `A = sum(S_i * alpha_i)` is total absorption in metric sabins. Works well for live rooms with
+  evenly distributed absorption where average absorption `alpha_bar < 0.2`.
+- **Eyring equation**: `RT60 = 0.161 * V / (-S * ln(1 - alpha_bar))`. Use this for dead or
+  heavily treated rooms (`alpha_bar >= 0.2`), because Sabine wrongly predicts non-zero `RT60`
+  even when `alpha_bar = 1.0` (an anechoic chamber).
 - **Early Decay Time (EDT)** measures the first `10 dB` of decay extrapolated to `60 dB` and
-  correlates more closely with perceived reverberance than `T30`.
+  matches perceived reverberance better than `T30`.
 - **Clarity (`C50` for speech, `C80` for music)** compares early energy (`0-50 ms` or
   `0-80 ms`) to late energy in dB. **STI** (Speech Transmission Index, `0.0-1.0`) predicts
   speech intelligibility accounting for both reverberation and background noise.
 
 ## Isolation vs absorption: STC and NRC
 
-One of the fastest ways to spot an amateur in an acoustics interview is confusing sound
-absorption with sound isolation.
+People mix up sound absorption and sound isolation all the time, and acoustics interviewers
+catch it immediately.
 
 - **Absorption (`alpha`, `NRC`)** controls reflections *inside* a room. **NRC** (Noise
   Reduction Coefficient) averages absorption at `250, 500, 1000, 2000 Hz` rounded to the nearest
   `0.05`. Porous fiberglass has high NRC (`0.8-1.0`) and terrible isolation on its own.
-- **Isolation (`TL`, `STC`, `Rw`)** stops sound traveling *between* spaces. **STC** (Sound
+- **Isolation (`TL`, `STC`, `Rw`)** stops sound from traveling *between* spaces. **STC** (Sound
   Transmission Class) fits transmission loss across `125 Hz - 4 kHz`.
 - **Mass law**: Doubling partition surface mass or doubling frequency adds roughly `+6 dB` of
   transmission loss in the mass-controlled region.
-- **Coincidence dip**: Occurs when the bending wave speed in a panel matches the trace speed
-  of incident air waves, causing a sharp drop in isolation around `1-4 kHz` for drywall/glass.
+- **Coincidence dip**: Happens when the bending wave speed in a panel matches the trace speed
+  of incident air waves, causing a sharp drop in isolation around `1-4 kHz` for drywall or
+  glass.
 - **Decoupled double walls** beat mass law above the **mass-air-mass resonance** (`f_mam`),
-  provided cavity absorption is installed and **flanking paths** (ducts, outlets, rigid studs,
-  unsealed door perimeters) do not short-circuit the partition.
+  as long as you put absorption in the cavity and keep **flanking paths** (ducts, outlets,
+  rigid studs, unsealed door perimeters) from short-circuiting the wall.
 
 ## Transducer and Thiele-Small basics
 
-For loudspeaker, headphone, or MEMS hardware interviews, know the core lumped-element
+For loudspeaker, headphone, or MEMS hardware roles, know the standard lumped-element
 Thiele-Small (T/S) parameters:
 
 - **`Fs`**: Free-air resonant frequency (`1 / (2*pi*sqrt(Mms * Cms))`).
@@ -395,47 +404,46 @@ Thiele-Small (T/S) parameters:
 - **`Bl`**: Force factor (magnetic flux density times wire length in the gap). Higher `Bl`
   tightens electromagnetic damping.
 - **`Qes`, `Qms`, `Qts`**: Electrical, mechanical, and total quality factor at resonance
-  (`1/Qts = 1/Qes + 1/Qms`). Low `Qts` (`~0.3-0.4`) suits vented/bass-reflex enclosures;
-  higher `Qts` (`~0.5-0.7`) suits sealed boxes.
+  (`1/Qts = 1/Qes + 1/Qms`). Low `Qts` (`~0.3-0.4`) fits vented/bass-reflex enclosures; higher
+  `Qts` (`~0.5-0.7`) fits sealed boxes.
 - **`Vas`**: Equivalent compliance volume of air matching the driver's suspension compliance.
 - **`Xmax`**: Linear excursion limit. Low-frequency acoustic output scales with displaced air
-  volume (`Sd * Xmax`), which is why halving frequency requires `4x` excursion for constant
+  volume (`Sd * Xmax`), which is why halving frequency takes `4x` the excursion for the same
   SPL.
 
 Also expect questions on **baffle step** (`+6 dB` half-space reinforcement above the frequency
 where wavelength shrinks below baffle width), **THD vs Rub & Buzz** (high-order harmonic
 impulse distortion from mechanical defects caught on production lines), and how near-field
-measurements splice to gated far-field measurements when you lack an anechoic chamber.
+measurements splice to gated far-field measurements when you don't have an anechoic chamber.
 """,
     ),
     ResourceSeed(
         slug="live-sound-practical-assessments",
         title="Live Sound Practical Assessments",
         summary=(
-            "Gain staging, monitor ringing, RF intermodulation coordination, Dante "
-            "networking checks, and systematic fault-finding under clock pressure."
+            "Gain staging, ringing out monitors, RF intermod coordination, Dante "
+            "networking checks, and methodical fault-finding on the clock."
         ),
         category="interview-prep",
         sort_order=4,
         body="""\
-## What practical assessments actually test
+## What to expect in a bench test
 
 Production companies, venues, houses of worship, and touring shops rarely hire off a resume
-alone. A practical bench test usually lasts 20 to 45 minutes and takes one of three forms:
+alone. A practical test usually runs 20 to 45 minutes and takes one of three forms:
 
 1. **Console build from scratch**: Patch a small band or corporate panel on an unfamiliar
    digital desk (DiGiCo, Yamaha CL/QL/Rivage, Allen & Heath dLive, Avid S6L, Midas/Behringer),
    route monitors, build DCAs and matrices, and pass clean audio.
-2. **Fault-finding a sabotaged rig**: The assessor intentionally introduces 3 to 5 realistic
-   faults (muted DCA, bad polarity, wrong Dante sample rate, unrouted matrix, pad engaged,
-   missing `+48 V`, swapped XLR pin, or RF squelch locked out) and watches your troubleshooting
-   method.
-3. **System alignment or RF walkthrough**: Explain how you time-align subs to mains, set delay
-   fills, or coordinate 16 channels of wireless in a crowded urban UHF band.
+2. **Fault-finding a sabotaged rig**: The assessor plants 3 to 5 realistic faults (muted DCA,
+   flipped polarity, wrong Dante sample rate, unrouted matrix, pad engaged, missing `+48 V`,
+   swapped XLR pin, or locked-out RF squelch) and watches how you track them down.
+3. **System alignment or RF walkthrough**: Talk through how you time-align subs to mains, set
+   delay fills, or coordinate 16 channels of wireless in a crowded urban UHF band.
 
-> Assessors care more about calm, methodical habits and safe speaker handling than whether you
-> know every shortcut on their specific console model. Never hot-plug phantom power into a live
-> PA or unmute an unknown channel at `0 dB` with monitors wide open.
+> Assessors care way more about calm, methodical habits and safe speaker handling than whether
+> you know every shortcut on their console. Never hot-plug phantom power into a live PA or
+> unmute an unknown channel at `0 dB` with wedges wide open.
 
 ## Gain staging and signal flow
 
@@ -445,97 +453,97 @@ Keep a clear mental map of every gain block from capsule to amplifier:
 Mic/DI -> Preamp/Pad -> HPF -> Gate/Comp -> EQ -> Channel Fader -> Bus/DCA -> Matrix -> PA/Amp
 ```
 
-- **Preamp trim first**: Use PFL metering to set nominal vocal/instrument peaks around
-  `-18` to `-12 dBFS` (leaving ample headroom for live dynamics without riding the noise floor).
-  Do not compensate for a starved preamp by slamming channel faders to `+10 dB`.
-- **Fader resolution**: Keep working channels near `0 dB` (unity) where physical fader throw
-  gives the finest dB-per-millimeter control.
-- **High-pass filters (HPF)**: Engage HPFs early on vocals (`80-120 Hz`), guitars, overheads,
-  and lectern mics to clear low-end rumble and stage bleed before it eats PA headroom or
-  triggers bus compressors.
+- **Preamp trim first**: Use PFL metering to park nominal vocal and instrument peaks around
+  `-18` to `-12 dBFS`. That leaves plenty of headroom for live dynamics without riding the
+  noise floor. Don't make up for a starved preamp by slamming channel faders to `+10 dB`.
+- **Fader resolution**: Keep working channels near `0 dB` (unity), where physical fader throw
+  gives you the finest dB-per-millimeter control.
+- **High-pass filters (HPF)**: Turn on HPFs early on vocals (`80-120 Hz`), guitars, overheads,
+  and lectern mics to clear low-end rumble and stage bleed before it eats PA headroom or trips
+  bus compressors.
 - **Subgroups vs DCAs vs Matrices**:
-  - **Subgroups** sum audio—use them when you want shared processing (drum bus compression,
+  - **Subgroups** sum audio. Use them when you want shared processing (drum bus compression,
     vocal group EQ).
-  - **DCAs (VCAs)** are remote level controls only—no audio passes through them, and pulling a
+  - **DCAs (VCAs)** are remote level controls only. No audio passes through them, and pulling a
     DCA down also pulls post-fader FX sends proportionally.
   - **Matrices** mix outputs (L/R, mono sub, center fill) to feed physical zones (mains, front
     fills, delays, lobby, broadcast record) with independent delay and EQ.
 
 ## Monitor ringing and feedback control
 
-Feedback occurs when loop gain reaches `>= 1` (`0 dB`) at a frequency whose round-trip phase
-is `0` (or `360 * n`) degrees. Fix acoustics and placement before carving EQ:
+Feedback happens when loop gain hits `>= 1` (`0 dB`) at a frequency whose round-trip phase is
+`0` (or `360 * n`) degrees. Fix acoustics and placement before carving up EQ:
 
 1. **Match mic polar pattern to wedge geometry**:
-   - **Cardioid**: Maximum rejection at `180 deg` (place a single wedge directly behind mic).
+   - **Cardioid**: Maximum rejection at `180 deg` (put a single wedge directly behind the mic).
    - **Supercardioid / Hypercardioid**: Maximum rejection around `125-135 deg` (place paired
-     wedges off-axis at `~125 deg` rather than dead center behind the rear lobe!).
-2. **Check polarity and comb filtering**: Verify wedges in a pair are in polarity and spaced
-   cleanly so vocal mics do not sit inside a harsh cancellation notch.
-3. **Ring out with narrow notches**: Bring the wedge up gently to threshold of feedback, spot
-   the ringing pitch (RTA or ear), and cut `3-6 dB` with a narrow parametric Q (`8-15`) rather
-   than flattening an entire octave on a 31-band GEQ. Stop after 3 to 5 surgical cuts—if you
-   need 12 cuts, move the mic, lower stage volume, or check the PA bleed.
+     wedges off-axis at `~125 deg` instead of dead center behind the rear lobe).
+2. **Check polarity and comb filtering**: Make sure wedges in a pair are in polarity and spaced
+   cleanly so vocal mics aren't sitting inside a harsh cancellation notch.
+3. **Ring out with narrow notches**: Bring the wedge up gently to the edge of feedback, spot
+   the ringing pitch (RTA or ear), and cut `3-6 dB` with a narrow parametric Q (`8-15`) instead
+   of flattening an entire octave on a 31-band GEQ. Stop after 3 to 5 tight cuts. If you need
+   12 cuts, move the mic, lower stage volume, or check PA bleed.
 
 ## RF frequency coordination
 
-Wireless audio failure during a show is unrecoverable, so RF literacy sets candidates apart
-immediately.
+A wireless dropout mid-show is impossible to hide, so solid RF habits go a long way in live
+audio interviews.
 
-- **Know the spectrum**: Most pro wireless operates in UHF (`470-608 MHz` in the US, avoiding
-  channel 37 radio astronomy `608-614 MHz` and sold-off `600 MHz` blocks). Check local DTV
-  channels first, then perform a fresh on-site RF scan with all LED walls and dimmer racks
-  powered on.
+- **Know the spectrum**: Most pro wireless runs in UHF (`470-608 MHz` in the US, avoiding
+  channel 37 radio astronomy at `608-614 MHz` and sold-off `600 MHz` blocks). Check local DTV
+  channels first, then run a fresh on-site RF scan with all LED walls and dimmer racks powered
+  on.
 - **Intermodulation distortion (IMD)**: When multiple transmitters sit close together, receiver
   front ends mix them nonlinearly. The worst offenders are **third-order products**:
   - Two-transmitter: `2*f1 - f2` and `2*f2 - f1`
   - Three-transmitter: `f1 + f2 - f3` (and permutations)
-  Use Shure Wireless Workbench or Sennheiser WSM to compute intermod-free frequency sets with
+  Use Shure Wireless Workbench or Sennheiser WSM to build intermod-free frequency sets with
   backup spares.
-- **Antennas and cabling**: Maintain clear line of sight between talent and directional LPDA
+- **Antennas and cabling**: Keep clear line of sight between talent and directional LPDA
   ("paddle") antennas. Place receive antennas at least `1.5-2 m` away from IEM transmit
   antennas to avoid front-end desense. Know cable loss at `500 MHz`: long runs of thin RG-58
-  lose huge signal; use low-loss RG-8X or LMR-400 (`50 ohm` impedance, never `75 ohm` video
-  coax for transmitters).
+  lose a ton of signal, so use low-loss RG-8X or LMR-400 (`50 ohm` impedance, never `75 ohm`
+  video coax for transmitters).
 
 ## Digital audio networking (Dante and MADI)
 
 ### Dante troubleshooting checklist
 
-When Dante audio will not pass, verify these six items in order:
+When Dante audio won't pass, run through these six checks in order:
 
 1. **Link & redundancy mode**: Is Primary plugged into Primary (and Secondary isolated on its
    own VLAN/switch)? Never bridge Primary and Secondary into the same switch.
-2. **Clock leader (PTPv1/v2)**: Confirm exactly one preferred leader and zero clock slip errors
-   in Dante Controller.
+2. **Clock leader (PTPv1/v2)**: Confirm there is exactly one preferred leader and zero clock
+   slip errors in Dante Controller.
 3. **Sample rate & encoding**: All subscribed devices must match (`48 kHz` vs `96 kHz`).
 4. **IP subnet alignment**: Devices on static IPs in different subnets show up in red and fail
    subscriptions.
-5. **Switch settings**: Disable **EEE (Energy Efficient Ethernet / Green Ethernet)**—it causes
-   intermittent dropouts! Enable IGMP snooping with a single querier for multicast flows, and
-   configure DSCP QoS (PTP clock highest priority, audio second).
+5. **Switch settings**: Disable **EEE (Energy Efficient Ethernet / Green Ethernet)** because it
+   causes intermittent dropouts. Enable IGMP snooping with a single querier for multicast
+   flows, and set DSCP QoS (PTP clock highest priority, audio second).
 6. **Subscriptions & transmit flows**: Check whether a device hit its unicast flow limit and
    needs a multicast flow for shared stagebox outputs.
 
 ### MADI and point-to-point links
 
 MADI (AES10) carries `64` channels at `48 kHz` (`32` at `96 kHz` SMUX) over `75 ohm` BNC coax
-or optical fiber. Because MADI is unidirectional per line, remember you need a dedicated word
-clock or return fiber to lock both ends, and verify `56`-channel vs `64`-channel frame mode
-when connecting older consoles.
+or optical fiber. Because each MADI line is one-way, you need a dedicated word clock or return
+fiber to lock both ends, and you should verify `56`-channel vs `64`-channel frame mode when
+hooking up older consoles.
 
 ## Systematic fault-finding under pressure
 
-When a bench test goes silent, apply the **half-split method** instead of randomly poking menus:
+When a bench test goes silent, use the **half-split method** instead of randomly poking menus:
 
 1. Check the **midpoint** (channel meter or bus meter on the console).
-2. If signal is present at the channel meter, the fault is **downstream** (mute group, DCA,
-   bus assignment, matrix patch, amp standby, speaker cable).
+2. If signal is there at the channel meter, the fault is **downstream** (mute group, DCA, bus
+   assignment, matrix patch, amp standby, speaker cable).
 3. If signal is missing at the channel meter, the fault is **upstream** (mic switch, cable,
    stagebox patch, phantom power, preamp gain, Dante subscription).
-4. Narrate each check calmly to the assessor. Saying *"I see meter at the preamp but nothing
-   on the LR bus, so I am checking bus assignment and mute groups next"* proves engineering
-   discipline even before you hit the button.
+4. Talk through each check out loud. Saying *"I see meter at the preamp but nothing on the LR
+   bus, so I'm checking bus assignment and mute groups next"* shows the assessor you have a
+   real method even before you fix the fault.
 """,
     ),
     ResourceSeed(
@@ -543,7 +551,7 @@ When a bench test goes silent, apply the **half-split method** instead of random
         title="Coding for Audio Software Roles",
         summary=(
             "Real-time audio thread rules, lock-free SPSC queues, parameter smoothing, "
-            "SIMD cache layout, JUCE plugin lifecycles, and common live-coding prompts."
+            "SIMD and cache layout, JUCE plugin lifecycles, and live-coding drills."
         ),
         category="interview-prep",
         sort_order=5,
@@ -551,8 +559,8 @@ When a bench test goes silent, apply the **half-split method** instead of random
 ## The hard rules of the real-time audio thread
 
 Desktop and embedded audio callbacks run on a high-priority thread with a hard deadline (for
-example, `128` samples at `48 kHz` gives `2.67 ms` to run the entire DAW graph). Missing a
-single deadline causes an audible glitch.
+example, `128` samples at `48 kHz` gives you `2.67 ms` to run the entire DAW graph). Miss a
+single deadline and the user hears a glitch.
 
 Inside `processBlock()` (or any audio render callback), **never do anything with unbounded
 execution time**:
@@ -571,16 +579,16 @@ execution time**:
 
 ## Lock-free communication between UI and audio threads
 
-Three patterns cover 95% of real-world audio plugin and engine synchronization:
+Three patterns cover almost all real-world audio plugin and engine synchronization:
 
 1. **Single scalar values** (gain, cutoff, meter peak): `std::atomic<float>` with
-   `std::memory_order_relaxed` when no dependent data accompanies the value.
+   `std::memory_order_relaxed` when no dependent data travels with the value.
 2. **Event/audio streaming** (MIDI, waveform scopes, preset commands): a **wait-free SPSC
    (Single-Producer, Single-Consumer) ring buffer** with power-of-two capacity and
    `acquire`/`release` semantics.
 3. **Complex immutable structures** (impulse responses, wavetables, filter banks): build the
-   new object on a background thread, publish a raw pointer atomically, and defer destruction
-   of the old object on a non-audio timer thread once the audio thread has moved on.
+   new object on a background thread, publish a raw pointer atomically, and defer freeing the
+   old object on a non-audio timer thread once the audio thread has moved on.
 
 ### Minimal real-time safe SPSC ring buffer (C++)
 
@@ -619,13 +627,13 @@ private:
 };
 ```
 
-Notice `alignas(64)` separates `writeIndex_` and `readIndex_` onto distinct CPU cache lines to
-prevent **false sharing** between cores.
+`alignas(64)` puts `writeIndex_` and `readIndex_` on separate CPU cache lines so cores don't
+fight over the same cache line (**false sharing**).
 
 ## Parameter smoothing and zipper noise
 
-Applying a step change in gain or filter cutoff directly at block boundaries creates audible
-clicks ("zipper noise"). Smooth targets per sample with a linear ramp or one-pole exponential
+Applying a step change in gain or filter cutoff right at block boundaries causes audible clicks
+("zipper noise"). Smooth targets per sample with a linear ramp or a one-pole exponential
 smoother:
 
 ```cpp
@@ -656,48 +664,51 @@ private:
 ```
 
 For fast-changing EQ cutoffs, smooth in **log-frequency** (or recalculate filter coefficients
-every 8-32 samples in a sub-block loop) so CPU cost stays flat while sweeps sound seamless.
+every 8-32 samples in a sub-block loop) so CPU cost stays flat while sweeps still sound clean.
 
 ## SIMD, cache locality, and denormals
 
 - **Structure of Arrays (SoA) over Array of Structures (AoS)**: Store each audio channel in a
-  contiguous `float*` array (non-interleaved) so compilers and SIMD intrinsics (NEON/AVX) load
-  4 to 8 samples per register without shuffles.
+  contiguous `float*` array (non-interleaved) so compilers and SIMD intrinsics (NEON/AVX) can
+  load 4 to 8 samples per register without shuffling.
 - **Hoist branches out of inner loops**: Check bypass, mono/stereo mode, or smoothing-active
   flags once per block (or sub-block), not per sample.
-- **Flush denormals to zero**: Always place `juce::ScopedNoDenormals` (or set MXCSR `FTZ`/`DAZ`
-  on x86 and FPCR `FZ` on ARM64) at the top of `processBlock()`.
+- **Flush denormals to zero**: Put `juce::ScopedNoDenormals` (or set MXCSR `FTZ`/`DAZ` on x86
+  and FPCR `FZ` on ARM64) at the top of `processBlock()`.
 
 ## JUCE and plugin architecture fundamentals
 
-Even at companies using proprietary engines, JUCE concepts are the shared vocabulary:
+Even at companies with proprietary engines, JUCE concepts are the shared shorthand:
 
 - **`prepareToPlay(sampleRate, maxBlockSize)`**: Allocate memory, reset filter state, compute
-  sample-rate-dependent constants, and call `setLatencySamples()` if using lookahead or FFTs.
+  sample-rate-dependent constants, and call `setLatencySamples()` if you use lookahead or FFTs.
 - **`processBlock(buffer, midiMessages)`**: Process only `buffer.getNumSamples()` (hosts can
   pass smaller or odd block sizes than `maxBlockSize`, down to 1 sample during automation
-  splits!), and clear any extra output channels beyond input channels to avoid garbage noise.
+  splits), and clear any extra output channels beyond input channels so you don't leak garbage
+  noise.
 - **`AudioProcessorValueTreeState` (APVTS)**: Cache raw `std::atomic<float>*` parameter
-  pointers once in the constructor; never look up parameters by string ID inside `processBlock`.
+  pointers once in the constructor. Never look up parameters by string ID inside
+  `processBlock`.
 - **State serialization (`getStateInformation` / `setStateInformation`)**: Version your preset
-  schema so older user sessions load cleanly after you add parameters.
+  schema so older user sessions still load cleanly after you add parameters.
 - **Latency & bypass**: Report accurate algorithmic latency to the host for Plugin Delay
-  Compensation (PDC), and crossfade cleanly on bypass instead of hard-switching.
+  Compensation (PDC), and crossfade on bypass instead of hard-switching.
 
 ## Common live-coding interview exercises
 
-Practice implementing these cleanly in 30-45 minutes in C++17/20 without reaching for STL
-allocations in the hot path:
+Practice writing these in 30-45 minutes in C++17/20 without touching STL allocations in the hot
+path:
 
 1. **Circular delay line with fractional linear or Hermite interpolation** (handle wrap-around
-   correctly when `delaySamples` is non-integer and smoothed).
+   cleanly when `delaySamples` is non-integer and smoothed).
 2. **Stereo peak/RMS compressor or lookahead limiter** (separate detector envelope from gain
    application; attack/release ballistics in dB or linear domain).
 3. **Polyphonic MIDI voice allocator** (note-on/off, sustain pedal CC64, oldest/quietest voice
    stealing without clicks).
-4. **Lock-free peak meter queue** pushing RMS/peak blocks from audio thread to UI at `30-60 Hz`.
+4. **Lock-free peak meter queue** pushing RMS/peak blocks from the audio thread to the UI at
+   `30-60 Hz`.
 
-Explore current C++ and plugin roles on [Audio Software Jobs](/jobs/audio-software-engineering).
+Browse open C++ and plugin roles on [Audio Software Jobs](/jobs/audio-software-engineering).
 """,
     ),
     ResourceSeed(
@@ -710,13 +721,14 @@ Explore current C++ and plugin roles on [Audio Software Jobs](/jobs/audio-softwa
         category="interview-prep",
         sort_order=6,
         body="""\
-## Why one resume cannot fit every audio employer
+## Why one resume rarely fits every audio employer
 
-The audio industry splits into distinct engineering cultures. A portfolio that excites an AI
-audio startup can miss the mark at a transducer manufacturer, and a studio mixing credit list
-will not pass a silicon DSP screen. Tailor your narrative to what each tier optimizes for.
+Different parts of the audio industry care about very different things. A portfolio that lands
+interviews at an AI audio startup might fall flat at a transducer manufacturer, and a studio
+mixing credit list won't get you past a silicon DSP screen. Aim your resume and talking points
+at what the specific company builds.
 
-| Tier | Employers | Primary bar | Standout signal |
+| Tier | Employers | Primary bar | What gets noticed |
 | --- | --- | --- | --- |
 | Consumer tech | Apple, Bose, Sonos, Meta | Physics + production scale | Lab-to-factory ownership |
 | Pro audio | Harman, Shure, QSC, Meyer | Reliability, standards | HW/FW rigor + live fluency |
@@ -726,103 +738,104 @@ will not pass a silicon DSP screen. Tailor your narrative to what each tier opti
 
 ## Consumer hardware giants (Apple, Bose, Sonos, Meta, Google)
 
-Consumer audio teams ship millions of units where a `0.5 dB` unit-to-unit variance, `2 mW` of
-extra battery draw, or a `5 ms` ANC phase slip becomes a recall-scale problem.
+Consumer audio teams ship millions of units. At that volume, a `0.5 dB` unit-to-unit variance,
+`2 mW` of extra battery draw, or a `5 ms` ANC phase slip can turn into a recall-scale headache.
 
-- **What they test**: Deep fundamentals (acoustics, linear systems, probability, C/C++, Python
+- **What they test**: Solid fundamentals (acoustics, linear systems, probability, C/C++, Python
   or MATLAB), plus cross-functional reasoning across mechanical enclosures, microphones,
   antennas, and DSP.
-- **Measurement-first mindset**: Be ready to explain how you design a repeatable experiment,
-  isolate measurement error, and bridge objective plots (FR, THD, coherence, SNR) with
-  controlled perceptual tests (MUSHRA, ABX).
-- **Production constraints**: Show awareness of manufacturing tolerances, temperature drift,
-  factory end-of-line calibration, and power/thermal limits.
+- **Measurement habits**: Be ready to explain how you design a repeatable test, spot
+  measurement error, and tie objective plots (FR, THD, coherence, SNR) back to controlled
+  listening tests (MUSHRA, ABX).
+- **Production constraints**: Know that prototypes are only half the job. They like hearing you
+  think about manufacturing tolerances, temperature drift, factory end-of-line calibration, and
+  power/thermal limits.
 
 ## Pro audio and transducer leaders (Harman, Shure, Sennheiser, QSC)
 
-Pro audio companies build tools that fail publicly if a single firmware bug hits during a live
-broadcast or arena tour.
+Pro audio gear fails in front of thousands of people if a firmware bug hits during a broadcast
+or arena tour.
 
-- **What they test**: Practical analog/digital hardware fluency, RF or networking standards
+- **What they test**: Practical analog and digital hardware fluency, RF or networking standards
   (AES67, Dante, SMPTE ST 2110), loudspeaker/microphone engineering, and defensive embedded
-  software design.
-- **Domain empathy**: Hiring managers love candidates who actually mix shows, measure rigs, or
-  record with the gear—provided you back that intuition with disciplined engineering rather
-  than folklore.
+  code.
+- **Hands-on gear experience**: Hiring managers like candidates who mix shows, measure rigs, or
+  record with the gear, as long as you back that intuition with real engineering instead of
+  studio folklore.
 
 ## Silicon, codec, and IP companies (Dolby, Cirrus Logic, Qualcomm, ADI)
 
-These teams own the foundational layers inside phones, cars, hearing aids, and cinema decoders.
+These teams build the lower-level layers inside phones, cars, hearing aids, and cinema
+decoders.
 
 - **What they test**: Bare-metal C, fixed-point scaling, DSP architectures (Cadence HiFi,
   Qualcomm Hexagon, SHARC, ARM Cortex-M/NEON), memory/SRAM budgets, codec psychoacoustics
   (AAC, Opus, LC3, AC-4, Atmos), and bit-exact verification.
-- **How to stand out**: Profile an algorithm's cycle count and memory footprint, show fixed-point
-  SNR measurements against a double-precision reference, or demonstrate STM32/ESP32/Teensy I2S
-  DMA firmware with clean interrupt handling.
+- **Good projects to show**: Profile an algorithm's cycle count and memory footprint, measure
+  fixed-point SNR against a double-precision reference, or show STM32/ESP32/Teensy I2S DMA
+  firmware with clean interrupt handling.
 
 ## Acoustic consultancies (Arup, Kirkegaard, Threshold, Salter)
 
-Consultancies design concert halls, recording studios, offices, transit hubs, and environmental
-noise mitigation.
+Consultancies work on concert halls, recording studios, offices, transit hubs, and
+environmental noise control.
 
 - **What they test**: Architectural acoustics (RT60, NC/RC curves, STC/IIC, HVAC duct noise
   breakout), simulation tools (ODEON, EASE, CadnaA, Insul, COMSOL), and standards literacy
   (ISO 3382, ASTM E336, ANSI S12.60).
-- **Communication counts heavily**: Half the job is explaining acoustic trade-offs to architects
-  and building owners who do not read waterfall plots. Clear, concise writing samples carry
-  major weight.
+- **Clear writing**: Half the job is explaining acoustic trade-offs to architects and building
+  owners who don't read waterfall plots. Short, clear writing samples carry a lot of weight.
 
 ## DAW/plugin makers and AI audio startups
 
 ### DAW and plugin companies (Ableton, Native Instruments, iZotope, Avid)
 
-Expect rigorous C++ interviews, real-time safety scrutiny, and strong opinions on musical UX.
-Shipping a polished, bug-free open-source plugin with clean UI responsiveness and CPU profiling
-beats five half-finished experiments.
+Expect tough C++ interviews, close attention to real-time safety, and strong opinions on musical
+UX. One finished, bug-free open-source plugin with a responsive UI and CPU numbers beats five
+half-baked experiments.
 
 ### AI and neural audio companies (ElevenLabs, Suno, Krisp, Descript)
 
-These teams sit at the intersection of PyTorch/JAX research and real-time audio engineering:
+These teams combine PyTorch/JAX research with real-time audio engineering:
 
-- **What they test**: Speech/music representations (STFT, mel spectrograms, neural audio codecs
-  like EnCodec/DAC), diffusion or autoregressive architectures, streaming chunk latency, and
+- **What they test**: Speech and music representations (STFT, mel spectrograms, neural audio
+  codecs like EnCodec/DAC), diffusion or autoregressive models, streaming chunk latency, and
   deployment optimization (ONNX Runtime, TensorRT, CoreML, quantization).
-- **Evaluation rigor**: Know both objective metrics (PESQ, STOI, ViSQOL, SI-SDR, FAD) and
-  where they lie—strong teams pair automated metrics with blind MOS/MUSHRA listening tests.
+- **How they evaluate models**: Know objective metrics (PESQ, STOI, ViSQOL, SI-SDR, FAD) and
+  where they break down. Good teams pair automated metrics with blind MOS or MUSHRA listening
+  tests.
 
-## How to research a specific team before applying
+## How to research a team before applying
 
-- Check the company profile in the [ASoundJob Company Directory](/companies) and read 3 to 5 of
-  their open listings—repeated tools and standards reveal their real stack.
-- Read their published AES papers, IEEE ICASSP papers, patent filings, or engineering blog
-  posts. Referencing a concrete paper or product architecture in your cover note or interview
-  signals genuine preparation.
+- Pull up the company in the [ASoundJob Company Directory](/companies) and read 3 to 5 of their
+  open roles. The tools and standards that show up across multiple postings tell you their real
+  stack.
+- Skim their AES papers, IEEE ICASSP papers, patents, or engineering blog posts. Bringing up a
+  specific paper or product architecture in an interview shows you actually did your homework.
 """,
     ),
     ResourceSeed(
         slug="audio-engineering-portfolio-prep",
         title="Audio Engineering Portfolio & Demo Reel Preparation",
         summary=(
-            "What hiring managers actually look for in 2-3 minutes: track-specific "
-            "artifacts, GitHub READMEs, measurement plots, and reels that convert."
+            "What hiring managers look for in a 2-3 minute scan: discipline-specific "
+            "work samples, GitHub READMEs, measurement plots, and tight demo reels."
         ),
         category="career-guide",
         sort_order=7,
         body="""\
-## How hiring managers actually review portfolios
+## How portfolios get reviewed
 
-Before a phone screen, an engineering manager or lead usually spends **two to three minutes**
-scanning your link. They are not looking for volume—they are checking whether you can define
-an engineering problem, build something that works, measure it honestly, and explain the
-trade-offs clearly.
+Before a phone screen, a hiring manager or lead engineer usually spends **two to three
+minutes** scanning your link. They want to see if you can scope a problem, build something that
+works, measure it honestly, and explain the trade-offs you ran into.
 
-Two to three focused, deeply documented projects outperform a cluttered page of fifteen class
-assignments every time.
+Two or three focused projects with good documentation will get you way further than a page full
+of fifteen class assignments.
 
 ## What to show by discipline
 
-| Discipline | Highest-signal artifacts | Skip or trim |
+| Discipline | Best things to include | Skip or trim |
 | --- | --- | --- |
 | DSP / SW | 2-3 CMake/JUCE repos, audio clips, CPU & FR plots | Unbuilt scripts, bare notebooks |
 | Hardware | Schematics, PCB, SPICE/FEM, APx/Klippel/REW plots | Breadboard photos without data |
@@ -832,107 +845,111 @@ assignments every time.
 
 ### DSP and audio software
 
-- **Make it reproducible**: Include a clean `CMakeLists.txt` (or clear build steps), unit tests
-  verifying filter responses or lock-free ring buffers, and a prebuilt binary or short web/audio
-  demo so a busy reviewer does not have to compile JUCE just to hear your work.
-- **Prove real-time competence**: Explicitly document thread boundaries, buffer allocation
-  strategy, parameter smoothing, and measured CPU usage (e.g., `0.8%` single core at `48 kHz`,
+- **Make it easy to run**: Include a clean `CMakeLists.txt` (or clear build steps), unit tests
+  checking filter responses or lock-free ring buffers, and a prebuilt binary or short web/audio
+  demo so a busy reviewer doesn't have to compile JUCE just to hear it.
+- **Document real-time details**: Spell out your thread boundaries, buffer allocation strategy,
+  parameter smoothing, and measured CPU usage (for example, `0.8%` single core at `48 kHz`,
   `64` samples).
-- **Show plots, not just screenshots**: Overlay measured frequency/phase response against the
-  theoretical target, or plot harmonic distortion and aliasing before and after oversampling.
+- **Include real plots alongside screenshots**: Overlay measured frequency/phase response
+  against the theoretical target, or show harmonic distortion and aliasing before and after
+  oversampling.
 
 ### Hardware, electroacoustics, and embedded
 
-- Always state **measurement conditions** on every graph: microphone model, distance (`1 m` vs
+- Always list **measurement conditions** on every graph: mic model, distance (`1 m` vs
   near-field), drive voltage (`2.83 Vrms`), smoothing (`1/12` octave), and time-gate window. A
-  pretty curve with unlabeled axes raises red flags immediately.
-- Include one **failure-and-iteration story**: a resonant enclosure peak, PCB ground-loop hum,
-  or I2S clock jitter bug you diagnosed with an oscilloscope and fixed in rev B.
+  pretty curve with unlabeled axes makes reviewers suspicious right away.
+- Include at least one **failure-and-fix story**: a resonant enclosure peak, PCB ground-loop
+  hum, or I2S clock jitter bug you caught on a scope and fixed in rev B.
 
 ### Acoustics and consulting
 
-- Show a full loop from **modeling to measurement**: predicted `RT60` or transmission loss vs
-  field measurement, plus a two-sentence explanation of why they diverged (flanking path,
-  unmodeled furniture, edge diffraction).
-- Redact client names and sensitive floor plans if derived from an internship or consulting
-  engagement.
+- Show the full loop from **model to measurement**: predicted `RT60` or transmission loss next
+  to field measurements, plus a couple sentences on why they diverged (flanking path, unmodeled
+  furniture, edge diffraction).
+- Redact client names and sensitive floor plans if the work came from an internship or
+  consulting job.
 
 ### Game audio and sound design
 
-- **Lead with your best 15 seconds**: Skip animated logos and title cards. Put your strongest
-  clip first, keep total runtime to **60-90 seconds**, and display crisp captions naming
-  exactly what you created (sound design, Foley, mixing, Wwise integration).
-- **Add an implementation walkthrough**: Studios hire technical sound designers who understand
-  RTPCs, voice limits, memory banks, attenuation curves, occlusion, and mix snapshots—not just
-  cool synth patches.
+- **Put your best 15 seconds first**: Skip animated logos and title cards. Open with your
+  strongest clip, keep the whole reel to **60-90 seconds**, and put clear captions on screen
+  saying what you did (sound design, Foley, mixing, Wwise integration).
+- **Add an implementation walkthrough**: Studios want technical sound designers who know RTPCs,
+  voice limits, memory banks, attenuation curves, occlusion, and mix snapshots in addition to
+  sound design.
 
 ### Live sound and studio production
 
-- Be ruthlessly specific about your credit: **FOH Engineer**, **Monitor Engineer**, **A2 / RF
-  Tech**, **System Tech**, or **Assistant Engineer**. Inflated credits get exposed fast in a
-  small industry.
-- Include clean technical documentation samples: an Advance packet, patch list, RF coordination
-  sheet, or stage plot built in Vectorworks/Omnigraffle.
+- Be specific about your credit: **FOH Engineer**, **Monitor Engineer**, **A2 / RF Tech**,
+  **System Tech**, or **Assistant Engineer**. Audio is a small world and inflated credits get
+  caught fast.
+- Include clean technical paperwork: an Advance packet, patch list, RF coordination sheet, or
+  stage plot made in Vectorworks or OmniGraffle.
 
-## Anatomy of a high-signal project write-up
+## How to structure a project write-up
 
-Structure every featured project page or GitHub README around five concise blocks:
+Five short sections work well for almost any project page or GitHub README:
 
 1. **Problem & constraints**: What you built and the target latency, CPU, SPL, or cost budget.
 2. **Architecture**: One clean block diagram showing signal flow and control/thread boundaries.
 3. **Key engineering decisions**: Why you picked a TPT SVF over a DF1 biquad, or a vented box
-   over a sealed box—and what you gave up.
-4. **Verification & measurements**: Plots, test vectors, listening A/B clips, or profiling numbers.
-5. **What you would change in v2**: Honest critique shows senior-level engineering judgment.
+   over a sealed box, and what you gave up.
+4. **Verification & measurements**: Plots, test vectors, listening A/B clips, or profiling
+   numbers.
+5. **What you'd change in v2**: Calling out your own trade-offs shows you genuinely understand
+   the system.
 
-## Mistakes to cut immediately
+## Mistakes to cut right away
 
-- **Broken links or private repos** on your resume PDF—test every URL in an incognito browser.
-- **Stock tutorial clones** presented as original work (for example, an unmodified JUCE gain
-  slider tutorial). If you started from a tutorial, build a genuinely novel feature and measure
-  it.
-- **Uncredited team projects**: Always specify *your* exact contribution in group capstone
-  projects.
-- **Missing contact/code links**: Put your GitHub, LinkedIn, and email cleanly at the top of
-  your portfolio page with zero clutter.
+- **Broken links or private repos** on your resume PDF. Test every URL in an incognito window.
+- **Unmodified tutorial clones** listed as original projects (like a stock JUCE gain slider).
+  If you started from a tutorial, add a real feature of your own and measure it.
+- **Uncredited team projects**: Always say what *you* owned on group capstone work.
+- **Buried contact or code links**: Put your GitHub, LinkedIn, and email right at the top of
+  your portfolio page.
 
-Want peer feedback before applying? Share a project write-up in the Young Audio Professionals
-Discord linked on the [About page](/about).
+Want feedback from other engineers before you apply? Post a project link in the Young Audio
+Professionals Discord on the [About page](/about).
 """,
     ),
     ResourceSeed(
         slug="salary-negotiation-audio-engineers",
         title="Salary Negotiation & Career Paths in Audio",
         summary=(
-            "Realistic US compensation bands across consumer tech, pro audio, acoustics, "
-            "and live sound—plus career ladders and practical negotiation scripts."
+            "Realistic US pay ranges across consumer tech, pro audio, acoustics, and "
+            "live sound, plus career ladders, freelance math, and negotiation tips."
         ),
         category="career-guide",
         sort_order=8,
         body="""\
 ## Why "Audio Engineer" spans a 4x pay gap
 
-Two engineers with identical titles can sit in completely different compensation markets.
-Audio pay follows the **business model of the employer**, not just how hard the work is:
+Two people with the exact same job title can be in completely different pay markets. Audio
+compensation tracks the **employer's business model** much more closely than how hard the work
+is:
 
-- **Consumer tech & AI startups** price talent against mainstream software and hardware
-  engineering bands, adding significant equity (RSUs or options) and annual bonuses.
-- **Silicon & IP licensing** pay strong base salaries plus performance bonuses and steady RSU
-  grants, with high long-term stability.
-- **Pro audio manufacturers & game studios** generally pay moderate-to-strong bases with
-  smaller bonuses, trading peak cash for deep domain culture and lower burnout than big tech.
-- **Acoustics consultancies** follow architecture/engineering (AEC) consulting ladders: solid
-  base pay, billable-hour tracking, and meaningful bonuses once you become an associate or
-  principal who wins projects.
-- **Live sound & studio engineering** rely heavily on day rates, tour retainers, overtime, and
+- **Consumer tech & AI startups** price roles against mainstream software and hardware
+  engineering bands, with meaningful equity (RSUs or options) and annual bonuses on top of
+  base.
+- **Silicon & IP licensing** pay strong base salaries, performance bonuses, and steady RSU
+  grants, usually with good long-term stability.
+- **Pro audio manufacturers & game studios** tend to pay moderate-to-strong bases with smaller
+  bonuses, trading peak cash for a strong domain culture and generally steadier hours than big
+  tech.
+- **Acoustics consultancies** follow architecture and engineering (AEC) ladders: solid base
+  pay, billable-hour tracking, and larger bonuses once you reach associate or principal and
+  bring in projects.
+- **Live sound & studio engineering** lean heavily on day rates, tour retainers, overtime, and
   gear rentals rather than W-2 salaries.
 
 ## Reference US compensation bands
 
-Ranges below reflect typical **US total annual compensation** (base + bonus + annualized
-equity) for full-time roles. Bay Area, Seattle, and New York sit near the top of each band;
-Nashville, Austin, Boston, and Midwest hubs typically sit `10-25%` lower; UK and EU cash bands
-are generally `25-40%` lower with stronger statutory leave and healthcare.
+The ranges below are typical **US total annual compensation** (base + bonus + annualized
+equity) for full-time roles. Bay Area, Seattle, and New York sit near the top of each band.
+Nashville, Austin, Boston, and Midwest hubs usually run `10-25%` lower, and UK/EU cash bands
+are typically `25-40%` lower with stronger statutory leave and healthcare.
 
 | Sector | Intern (hourly) | Entry (0-2 yrs) | Mid (3-6 yrs) | Senior / Staff (7+ yrs) |
 | --- | --- | --- | --- | --- |
@@ -944,7 +961,7 @@ are generally `25-40%` lower with stronger statutory leave and healthcare.
 | Game audio (sound / tech audio) | `$22-$38/hr` | `$70k-$105k` | `$95k-$140k` | `$135k-$210k` |
 | Live sound / AV (W-2 staff) | `$18-$28/hr` | `$55k-$80k` | `$75k-$110k` | `$105k-$155k` |
 
-Check live postings with disclosed pay bands using the minimum salary slider on the
+You can check live postings with disclosed pay bands using the minimum salary slider on the
 [ASoundJob job board](/jobs).
 
 ## Career ladders and freelance math
@@ -953,67 +970,71 @@ Check live postings with disclosed pay bands using the minimum salary slider on 
 
 - **Individual Contributor (IC)**: Intern -> Junior -> Engineer -> Senior -> Staff ->
   Principal/Fellow. Senior means owning ambiguous features end to end; Staff means setting
-  technical architecture across multiple teams or product generations.
+  technical direction across multiple teams or product generations.
 - **Engineering Management**: Tech Lead -> Engineering Manager -> Director. Management is a
-  career change, not a mandatory promotion—many audio Staff/Principal engineers out-earn
-  first-line managers.
+  different job, and plenty of Staff and Principal audio engineers out-earn first-line
+  managers.
 
 ### Freelance live & studio day-rate reality
 
-Independent engineers often underprice because they compare a day rate directly to a W-2
-salary divided by 260 working days. Account for real overhead:
+Independent engineers often underprice themselves because they compare a day rate to a W-2
+salary divided by 260 working days. Factor in real overhead:
 
-- **Utilization**: `140-180` billable days per year is healthy; the rest goes to quoting,
-  invoicing, gear maintenance, and slow seasons.
-- **Self-employment taxes & benefits**: Budget `25-35%` above equivalent W-2 hourly rate to
+- **Utilization**: `140-180` billable days a year is healthy. The rest of your calendar goes to
+  quoting, invoicing, gear maintenance, and slow months.
+- **Self-employment taxes & benefits**: Add `25-35%` above the equivalent W-2 hourly rate to
   cover employer payroll tax, health insurance, retirement, and liability insurance.
 - **Day length & gear**: Quote a clear `10`-hour day rate with `1.5x` overtime past 10 hours
-  and `2x` past 12, and line-item your own console, RF rack, or microphone package separately
-  instead of bundling it for free.
+  and `2x` past 12. Line-item your own console, RF rack, or mic package separately instead of
+  throwing it in for free.
 
-## Practical negotiation playbook
+## How to handle an offer
 
-Negotiation is expected for full-time engineering offers. Done calmly, it almost never puts an
-offer at risk.
+Negotiating is normal for full-time engineering offers. If you stay polite and matter-of-fact,
+it almost never puts an offer at risk.
 
-1. **Delay anchoring until you know the role scope**: When asked for salary expectations early,
-   ask for the posted pay range for the level first. Many US states legally require employers
-   to share it.
-2. **Evaluate total compensation, not just base**: Compare base salary, target bonus (and
-   historical payout percentage), equity vesting schedule (`4`-year vest, `1`-year cliff, public
-   RSUs vs illiquid startup options), `401(k)` match, sign-on bonus, and relocation.
-3. **Counter with data and scope, never personal expenses**: Employers pay for market value and
-   impact, not rent or student loans.
-4. **Always get the full offer in writing** and ask for 3 to 5 business days to review before
-   responding.
+1. **Wait to name a number until you know the scope**: If a recruiter asks for salary
+   expectations on the first call, ask for the posted pay range for the level first. Many US
+   states legally require them to share it.
+2. **Look at the full package**: Compare base salary, target bonus (and what it actually paid
+   out the last couple years), equity vesting (`4`-year vest, `1`-year cliff, public RSUs vs
+   illiquid startup options), `401(k)` match, sign-on bonus, and relocation.
+3. **Anchor your counter on market data and role scope**: Tie your ask to the responsibilities
+   of the job and comparable pay bands, rather than personal expenses like rent or student
+   loans.
+4. **Get the full offer in writing** and ask for 3 to 5 business days to review it before
+   giving an answer.
 
-### Example counter-offer framing
+### Example counter-offer note
 
-> "Thank you—I am genuinely excited about joining the transducer team and working on the next
-> generation of active monitors. Looking at the scope of owning both acoustic prototyping and
-> DSP tuning, along with current market ranges for this level, I was hoping to land closer to
-> `$138,000` base (or bridge the gap with a `$15,000` sign-on bonus). Is there flexibility to
-> get closer to that number?"
+> "Thanks for sending the offer over. I'm really excited about joining the transducer team and
+> working on the next generation of active monitors. Given the scope of owning both acoustic
+> prototyping and DSP tuning, and the current market range for this level, I was hoping to land
+> closer to `$138,000` base (or bridge the gap with a `$15,000` sign-on bonus). Is there any
+> room to move closer to that?"
 
-### What to negotiate when base salary is rigid
+### What to negotiate when base salary is locked
 
-Smaller pro audio shops and consultancies often have tight base bands. Ask for:
+Smaller pro audio shops and consultancies often have rigid base bands. Other levers that are
+usually easier to move:
 
-- A **sign-on bonus** (comes from a different budget bucket and bridges lost bonuses or moving).
+- A **sign-on bonus** (often comes from a different budget bucket and helps cover a forfeited
+  bonus or moving costs).
 - An **early 6-month compensation review** tied to written milestones.
-- **Title alignment** (e.g., Engineer II vs I) so future merit cycles start from a higher band.
+- **Title alignment** (for example, Engineer II instead of I) so future merit raises start from
+  a higher band.
 - **Professional development budget** (AES/ASA membership, conference travel, JUCE/ADC passes,
-  or home lab/monitoring equipment stipend).
+  or a home lab/monitoring stipend).
 - **Hybrid or remote flexibility** and extra PTO.
 
 ## Offer red flags vs green flags
 
-- **Red flags**: Pressuring you with an exploding 24-hour deadline, refusing to share startup
-  option strike price and total diluted share count, or vague verbal promises of "we'll bump
-  you after three months" with nothing written.
-- **Green flags**: Transparent leveling criteria, written pay band, candid discussion of
-  on-call or travel percentage, and a hiring manager who encourages you to talk to a future
-  peer before signing.
+- **Red flags**: Pushing an exploding 24-hour deadline, refusing to share startup option strike
+  price and total diluted share count, or vague verbal promises like "we'll bump you after
+  three months" with nothing in writing.
+- **Green flags**: Clear leveling criteria, a written pay band, honest answers about on-call or
+  travel expectations, and a hiring manager who encourages you to chat with a future teammate
+  before signing.
 """,
     ),
 )
