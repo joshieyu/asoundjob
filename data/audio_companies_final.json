@@ -34,11 +34,13 @@
   },
   {
     "name": "8x8",
-    "careers_url": "https://www.8x8.com/company/careers",
+    "careers_url": "https://jobs.smartrecruiters.com/8x8",
     "category": "Voice & Speech Technology",
-    "verified": false,
+    "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "ats_type": "smartrecruiters",
+    "ats_slug": "8x8"
   },
   {
     "name": "Abbey Road Studios",
@@ -220,9 +222,9 @@
   },
   {
     "name": "Actran (MSC Software)",
-    "careers_url": "https://hexagon.com/company/newsroom/press-releases/2025/hexagon-agrees-sale-of-design--engineering-business-to-cadence-for-27bn-eur",
+    "careers_url": null,
     "category": "Audio Testing & Measurement",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -961,7 +963,7 @@
     "name": "Audeze",
     "careers_url": "https://www.audeze.com/pages/careers",
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -1209,7 +1211,7 @@
     "name": "Audiotool",
     "careers_url": "https://www.audiotool.com/careers",
     "category": "DAW & Music Production Software",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -1297,11 +1299,13 @@
   },
   {
     "name": "Avid Technology",
-    "careers_url": "https://careers.avid.com",
+    "careers_url": "https://avid.wd5.myworkdayjobs.com/AVID",
     "category": "DAW & Music Production Software",
-    "verified": false,
+    "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "ats_type": "workday",
+    "ats_slug": "avid.wd5/AVID"
   },
   {
     "name": "Avid Turntables",
@@ -1323,7 +1327,7 @@
     "name": "AWAL (Sony)",
     "careers_url": "https://www.awal.com/jobs",
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -1409,19 +1413,21 @@
   },
   {
     "name": "Bandsintown",
-    "careers_url": "https://www.bandsintown.com/a/7488894",
+    "careers_url": null,
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
   {
     "name": "Bandwidth",
-    "careers_url": "https://careers.bandwidth.com",
+    "careers_url": "https://boards.greenhouse.io/bandwidth",
     "category": "Voice & Speech Technology",
-    "verified": false,
+    "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "ats_type": "greenhouse",
+    "ats_slug": "bandwidth"
   },
   {
     "name": "Bang & Olufsen",
@@ -1684,7 +1690,7 @@
     "name": "Bigscreen",
     "careers_url": "https://www.bigscreenvr.com/careers",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -1773,6 +1779,15 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Blue Ridge Research",
+    "careers_url": "https://www.blueridgeresearch.com/careers/",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://www.blueridgeresearch.com"
   },
   {
     "name": "Bluesound",
@@ -1937,7 +1952,7 @@
     "name": "Boss Corporation",
     "careers_url": "https://www.roland.com/us/company/careers/",
     "category": "Professional Audio & Live Sound",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -1947,10 +1962,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics?q=acoustic"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "Boulder Amplifiers",
@@ -2023,11 +2038,11 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://brunswick.wd1.myworkdayjobs.com/search?q=acoustic",
       "https://brunswick.wd1.myworkdayjobs.com/search?q=audio"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "Bruton Music",
@@ -2155,7 +2170,7 @@
     "name": "Cabasse",
     "careers_url": "https://www.cabasse.com/carriere/",
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -2309,9 +2324,9 @@
   },
   {
     "name": "Cary Audio",
-    "careers_url": "https://caryaudio.com/join-us-at-the-2015-rocky-mountain-audio-fest/",
+    "careers_url": null,
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -2475,6 +2490,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "Charcoalblue",
+    "careers_url": "https://charcoalblue.pinpointhq.com/",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://www.charcoalblue.com",
+    "ats_type": "pinpoint",
+    "ats_slug": "charcoalblue"
+  },
+  {
     "name": "Charlberto Acoustics",
     "careers_url": "https://www.charlberto.com/careers",
     "category": "Hi-Fi & Consumer Speakers",
@@ -2581,6 +2607,15 @@
     "scrape_method": "http"
   },
   {
+    "name": "Clair Global",
+    "careers_url": "https://www.clairglobal.com/careers",
+    "category": "Professional Audio & Live Sound",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://www.clairglobal.com"
+  },
+  {
     "name": "Clarion",
     "careers_url": "https://jobs.faurecia.com/careers",
     "category": "Car Audio",
@@ -2648,8 +2683,8 @@
       "https://join.cnh.com/search/?q=acoustic",
       "https://join.cnh.com/search/?q=audio"
     ],
-    "ats_type": "successfactors",
-    "website_url": "https://www.cnh.com/"
+    "website_url": "https://www.cnh.com/",
+    "ats_type": "successfactors"
   },
   {
     "name": "Cochlear",
@@ -2695,7 +2730,7 @@
     "name": "Connect Hearing",
     "careers_url": "https://www.connecthearing.com/careers",
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -2746,8 +2781,8 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "ats_type": "oracle",
-    "website_url": "https://www.corsair.com/"
+    "website_url": "https://www.corsair.com/",
+    "ats_type": "oracle"
   },
   {
     "name": "Coselgi",
@@ -2888,6 +2923,17 @@
     "scrape_blocked": true
   },
   {
+    "name": "Crytek",
+    "careers_url": "https://jobs.lever.co/crytek",
+    "category": "Gaming, VR & Immersive Audio",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://www.crytek.com",
+    "ats_type": "lever",
+    "ats_slug": "crytek"
+  },
+  {
     "name": "Cundall",
     "careers_url": "https://careers-cundall.icims.com/jobs",
     "category": "Acoustic Consulting & Engineering",
@@ -2913,8 +2959,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://cyanite.ai",
-    "description": "Cyanite is a German AI company that auto-tags music and powers similarity search across music catalogs.",
-    "scrape_blocked": true
+    "scrape_blocked": true,
+    "description": "Cyanite is a German AI company that auto-tags music and powers similarity search across music catalogs."
   },
   {
     "name": "CyberData",
@@ -3005,7 +3051,7 @@
     "name": "Danley Sound Labs",
     "careers_url": "https://www.danleysoundlabs.com/careers/",
     "category": "Professional Audio & Live Sound",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3038,7 +3084,7 @@
     "name": "DaVinci Resolve Audio (Blackmagic)",
     "careers_url": "https://www.blackmagicdesign.com/careers",
     "category": "DAW & Music Production Software",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3117,17 +3163,17 @@
   },
   {
     "name": "Decibels",
-    "careers_url": "https://www.domaineasy.com/buy-domain/www.decibels.com",
+    "careers_url": null,
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
   {
     "name": "Deep Silver",
-    "careers_url": "https://www.animefactory.it/",
+    "careers_url": null,
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3157,9 +3203,9 @@
   },
   {
     "name": "Dehumaniser",
-    "careers_url": "https://afdam.com/",
+    "careers_url": null,
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3378,9 +3424,9 @@
   },
   {
     "name": "Ditto Music",
-    "careers_url": "https://login.dittomusic.com/en/",
+    "careers_url": null,
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -3388,7 +3434,7 @@
     "name": "DJ.Studio",
     "careers_url": "https://dj.studio/careers",
     "category": "DJ Equipment",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3634,9 +3680,9 @@
   },
   {
     "name": "EAW",
-    "careers_url": "https://eaw.com/join-eaw-aes/",
+    "careers_url": null,
     "category": "Professional Audio & Live Sound",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -3758,11 +3804,11 @@
   },
   {
     "name": "Electronic Arts",
-    "careers_url": "https://www.ea.com/careers",
+    "careers_url": "https://jobs.ea.com/en_US/careers/SearchJobs/audio",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": false,
+    "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "playwright"
   },
   {
     "name": "Elektron",
@@ -3780,9 +3826,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://elevenlabs.io/",
     "ats_type": "ashby",
-    "ats_slug": "elevenlabs",
-    "website_url": "https://elevenlabs.io/"
+    "ats_slug": "elevenlabs"
   },
   {
     "name": "Elipson",
@@ -3810,9 +3856,9 @@
   },
   {
     "name": "Embrace Hearing",
-    "careers_url": "https://embracehearing.com/user-guides",
+    "careers_url": null,
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -3922,9 +3968,9 @@
   },
   {
     "name": "Equator Sound",
-    "careers_url": "https://www.equatorsound.com/lander",
+    "careers_url": null,
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4027,9 +4073,9 @@
   },
   {
     "name": "Extreme Music",
-    "careers_url": "https://www.extrememusic.com/talent/hans-zimmer",
+    "careers_url": null,
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4194,7 +4240,7 @@
     "name": "Fisker",
     "careers_url": "https://www.fiskerinc.com/careers",
     "category": "Automotive OEMs",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4208,9 +4254,9 @@
   },
   {
     "name": "Flik",
-    "careers_url": "https://www.flik.com/404-page-not-found/",
+    "careers_url": null,
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -4240,9 +4286,9 @@
   },
   {
     "name": "Flux Audio",
-    "careers_url": "https://www.flux.audio/2024/05/30/join-flux-at-infocomm-2024-in-las-vegas-for-an-immersive-experience-with-spat-revolution/",
+    "careers_url": null,
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4305,7 +4351,7 @@
   },
   {
     "name": "Fostex",
-    "careers_url": "https://898093.studiowatersolutions.com/?mlk=kzzmoibVw0zDfg4SAYjqBFGr9jEpCc8%2BSUgvklbslQS7mssoUbAEzoPTkU61M6lwXNGwnAOVr%2B693%2BZMHek5w4ukCWjQ02S5Ci1%2BpzNilWX3jgcneBFUBcttKcs32tCJlNJW2He1g0TW5fC8BO0f0nsFLume3VQjRqV3dHuiSfGcelfQk20BkEZ5D87CHN%2F1awtgy91gJF12I1dI%2BBnZ7UBOQ96ug%2ByPcpFiwWsIBzje%2FvJqjmN30Vx6PAr7MMeolNGSdbUldzdlnhlw1xW9dJZWBDIGHlo%2BcsljYee4iIeUFK7zqwlhjGlurJJfHqYIhPFy%2F172oZooCuVTdC1SIP40Vu5wpr%2BfK%2FZVWFN47lITJYZzz84aWXtDF66%2FeN81PlaIgPKe9s2tJZmluWbAkGk56WVtM57rUM%2BOt3HcEZoooUDXWDA1xMznsMQ5yxWlLlmJAiRz5uXAfEnZBGraJ8eKrjyFE%2B9GRb5d8Wc7bbzntDUJweRriIw6CnnEayEOajW7jAIAJJ9kHa6SenhInjBIWZSWsGrJBWdixiqzg%2FatYEz6fBMJ%2Bd21egZp6TcJ5QB5Yh5AtsSjxIppWhFdG12bf%2FD9piHwSsKblMd59VT6wE67BmLoriwTfbUTZfJo5QRyNTBixaW73j%2BAWFpLljJl6sKu4RffJdKX2LzqUkH7%2FMfYfqVZwEx1qpsMK9UdtcBWIs%2BRpxjF6%2F8bf67QEmfi9uMprFxV5qdNWUdaHw2d70c95MUT4bpPqbs1CRQGyhz7XojEoDyYdG%2Ffsx5uYEU0ptc%2Bt1rGjVwJCNfmy0%2B%2F5FIoRQ%3D%3D",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
     "verified": false,
     "source": "auto",
@@ -4313,17 +4359,17 @@
   },
   {
     "name": "Fox Post Production",
-    "careers_url": "https://www.fox.com/detail/series/SER273417EDMY/senate-hearing-developing-workforce-opportunities/clips",
+    "careers_url": null,
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
   {
     "name": "Fractal Audio Systems",
-    "careers_url": "https://www.fractalaudio.com/p-fx8-multieffects-pedalboard/",
+    "careers_url": null,
     "category": "Professional Audio & Live Sound",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -4345,9 +4391,9 @@
   },
   {
     "name": "Free Field Technologies",
-    "careers_url": "https://hexagon.com/company/newsroom/press-releases/2025/hexagon-agrees-sale-of-design--engineering-business-to-cadence-for-27bn-eur",
+    "careers_url": null,
     "category": "Audio Testing & Measurement",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4394,9 +4440,9 @@
   },
   {
     "name": "Fulcrum Acoustic",
-    "careers_url": "https://www.fulcrum-acoustic.com/projects/benson-center-for-arts-and-learning",
+    "careers_url": null,
     "category": "Professional Audio & Live Sound",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -4434,9 +4480,9 @@
   },
   {
     "name": "Gaana (Times Internet)",
-    "careers_url": "https://gaana.com/music-label/sound-talent-media",
+    "careers_url": null,
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -4444,7 +4490,7 @@
     "name": "GAC Group",
     "careers_url": "https://www.gac-motor.com/en/careers",
     "category": "Automotive OEMs",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -4494,11 +4540,13 @@
   },
   {
     "name": "Gearbox Software",
-    "careers_url": "https://www.gearboxsoftware.com/careers",
+    "careers_url": "https://job-boards.greenhouse.io/gearbox",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": false,
+    "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "ats_type": "greenhouse",
+    "ats_slug": "gearbox"
   },
   {
     "name": "Geely",
@@ -4594,7 +4642,7 @@
     "name": "Ghostly International",
     "careers_url": "https://ghostly.com/pages/careers",
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -4625,13 +4673,13 @@
   {
     "name": "GN Store Nord (ReSound/Jabra)",
     "careers_url": "https://gn.wd3.myworkdayjobs.com/GN-Careers",
-    "extra_careers_urls": [
-      "https://gngroup.wd502.myworkdayjobs.com/GN-Careers"
-    ],
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://gngroup.wd502.myworkdayjobs.com/GN-Careers"
+    ]
   },
   {
     "name": "Goertek",
@@ -4960,9 +5008,9 @@
   },
   {
     "name": "Hearing Health Foundation",
-    "careers_url": "https://hearinghealthfoundation.org/help",
+    "careers_url": null,
     "category": "Audio Health & Wellness",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5000,9 +5048,9 @@
   },
   {
     "name": "Heco Audio",
-    "careers_url": "https://heco-audio.de/Ambient-Line/",
+    "careers_url": null,
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5024,9 +5072,9 @@
   },
   {
     "name": "Hercules DJ",
-    "careers_url": "https://www.hercules.com/en-us/join-the-dj-affiliate-program-now/",
+    "careers_url": null,
     "category": "DJ Equipment",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -5074,9 +5122,9 @@
   },
   {
     "name": "Hidizs",
-    "careers_url": "https://www.hidizs.net/pages/influencer-recruit",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -5189,9 +5237,9 @@
   },
   {
     "name": "Honor",
-    "careers_url": "https://www.honor.com/global/404/",
+    "careers_url": null,
     "category": "Consumer Electronics & Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5299,7 +5347,7 @@
     "name": "HyperX",
     "careers_url": "https://jobs.hp.com/",
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5467,17 +5515,17 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://wd1.myworkdaysite.com/recruiting/imeg/Imeg_Careers?q=audio"
     ],
-    "website_url": "https://www.imegcorp.com/"
+    "website_url": "https://www.imegcorp.com/",
+    "ats_type": "workday"
   },
   {
     "name": "Immersive Audio",
-    "careers_url": "https://www.immersiveaudio.com/lander",
+    "careers_url": null,
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -5601,6 +5649,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Inworld AI",
+    "careers_url": "https://jobs.ashbyhq.com/inworld-ai",
+    "category": "AI/ML Audio",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://inworld.ai",
+    "ats_type": "ashby",
+    "ats_slug": "inworld-ai"
+  },
+  {
     "name": "IOAudio Academy",
     "careers_url": "https://www.ioaudioacademy.com/careers",
     "category": "Music Education Technology",
@@ -5708,9 +5767,9 @@
   },
   {
     "name": "Jaybird",
-    "careers_url": "https://support.logi.com/hc/en-us",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5764,9 +5823,9 @@
   },
   {
     "name": "JLab Audio",
-    "careers_url": "https://www.jlab.com/products/epic-keyboard-mouse-bundle",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5796,9 +5855,9 @@
   },
   {
     "name": "Joué",
-    "careers_url": "https://www.joueclub.fr/contenu/recrutement.html",
+    "careers_url": null,
     "category": "Electronic Musical Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -5872,7 +5931,7 @@
     "name": "Kenwood",
     "careers_url": "https://www.jvckenwood.com/jp/recruit/career/",
     "category": "Car Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -5928,6 +5987,17 @@
     "scrape_method": "http",
     "ats_type": "smartrecruiters",
     "ats_slug": "kineticsnoisecontrol"
+  },
+  {
+    "name": "Kirkegaard",
+    "careers_url": "https://kirkegaard.bamboohr.com/careers",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://www.kirkegaard.com",
+    "ats_type": "bamboohr",
+    "ats_slug": "kirkegaard"
   },
   {
     "name": "Kirkegaard Associates",
@@ -6051,6 +6121,15 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Krisp",
+    "careers_url": "https://krisp.ai/careers/",
+    "category": "AI/ML Audio",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://krisp.ai"
   },
   {
     "name": "Krix Loudspeakers",
@@ -6274,10 +6353,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://leidos.wd5.myworkdayjobs.com/External?q=sonar"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "LennarDigital",
@@ -6447,7 +6526,7 @@
     "name": "LiveWire (Harley)",
     "careers_url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=38c81de5-382a-459c-84b5-012cc108fdd5&ccId=19000101_000001&type=JS&lang=en_US",
     "category": "Automotive OEMs",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -6539,8 +6618,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.loudly.com",
-    "description": "Loudly is a Berlin AI music generation platform and royalty-free music library.",
-    "scrape_blocked": true
+    "scrape_blocked": true,
+    "description": "Loudly is a Berlin AI music generation platform and royalty-free music library."
   },
   {
     "name": "Lovo AI",
@@ -6611,7 +6690,7 @@
     "name": "Luminary",
     "careers_url": "https://luminarypodcasts.com/?country=US",
     "category": "Streaming & Music Services",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -6852,9 +6931,9 @@
   },
   {
     "name": "Master & Dynamic",
-    "careers_url": "https://www.masterdynamic.com/pages/halliburton-opportunity",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -6962,7 +7041,7 @@
     "name": "Melda MAudioDynamics",
     "careers_url": "https://www.meldaproduction.com/about/jobs",
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -6974,6 +7053,17 @@
     "source": "manual",
     "scrape_method": "playwright",
     "scrape_blocked": true
+  },
+  {
+    "name": "Melodics",
+    "careers_url": "https://apply.workable.com/melodics/",
+    "category": "Music Education Technology",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://melodics.com",
+    "ats_type": "workable",
+    "ats_slug": "melodics"
   },
   {
     "name": "Melon (Kakao)",
@@ -7029,9 +7119,9 @@
   },
   {
     "name": "Metric Halo",
-    "careers_url": "https://www.mhsoftware.com/using-connectdaily-5-0s-new-pooled-resource-feature/",
+    "careers_url": null,
     "category": "Audio Interfaces & Converters",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -7077,9 +7167,9 @@
   },
   {
     "name": "Micromega",
-    "careers_url": "https://micromega.com/pages/notices-et-modes-demploi",
+    "careers_url": null,
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7124,7 +7214,7 @@
     "name": "Miracle-Ear",
     "careers_url": "https://careers.amplifon.com/en/sites/CX_1",
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7343,10 +7433,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://motorolasolutions.wd5.myworkdayjobs.com/Careers?q=acoustic"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "Mott MacDonald",
@@ -7366,9 +7456,9 @@
   },
   {
     "name": "MPEG (ISO/IEC)",
-    "careers_url": "https://www.mpeg.org/joint-jpeg-mpeg-workshop-on-radiance-fields/",
+    "careers_url": null,
     "category": "Audio IP & Licensing",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7390,9 +7480,9 @@
   },
   {
     "name": "Murf AI",
-    "careers_url": "https://murf.ai/ai-voice-agent/ai-recruiter",
+    "careers_url": null,
     "category": "Voice & Speech Technology",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7406,7 +7496,7 @@
   },
   {
     "name": "Musi",
-    "careers_url": "https://mufgub.wd3.myworkdayjobs.com/MUFG-Careers",
+    "careers_url": null,
     "category": "Streaming & Music Services",
     "verified": false,
     "source": "auto",
@@ -7711,9 +7801,9 @@
   },
   {
     "name": "Netflix Post",
-    "careers_url": "https://www.netflix.com/NotFound?prev=https%3A%2F%2Fwww.netflix.com%2Fcareers",
+    "careers_url": null,
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7776,9 +7866,9 @@
   },
   {
     "name": "Nexon",
-    "careers_url": "https://www.nexon.com/main/en/error?aspxerrorpath=%2Fen%2Fcareers",
+    "careers_url": null,
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -7840,9 +7930,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.nintendo.com/",
     "ats_type": "greenhouse",
-    "ats_slug": "nintendo",
-    "website_url": "https://www.nintendo.com/"
+    "ats_slug": "nintendo"
   },
   {
     "name": "NIO",
@@ -7948,7 +8038,7 @@
     "name": "Novation DJ",
     "careers_url": "https://apply.workable.com/focusrite/",
     "category": "DJ Equipment",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -8060,15 +8150,15 @@
     "name": "Olive Union",
     "careers_url": "https://www.oliveunion.com/pages/careers",
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
   {
     "name": "OmniMic",
-    "careers_url": "https://www.omnimic.com/lander",
+    "careers_url": null,
     "category": "Audio Testing & Measurement",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -8184,7 +8274,7 @@
     "name": "Ortofon",
     "careers_url": "https://www.ortofon.com/about-us/career",
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -8318,7 +8408,7 @@
     "name": "Paramount Post",
     "careers_url": "https://careers.paramount.com/",
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -8603,6 +8693,17 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "ats_type": "greenhouse",
+    "ats_slug": "polyai"
+  },
+  {
+    "name": "PolyAI",
+    "careers_url": "https://boards.greenhouse.io/polyai",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://poly.ai",
     "ats_type": "greenhouse",
     "ats_slug": "polyai"
   },
@@ -9400,16 +9501,25 @@
     "scrape_method": "http"
   },
   {
+    "name": "Riverside.fm",
+    "careers_url": "https://careers.riverside.com",
+    "category": "Recording Studios & Post Houses",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://riverside.fm"
+  },
+  {
     "name": "Rivian",
     "careers_url": "https://careers.rivian.com/jobs?keywords=audio",
     "category": "Automotive OEMs",
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "ats_type": "jibe",
     "extra_careers_urls": [
       "https://careers.rivian.com/jobs?keywords=acoustic"
-    ]
+    ],
+    "ats_type": "jibe"
   },
   {
     "name": "RMBAV",
@@ -9453,9 +9563,9 @@
   },
   {
     "name": "Rock Heritage",
-    "careers_url": "https://www.rockheritage.com/lander",
+    "careers_url": null,
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -9605,10 +9715,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway?q=sonar"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "Ruark Audio",
@@ -9794,8 +9904,8 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "ats_type": "ultipro",
-    "website_url": "https://www.scripps.edu/"
+    "website_url": "https://www.scripps.edu/",
+    "ats_type": "ultipro"
   },
   {
     "name": "sE Electronics",
@@ -9817,7 +9927,7 @@
     "name": "Sega",
     "careers_url": "https://careers.sega.co.uk/vacancies",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -9864,11 +9974,11 @@
   },
   {
     "name": "Serato",
-    "careers_url": "https://serato.com/careers#current-openings",
+    "careers_url": "https://serato-limited.breezy.hr/",
     "category": "DJ Equipment",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "http"
   },
   {
     "name": "Sesame",
@@ -9882,7 +9992,7 @@
     "name": "Shanling",
     "careers_url": "https://www.shenzhenaudio.com/pages/careers",
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -9904,9 +10014,9 @@
   },
   {
     "name": "Shen Milsom & Wilke",
-    "careers_url": "https://www.smw-ny.com/careers",
+    "careers_url": "https://www.smwllc.com/careers/",
     "category": "Acoustic Consulting & Engineering",
-    "verified": false,
+    "verified": true,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -9928,9 +10038,9 @@
   },
   {
     "name": "Shozy",
-    "careers_url": "https://www.shozyaudio.com/password",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -9947,7 +10057,7 @@
     "name": "Shutterstock Music",
     "careers_url": "https://careers.shutterstock.com/us/en",
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -10089,11 +10199,11 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "ats_type": "successfactors",
     "extra_careers_urls": [
       "https://careers.skyworksinc.com/search/?q=audio"
     ],
-    "website_url": "https://www.skyworksinc.com/"
+    "website_url": "https://www.skyworksinc.com/",
+    "ats_type": "successfactors"
   },
   {
     "name": "Slack Voice (Salesforce)",
@@ -10117,10 +10227,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "eightfold",
     "extra_careers_urls": [
       "https://apply.slb.com/careers?domain=slb.com&query=acoustic"
-    ]
+    ],
+    "ats_type": "eightfold"
   },
   {
     "name": "Sleep Cycle",
@@ -10146,6 +10256,31 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "SLR Consulting",
+    "careers_url": "https://slrconsulting.wd103.myworkdayjobs.com/SLRCareers?q=acoustics",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://slrconsulting.wd103.myworkdayjobs.com/SLRCareers?q=acoustic"
+    ],
+    "website_url": "https://www.slrconsulting.com",
+    "ats_type": "workday",
+    "ats_slug": "slrconsulting.wd103/SLRCareers"
+  },
+  {
+    "name": "Smallest AI",
+    "careers_url": "https://jobs.ashbyhq.com/smallest",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://smallest.ai",
+    "ats_type": "ashby",
+    "ats_slug": "smallest"
   },
   {
     "name": "SmartMusic",
@@ -10244,9 +10379,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.songtradr.com/",
     "ats_type": "bamboohr",
-    "ats_slug": "songtradr",
-    "website_url": "https://www.songtradr.com/"
+    "ats_slug": "songtradr"
   },
   {
     "name": "Sonible",
@@ -10269,7 +10404,7 @@
     "name": "Sonnox",
     "careers_url": "https://apply.workable.com/focusrite/",
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -10357,7 +10492,7 @@
     "name": "Sound Oasis",
     "careers_url": "https://www.soundoasis.com/careers",
     "category": "Audio Health & Wellness",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -10408,7 +10543,7 @@
     "name": "SoundCam",
     "careers_url": "https://www.soundcam.com/en/careers",
     "category": "Audio Testing & Measurement",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -10448,9 +10583,9 @@
   },
   {
     "name": "SOUNDFlow",
-    "careers_url": "https://voxxintl.zendesk.com/hc/en-us",
+    "careers_url": null,
     "category": "Audio Testing & Measurement",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -10660,7 +10795,7 @@
     "name": "Sports Interactive",
     "careers_url": "https://careers.sega.co.uk/vacancies",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -10894,6 +11029,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Suno",
+    "careers_url": "https://jobs.ashbyhq.com/suno",
+    "category": "AI/ML Audio",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://suno.com",
+    "ats_type": "ashby",
+    "ats_slug": "suno"
+  },
+  {
     "name": "Suno AI",
     "careers_url": "https://jobs.ashbyhq.com/suno",
     "category": "AI/ML Audio",
@@ -10905,7 +11051,7 @@
     "name": "Sunset Sound",
     "careers_url": "https://www.sunsetsound.com/careers",
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -11033,9 +11179,9 @@
   },
   {
     "name": "System Audio",
-    "careers_url": "https://www.system-audio.com/product-category/active-wireless-speakers/",
+    "careers_url": null,
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11334,11 +11480,11 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday",
     "extra_careers_urls": [
       "https://thales.wd3.myworkdayjobs.com/Careers?q=sonar",
       "https://thales.wd3.myworkdayjobs.com/Careers?q=audio"
-    ]
+    ],
+    "ats_type": "workday"
   },
   {
     "name": "thatgamecompany",
@@ -11353,7 +11499,7 @@
     "name": "The Music Bed",
     "careers_url": "https://www.musicbed.com/",
     "category": "Recording Studios & Post Houses",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -11386,7 +11532,7 @@
     "name": "Thorens",
     "careers_url": "https://www.thorens.com/en/careers/",
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11536,17 +11682,17 @@
   },
   {
     "name": "Toontrack",
-    "careers_url": "https://www.toontrack.com/news/join-the-drumception-contest/",
+    "careers_url": null,
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
   {
     "name": "Tortoise TTS",
-    "careers_url": "https://worldturtleday.org/join-the-movement/",
+    "careers_url": null,
     "category": "AI/ML Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -11672,7 +11818,7 @@
     "name": "TrueFire",
     "careers_url": "https://truefire.com/careers",
     "category": "Music Education Technology",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11726,9 +11872,9 @@
   },
   {
     "name": "Turtle Beach",
-    "careers_url": "https://www.turtlebeach.com/pages/influencers",
+    "careers_url": null,
     "category": "Headphones & Personal Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11834,9 +11980,9 @@
   },
   {
     "name": "Ultimate Support",
-    "careers_url": "https://www.ultimatesupport.com/collections/guitar-stands-pedalboards-accessories",
+    "careers_url": null,
     "category": "Audio Accessories & Cables",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11950,7 +12096,7 @@
     "name": "University of York Audio Lab",
     "careers_url": "https://www.york.ac.uk/study/work/",
     "category": "Music Education Technology",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -11969,6 +12115,15 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "USound",
+    "careers_url": "https://usound.com/careers/",
+    "category": "Audio Semiconductors",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://usound.com"
   },
   {
     "name": "UVI",
@@ -12080,7 +12235,7 @@
     "name": "Vienna Symphonic Library",
     "careers_url": "https://www.vsl.co.at/careers",
     "category": "Audio Plugins & Virtual Instruments",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -12110,11 +12265,12 @@
   },
   {
     "name": "Vintage King Audio",
-    "careers_url": "https://vintageking.com/recording/studio-furniture/19-outboard-racks",
+    "careers_url": "https://recruiting.paylocity.com/recruiting/jobs/All/4451c896-282d-448c-9a91-759ea5c041ea/Vintage-King-Audio-Inc",
     "category": "Audio Retailers & Distributors",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "ats_type": "paylocity"
   },
   {
     "name": "Virtual DJ (Atomix)",
@@ -12152,7 +12308,7 @@
     "name": "Vivosonic",
     "careers_url": "https://www.vivosonic.com/careers",
     "category": "Hearing Aid & Hearing Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -12322,7 +12478,7 @@
     "name": "VTL",
     "careers_url": "https://www.vtl.com/careers",
     "category": "Hi-Fi & Consumer Speakers",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -12342,8 +12498,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://vydia.com",
-    "description": "Vydia is a music distribution, rights management and royalty platform for independent artists and labels.",
-    "scrape_blocked": true
+    "scrape_blocked": true,
+    "description": "Vydia is a music distribution, rights management and royalty platform for independent artists and labels."
   },
   {
     "name": "W.A. Production",
@@ -12604,11 +12760,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.wsa.com/",
     "extra_careers_urls": [
       "https://careersemea.wsa.com/jobs",
       "https://careersapac.wsa.com/jobs"
     ],
+    "website_url": "https://www.wsa.com/",
     "ats_type": "teamtailor"
   },
   {
@@ -12618,6 +12774,19 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright"
+  },
+  {
+    "name": "WSP",
+    "careers_url": "https://wsp.taleo.net/careersection/globalcareersection/jobsearch.ftl?lang=en&keyword=acoustics",
+    "category": "Acoustic Consulting & Engineering",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://wsp.taleo.net/careersection/globalcareersection/jobsearch.ftl?lang=en&keyword=acoustic"
+    ],
+    "website_url": "https://www.wsp.com",
+    "ats_type": "taleo"
   },
   {
     "name": "WSP Acoustics",
@@ -12656,7 +12825,7 @@
     "name": "Xbox Game Studios",
     "careers_url": "https://careers.microsoft.com/v2/global/en/home.html",
     "category": "Gaming, VR & Immersive Audio",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "playwright"
   },
@@ -12794,6 +12963,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "Zencastr",
+    "careers_url": "https://jobs.ashbyhq.com/zencastr",
+    "category": "Recording Studios & Post Houses",
+    "verified": true,
+    "source": "auto",
+    "scrape_method": "http",
+    "website_url": "https://zencastr.com",
+    "ats_type": "ashby",
+    "ats_slug": "zencastr"
+  },
+  {
     "name": "ZenEar",
     "careers_url": "https://www.zenear.com/careers",
     "category": "Hearing Aid & Hearing Tech",
@@ -12827,9 +13007,9 @@
   },
   {
     "name": "ZTE",
-    "careers_url": "https://www.zte.com.cn/china/404.html",
+    "careers_url": null,
     "category": "Consumer Electronics & Tech",
-    "verified": true,
+    "verified": false,
     "source": "auto",
     "scrape_method": "http"
   },
@@ -12848,11 +13028,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "ats_type": "greenhouse",
-    "ats_slug": "zyngacareers",
     "extra_careers_urls": [
       "https://job-boards.greenhouse.io/zyngaearlycareers"
-    ]
+    ],
+    "ats_type": "greenhouse",
+    "ats_slug": "zyngacareers"
   },
   {
     "name": "Zyphra",

@@ -824,6 +824,18 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, seed file audit & expansion** — Audited `data/audio_companies_final.json`
+  against live production scrape logs (1,538 → 1,554 companies, preserving all `source: manual`
+  entries): fixed & live-verified 8 broken/unverified existing boards (`Avid Technology` Workday,
+  `Bandwidth` Greenhouse, `Vintage King Audio` Paylocity, `Shen Milsom & Wilke`, `Electronic Arts`,
+  `Serato`, `Gearbox Software` Greenhouse, `8x8` SmartRecruiters) plus cleared hijacked URLs on
+  `Musi` and `Fostex`; added 16 live-verified audio/acoustics/voice-AI/game-audio companies
+  (`Suno`, `Clair Global`, `Inworld AI`, `SLR Consulting`, `WSP`, `USound`, `Kirkegaard`, `Krisp`,
+  `Zencastr`, `PolyAI`, `Smallest AI`, `Charcoalblue`, `Crytek`, `Melodics`, `Riverside.fm`,
+  `Blue Ridge Research`); unverified 83 chronically failing `auto` entries (14 shared-URL losing
+  duplicates + 69 dead 404/parked/hallucinated non-careers URLs, clearing 45 bogus URLs so the
+  public directory stops linking out to spam/wrong-company pages).
+
 - **2026-12-07, GSC indexing & JobPosting JSON-LD fixes** — Trimmed `sitemap.xml` to
   include only companies with open board roles or a written description (with `<lastmod>`),
   and added `<meta name="robots" content="noindex" />` to empty `/companies/<slug>` stubs
