@@ -624,18 +624,19 @@
 				</span>
 			</p>
 
-			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+			<div class="flex flex-wrap items-baseline gap-x-5 gap-y-2">
 				<a
 					href={earlyCareerHref}
-					class="btn btn-quiet !py-1.5 text-coord"
-					class:is-on={earlyCareerActive}
+					class={earlyCareerActive
+						? 'coord border-b border-accent pb-0.5 text-accent'
+						: 'coord border-b border-transparent pb-0.5 text-muted transition-colors hover:border-rule hover:text-ink'}
 					aria-current={earlyCareerActive ? 'true' : undefined}
 				>
-					Internships &amp; Early Career
+					Internships &amp; early career
 				</a>
 				<a
 					href={rssHref}
-					class="btn btn-quiet !py-1.5 text-coord"
+					class="coord border-b border-transparent pb-0.5 text-muted transition-colors hover:border-rule hover:text-ink"
 					title="Subscribe to this job view via RSS"
 				>
 					RSS
