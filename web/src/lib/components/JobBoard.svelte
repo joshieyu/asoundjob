@@ -88,9 +88,21 @@
 	// rung on that ladder, not a job type — it can be full-time or part-time,
 	// and holding it in job_type meant one of those facts evicted the other.
 	const LEVELS = ['internship', 'entry', 'mid', 'senior', 'lead', 'manager'];
+	const EARLY_CAREER_LEVELS = ['internship', 'entry'];
 	const JOB_TYPES = ['full-time', 'part-time', 'contract', 'temporary'];
 
 	let selectedLevels = $derived(params.seniority ? params.seniority.split(',') : []);
+	const appliedLevels = $derived(params.seniority ? params.seniority.split(',') : []);
+	const earlyCareerActive = $derived(
+		EARLY_CAREER_LEVELS.every((lvl) => appliedLevels.includes(lvl))
+	);
+	const earlyCareerHref = $derived.by(() => {
+		if (earlyCareerActive) {
+			const remaining = appliedLevels.filter((lvl) => !EARLY_CAREER_LEVELS.includes(lvl));
+			return href({ seniority: remaining.length ? remaining.join(',') : undefined });
+		}
+		return href({ seniority: EARLY_CAREER_LEVELS.join(',') });
+	});
 	let selectedTypes = $derived(params.job_type ? params.job_type.split(',') : []);
 	let salaryFloor = $state(0);
 
@@ -259,6 +271,17 @@
 		return out;
 	});
 
+	const rssHref = $derived.by(() => {
+		const next = new URLSearchParams();
+		for (const [key, value] of boardSearch) {
+			if (!value || key === 'page' || key === 'sort' || key === 'bookmarked' || key === 'ids')
+				continue;
+			next.set(key === 'q' ? 'search' : key, value);
+		}
+		const qs = next.toString();
+		return qs ? `/jobs.rss?${qs}` : '/jobs.rss';
+	});
+
 	function pageHref(p: number): string {
 		const next = new URLSearchParams(page.url.searchParams);
 		next.set('page', String(p));
@@ -270,6 +293,7 @@
 	<title>{headTitle}</title>
 	<meta name="description" content={headDescription} />
 	<link rel="canonical" href={canonical} />
+	<link rel="alternate" type="application/rss+xml" title={headTitle} href={rssHref} />
 	{#if noindex}
 		<meta name="robots" content="noindex" />
 	{/if}
@@ -561,6 +585,21 @@
 			</p>
 
 			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<a
+					href={earlyCareerHref}
+					class="btn btn-quiet !py-1.5 text-coord"
+					class:is-on={earlyCareerActive}
+					aria-current={earlyCareerActive ? 'true' : undefined}
+				>
+					Internships &amp; Early Career
+				</a>
+				<a
+					href={rssHref}
+					class="btn btn-quiet !py-1.5 text-coord"
+					title="Subscribe to this job view via RSS"
+				>
+					RSS
+				</a>
 				<form method="get" action="/jobs" class="flex items-center gap-2">
 					{#each sortCarry as [key, value], i (key + i)}
 						<input type="hidden" name={key} value={value} />

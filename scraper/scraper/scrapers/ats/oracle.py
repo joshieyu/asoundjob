@@ -4,7 +4,7 @@ import asyncio
 import logging
 import re
 from time import monotonic
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 from urllib.parse import parse_qs, quote, urlparse
 
 from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
@@ -50,7 +50,7 @@ PAGE_SIZE = 25
 MAX_PAGES = 20
 MAX_DETAIL_FETCHES = 60
 DETAIL_CONCURRENCY = 6
-ENRICHMENT_BUDGET_FRACTION = 0.85
+ENRICHMENT_BUDGET_FRACTION = 0.70
 DESCRIPTION_FIELDS = (
     "ExternalDescriptionStr",
     "ExternalResponsibilitiesStr",
@@ -84,11 +84,38 @@ class OracleScraper(BaseScraper):
 
         jobs = listing()
         seen: set[str] = set()
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         for page in range(MAX_PAGES):
             url = API_ROOT.format(host=host) + LIST_PATH.format(
                 site=site, keyword=keyword_part, limit=PAGE_SIZE, offset=page * PAGE_SIZE
             )
-            payload = await asyncio.to_thread(fetch_json, url, self.settings)
+            if page > 0:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    logger.info(
+                        "oracle: pagination budget exhausted for %s/%s at page %d",
+                        host,
+                        site,
+                        page,
+                    )
+                    mark_partial("oracle: pagination budget exhausted")
+                    break
+                try:
+                    payload = await asyncio.wait_for(
+                        asyncio.to_thread(fetch_json, url, self.settings),
+                        timeout=remaining,
+                    )
+                except asyncio.TimeoutError:
+                    logger.info(
+                        "oracle: pagination timed out at deadline for %s/%s at page %d",
+                        host,
+                        site,
+                        page,
+                    )
+                    mark_partial("oracle: pagination budget exhausted")
+                    break
+            else:
+                payload = await asyncio.to_thread(fetch_json, url, self.settings)
             page_jobs, total = parse_requisitions(payload, host, lang, site)
             new_jobs = [job for job in page_jobs if job.external_id not in seen]
             seen.update(job.external_id or "" for job in new_jobs)
@@ -103,12 +130,29 @@ class OracleScraper(BaseScraper):
             logger.info("oracle: hit MAX_PAGES=%d cap for %s/%s", MAX_PAGES, host, site)
             mark_partial(f"oracle: hit MAX_PAGES={MAX_PAGES} cap")
 
-        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
-        fetch_list = _prioritize_detail_jobs(jobs, MAX_DETAIL_FETCHES)
-        semaphore = asyncio.Semaphore(DETAIL_CONCURRENCY)
-        await asyncio.gather(
-            *(self._describe(job, host, site, semaphore, deadline) for job in fetch_list)
+        partial_scope = getattr(company, "audio_scope", None) == "partial"
+        fetch_list = _prioritize_detail_jobs(
+            jobs, MAX_DETAIL_FETCHES, partial_scope=partial_scope
         )
+        semaphore = asyncio.Semaphore(
+            min(self.settings.http_concurrency, DETAIL_CONCURRENCY)
+        )
+        counts = {"enriched": 0, "budget_skipped": 0}
+        if fetch_list:
+            await asyncio.gather(
+                *(
+                    self._describe(job, host, site, semaphore, deadline, counts)
+                    for job in fetch_list
+                )
+            )
+        if counts["budget_skipped"] > 0:
+            logger.info(
+                "oracle: enrichment budget exhausted for %s/%s, enriched %d/%d jobs",
+                host,
+                site,
+                counts["enriched"],
+                len(fetch_list),
+            )
         return jobs
 
     async def _describe(
@@ -117,7 +161,8 @@ class OracleScraper(BaseScraper):
         host: str,
         site: str,
         semaphore: asyncio.Semaphore,
-        deadline: float | None = None,
+        deadline: Optional[float] = None,
+        counts: Optional[dict[str, int]] = None,
     ) -> None:
         if not job.external_id:
             return
@@ -125,20 +170,38 @@ class OracleScraper(BaseScraper):
             job_id=quote(job.external_id, safe=""), site=quote(site, safe="")
         )
         async with semaphore:
-            if deadline is not None and monotonic() >= deadline:
-                return
+            remaining: Optional[float] = None
+            if deadline is not None:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    if counts is not None:
+                        counts["budget_skipped"] += 1
+                    return
             try:
-                payload = await asyncio.to_thread(fetch_json, url, self.settings)
+                coro = asyncio.to_thread(fetch_json, url, self.settings)
+                payload = (
+                    await asyncio.wait_for(coro, timeout=remaining)
+                    if remaining is not None
+                    else await coro
+                )
+            except asyncio.TimeoutError:
+                if counts is not None:
+                    counts["budget_skipped"] += 1
+                return
             except Exception as exc:
                 logger.warning("oracle: detail fetch failed for %s: %s", job.url, exc)
                 return
         apply_detail(job, payload)
+        if counts is not None:
+            counts["enriched"] += 1
 
 
-def _prioritize_detail_jobs(jobs: list[RawJob], limit: int) -> list[RawJob]:
-    if len(jobs) <= limit:
-        return jobs
+def _prioritize_detail_jobs(
+    jobs: list[RawJob], limit: int, partial_scope: bool = False
+) -> list[RawJob]:
     audio = [job for job in jobs if AUDIO_TITLE_RE.search(job.title)]
+    if partial_scope:
+        return audio[:limit]
     others = [job for job in jobs if not AUDIO_TITLE_RE.search(job.title)]
     return (audio + others)[:limit]
 

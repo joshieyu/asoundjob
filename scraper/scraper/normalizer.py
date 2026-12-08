@@ -38,10 +38,16 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "audio electronics",
             "audio circuit design",
             "audio pcb",
+            "audio asic",
+            "mixed-signal asic",
+            "analog asic",
         ),
         "weak": (
             "electrical engineer",
             "hardware engineer",
+            "asic",
+            "ic design",
+            "vlsi",
         ),
     },
     "transducers": {
@@ -166,6 +172,15 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "music technology",
             "music electronics",
             "sampler instruments",
+            "musical instrument",
+            "musical instruments",
+            "instrument technician",
+            "guitar technician",
+            "guitar tech",
+            "luthier",
+            "piano technician",
+            "amp technician",
+            "amplifier technician",
         ),
         "weak": (
             "synth",
@@ -202,6 +217,20 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "program manager, audio",
             "program manager - audio",
             "program manager- audio",
+            "sonar",
+            "acoustique",
+            "akustik",
+            "akustisch",
+            "akustische",
+            "akustischen",
+            "akustischer",
+            "akustisches",
+            "akustikingenieur",
+            "acústica",
+            "acústico",
+            "acustica",
+            "akoestisch",
+            "akoestiek",
         ),
         "weak": (
             "systems engineering",
@@ -333,12 +362,15 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "loudspeaker protection",
             "signal processing engineer",
             "acoustic signal processing",
+            "signal processing",
+            "signal/image processing",
+            "signal/image process",
         ),
         "weak": (
             "embedded system",
             "embedded software",
             "embedded firmware",
-            "signal processing",
+            "algorithm engineer",
             "codec",
             "rtos",
             "bsp",
@@ -404,6 +436,15 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "ai ml",
             "asr",
             "tts",
+            "data scientist",
+            "data science",
+            "applied ai",
+            "ai engineer",
+            "ml scientist",
+            "ai scientist",
+            "llm",
+            "llms",
+            "foundation model",
         ),
     },
     "audio_research": {
@@ -467,6 +508,17 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "podcast producer",
             "podcast production",
             "podcast editor",
+            "rerecording mixing",
+            "re-recording mixing",
+            "rerecording mixer",
+            "re-recording mixer",
+            "dubbing mixer",
+            "sound mixer",
+            "audio mixer",
+            "dialogue editor",
+            "adr mixer",
+            "post-production mixer",
+            "post production mixer",
         ),
         "weak": (
             "music production",
@@ -485,6 +537,10 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "monitor engineer",
             "monitor mixer",
             "a/v technician",
+            "a/v tech",
+            "a/v production",
+            "a/v production technician",
+            "audio/visual technician",
             "av technician",
             "concert audio",
             "touring audio",
@@ -514,10 +570,52 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
         "strong": (
             "audiovisual",
             "audio visual",
+            "audio/visual technician",
+            "audio/visual tech",
+            "audio/visual engineer",
+            "audio/visual specialist",
+            "audio/visual designer",
+            "audio/visual design",
+            "audio/visual system",
+            "audio/visual systems",
+            "audio/visual technology",
+            "audio/visual integration",
+            "audio/visual consultant",
+            "audio/visual production",
+            "audio/visual installer",
+            "audio/video engineer",
+            "audio/video technician",
+            "audio/video specialist",
+            "audio/video system",
+            "audio/video systems",
             "audio-visual technology",
             "audio-visual design",
             "audio-visual system",
+            "audio-visual technician",
+            "audio-visual engineer",
+            "audio-visual specialist",
+            "audio-visual installer",
+            "audio-visual consultant",
+            "audio-visual integration",
+            "audio-visual production",
             "audio video",
+            "a/v technician",
+            "a/v tech",
+            "a/v technical",
+            "a/v production",
+            "a/v design",
+            "a/v engineer",
+            "a/v system",
+            "a/v systems",
+            "a/v integration",
+            "a/v integrator",
+            "a/v consultant",
+            "a/v specialist",
+            "a/v installer",
+            "av tech",
+            "av technical",
+            "av specialist",
+            "av installer",
             "audio consultant",
             "av consultant",
             "av design consultant",
@@ -623,6 +721,8 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "soundscapes",
             "sound design engineer",
             "audio design",
+            "immersive audio",
+            "immersive sound",
         ),
         "weak": (
             "sonic",
@@ -656,6 +756,17 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "growth manager",
             "gtm",
             "customer service",
+            "partner development",
+            "partner manager",
+            "solutions architect",
+            "forward-deployed",
+            "forward deployed",
+            "music creator",
+            "creator assistant",
+            "creator relations",
+            "creator support",
+            "community & music",
+            "technical account manager",
         ),
         "weak": (),
     },
@@ -678,6 +789,38 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "hearing evaluation",
             "hearing clinic",
             "audiological",
+            "hörlösung",
+            "hörlösungen",
+            "hoerloesung",
+            "hoerloesungen",
+            "hörsystem",
+            "hörsysteme",
+            "hoersystem",
+            "hoersysteme",
+            "hörgerät",
+            "hörgeräte",
+            "hoergeraet",
+            "hoergeraete",
+            "hörakustik",
+            "hörakustiker",
+            "hörsystemakustiker",
+            "cochlea-implantat",
+            "cochlea implantat",
+            "hörimplantat",
+            "hörimplantate",
+            "implantierbare hörlösung",
+            "implantierbare hörlösungen",
+            "audiologie",
+            "audiologe",
+            "audiologin",
+            "audioprothésiste",
+            "audioprotesista",
+            "audionom",
+            "audioloog",
+            "hearing implant",
+            "hearing solution",
+            "hearing solutions",
+            "hearing technology",
         ),
         "weak": (
             "patient care coordinator",
@@ -753,6 +896,13 @@ CATEGORY_KEYWORDS: dict[str, dict[str, tuple[str, ...]]] = {
             "noise specialist",
             "traffic noise",
             "highway noise",
+            "aavt",
+            "raumakustik",
+            "bauakustik",
+            "schallschutz",
+            "schallimmissionsschutz",
+            "immissionsschutz",
+            "acoustique du bâtiment",
         ),
         "weak": (
             "acoustic consulting",
@@ -776,7 +926,7 @@ ANCHORED_CATEGORIES = {
 AUDIO_ANCHOR = re.compile(
     r"\b(audio\w*|acoustic\w*|sound\w*|speech\w*|voice\w*|hearing|loudspeaker\w*|"
     r"speaker\w*|microphone\w*|transducer\w*|headphone\w*|earbud\w*|music\w*|sonic\w*|"
-    r"psychoacoustic\w*|dsp)\b",
+    r"psychoacoustic\w*|dsp|sonar)\b",
     re.IGNORECASE,
 )
 
@@ -830,16 +980,14 @@ NON_ENGLISH_INTERN_RE_FRAGMENT = (
 )
 
 SENIORITY_PATTERNS: list[tuple[str, str]] = [
-    # An internship is a career stage, not a commitment shape: it can be
-    # full-time or part-time, and saying so in `job_type` meant one fact evicted
-    # the other. It lives here, below entry, and `job_type` is left free to
-    # record the hours.
-    (r"\b(?:intern(?:ship)?s?|co-?ops?|trainees?|apprentices?)\b", "internship"),
+    (
+        r"\b(?:intern(?:ship)?s?|co[-–—]?ops?|trainees?|apprentice(?:ship)?s?|"
+        r"working students?|(?:master'?s?|bachelor'?s?|diploma)\s{1,3}thesis)\b",
+        "internship",
+    ),
     (NON_ENGLISH_INTERN_RE_FRAGMENT, "internship"),
-    # A graduate scheme is an entry-level permanent job in the UK and EU, not an
-    # internship, so it is deliberately not in the pattern above.
-    (r"\b(graduate|grad)\b", "entry"),
-    (r"\b(entry[- ]level|junior|jr\.?)\b", "entry"),
+    (r"\b(?:graduate|new[- ]?grad|grad)\b", "entry"),
+    (r"\b(?:entry[- ]?level|early[- ]?career|junior|jr\.?)\b", "entry"),
     (
         r"\b(manager|director|vp\b|vice president|chief|head of|leiter|leitung|"
         r"geschäftsführer|abteilungsleiter|teamleiter|responsable|directeur|"
@@ -850,20 +998,227 @@ SENIORITY_PATTERNS: list[tuple[str, str]] = [
     (r"\b(senior|snr\.?|sr\.?|leitender|erfahrener|sénior|señor)\b", "senior"),
 ]
 
+VALID_JOB_TYPES = frozenset({"full-time", "part-time", "contract", "temporary"})
+
 JOB_TYPE_PATTERNS: list[tuple[str, str]] = [
-    (r"\bfull[- ]?time\b|permanent", "full-time"),
-    (r"\bpart[- ]?time\b", "part-time"),
+    (r"\bpart[- ]?time\b|\bteilzeit\b|\btemps partiel\b|\bdeltid\b|\bdeeltijd\b", "part-time"),
     (
-        r"\bcontract (?:position|role|opportunity|job|employment|work|eng)\b"
-        r"|\bcontractor\b|\bfreelance\b|c2h|corp[- ]to[- ]corp",
+        r"\bfull[- ]?time\b|\bvollzeit\b|\bunbefristet\b"
+        r"|\btemps plein\b|\bheltid\b|\bvoltijd\b|\bcdi\b",
+        "full-time",
+    ),
+    (
+        r"^\s{0,3}contract\s{0,3}$"
+        r"|\bcontract\s{1,3}(?:position|role|opportunity|job|employment|work|eng|assignment|engagement|basis|worker)\b"
+        r"|\bcontractor\b|\bfreelance\b|\bcontingent\b(?!\s{1,3}(?:upon|on)\b)"
+        r"|\bc2h\b|\bc2c\b|\bcorp[- ]to[- ]corp\b|\bw-?2\s{1,3}contract\b|\b1099\b",
         "contract",
     ),
-    # "internship" is deliberately absent: it is a seniority, not a job type.
-    # A posting that only says "Internship" leaves job_type unknown, which is
-    # honest — we were previously guessing a commitment we had not been told.
-    (r"\btemporary\b|temp[- ]to[- ]perm|seasonal", "temporary"),
+    (
+        r"\btemporary\b|\btemp[- ]to[- ]perm\b|\bfixed[- ]?term\b|\blimited[- ]?term\b"
+        r"|\bseasonal\b|\bbefristet\b|\bcdd\b",
+        "temporary",
+    ),
+    (
+        r"\bpermanent\b(?!\s{1,3}residen)|\bregular\s{0,3}[-–—]\s{0,3}permanent\b",
+        "full-time",
+    ),
     (r"\bvolunteer\b", "volunteer"),
 ]
+
+JOB_TYPE_TITLE_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(
+            r"\b(?:part[- ]?time|teilzeit|temps partiel|deltid|deeltijd)\b",
+            re.IGNORECASE,
+        ),
+        "part-time",
+    ),
+    (
+        re.compile(r"(?:^|[\s(\[/-])PT(?:$|[\s)\],/-])"),
+        "part-time",
+    ),
+    (
+        re.compile(
+            r"\b(?:contract(?:or)?|freelance|contingent|c2h|c2c|corp[- ]to[- ]corp|1099)\b"
+            r"(?!\s{1,3}(?:upon|on|manager|management|administrator|administration|"
+            r"specialist|negotiator|analyst|lawyer|attorney|counsel|compliance)\b)",
+            re.IGNORECASE,
+        ),
+        "contract",
+    ),
+    (
+        re.compile(
+            r"\b(?:temporary|temp|temp[- ]to[- ]perm|fixed[- ]?term|limited[- ]?term|"
+            r"ftc|seasonal|maternity cover|parental cover|befristet|cdd)\b",
+            re.IGNORECASE,
+        ),
+        "temporary",
+    ),
+    (
+        re.compile(
+            r"\b(?:full[- ]?time|vollzeit|unbefristet|temps plein|heltid|voltijd|cdi)\b",
+            re.IGNORECASE,
+        ),
+        "full-time",
+    ),
+    (
+        re.compile(r"(?:^|[\s(\[/-])FT(?:$|[\s)\],/-])"),
+        "full-time",
+    ),
+]
+
+JOB_TYPE_STRUCTURED_RE = re.compile(
+    r"\b(?:employment|job|position|role|work|worker|contract|engagement)"
+    r"\s{1,3}(?:type|status|classification|schedule|basis)"
+    r"(?:\s{1,3}reference)?\s{0,3}[:\-–—]\s{0,3}([^\n]{1,60})",
+    re.IGNORECASE,
+)
+
+JOB_TYPE_BOTH_RE = re.compile(
+    r"\bfull[- ]?time\b.{0,20}\bpart[- ]?time\b|\bpart[- ]?time\b.{0,20}\bfull[- ]?time\b",
+    re.IGNORECASE,
+)
+
+JOB_TYPE_DESC_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(
+            r"\b(?:this is a|is a|seeking a|looking for a|hiring a|for a|as a|are)\s{1,3}"
+            r"(?:[\w/-]{1,20}\s{1,3}){0,2}?part[- ]?time\b"
+            r"|\bpart[- ]?time\s{1,3}(?:position|role|opportunity|job|employment|employee|"
+            r"basis|hours|schedule|work|shift|status|staff|contract|engagement|assignment|"
+            r"internship|co[-–—]?op)\b"
+            r"|\b(?:teilzeit|temps partiel|deltid|deeltijd)\b",
+            re.IGNORECASE,
+        ),
+        "part-time",
+    ),
+    (
+        re.compile(
+            r"\b(?:this is a|is a|for a|as a)\s{1,3}(?:[\w/-]{1,20}\s{1,3}){0,2}?"
+            r"(?:contract|contractor|freelance|contingent)\s{1,3}"
+            r"(?:position|role|opportunity|job|assignment|engagement|basis|work|worker)\b"
+            r"|\b(?:contract|freelance|contingent)\s{1,3}"
+            r"(?:position|role|opportunity|job|employment|assignment|engagement|duration|"
+            r"basis|worker|work)\b"
+            r"|\b(?:freelance\s{1,3}(?:engineer|designer|developer|specialist|technician|"
+            r"producer|mixer)|w-?2\s{1,3}contract|corp[- ]to[- ]corp|c2c|c2h|"
+            r"1099\s{1,3}contract)\b",
+            re.IGNORECASE,
+        ),
+        "contract",
+    ),
+    (
+        re.compile(
+            r"\b(?:this is a|is a|for a|as a)\s{1,3}(?:[\w/-]{1,20}\s{1,3}){0,2}?"
+            r"(?:temporary|fixed[- ]?term|limited[- ]?term|seasonal)\b"
+            r"|\b(?:temporary|fixed[- ]?term|limited[- ]?term|seasonal)\s{1,3}"
+            r"(?:position|role|opportunity|job|employment|contract|assignment|engagement|"
+            r"basis|worker|employee|staff|cover)\b"
+            r"|\b(?:temp[- ]to[- ]perm|maternity cover|parental cover|parental leave cover|"
+            r"befristet|cdd)\b",
+            re.IGNORECASE,
+        ),
+        "temporary",
+    ),
+    (
+        re.compile(
+            r"\b(?:this is a|is a|seeking a|looking for a|hiring a|for a|as a|are)\s{1,3}"
+            r"(?:[\w/-]{1,20}\s{1,3}){0,2}?full[- ]?time\b"
+            r"|\bfull[- ]?time\s{1,3}(?:position|role|opportunity|job|employment|employee|"
+            r"basis|hours|schedule|work|in[- ]office|in the office|onsite|on[- ]site|"
+            r"remote|hybrid|permanent|regular|salaried|exempt|non[- ]?exempt|staff|"
+            r"contract|engagement|internship|co[-–—]?op)\b"
+            r"|\b(?:work|working|available to work|expected to work|commit to)"
+            r"\s{1,3}full[- ]?time\b"
+            r"|\bpermanent\s{1,3}(?:position|role|opportunity|job|employment|employee|"
+            r"contract|full[- ]?time|staff)\b"
+            r"|\bregular\s{0,3}[-–—]\s{0,3}permanent\b|\bregular\s{1,3}full[- ]?time\b"
+            r"|\b(?:vollzeit|unbefristet|temps plein|heltid|voltijd|cdi)\b",
+            re.IGNORECASE,
+        ),
+        "full-time",
+    ),
+]
+
+JOB_TYPE_HOURS_FULL_RE = re.compile(
+    r"\b(?:3[5-9]|40)(?:[.,]5)?\s{0,3}(?:(?:[-–—]|\bto\b)\s{0,3}(?:40|45)\s{0,3})?"
+    r"(?:(?:hours|hrs)\s{0,3}(?:per|/|a)\s{0,3}(?:week|wk)|stunden)\b",
+    re.IGNORECASE,
+)
+
+JOB_TYPE_HOURS_PART_RE = re.compile(
+    r"\b(?:1[0-9]|2[0-9])\s{0,3}(?:(?:[-–—]|\bto\b)\s{0,3}(?:2[0-9]|30)\s{0,3})?"
+    r"(?:hours|hrs)\s{0,3}(?:per|/|a)\s{0,3}(?:week|wk)\b",
+    re.IGNORECASE,
+)
+
+JOB_TYPE_STANDALONE_LINE_RE: list[tuple[re.Pattern[str], str]] = [
+    (
+        re.compile(
+            r"(?:^|\n)\s{0,4}part[- ]?time(?:\s{0,3}[|•·\-–—,]\s{0,3}[^\n]{0,40})?\s{0,4}(?:$|\n)",
+            re.IGNORECASE,
+        ),
+        "part-time",
+    ),
+    (
+        re.compile(
+            r"(?:^|\n)\s{0,4}(?:contract|contractor|freelance)"
+            r"(?:\s{0,3}[|•·\-–—,]\s{0,3}[^\n]{0,40})?\s{0,4}(?:$|\n)",
+            re.IGNORECASE,
+        ),
+        "contract",
+    ),
+    (
+        re.compile(
+            r"(?:^|\n)\s{0,4}(?:temporary|fixed[- ]?term|seasonal)"
+            r"(?:\s{0,3}[|•·\-–—,]\s{0,3}[^\n]{0,40})?\s{0,4}(?:$|\n)",
+            re.IGNORECASE,
+        ),
+        "temporary",
+    ),
+    (
+        re.compile(
+            r"(?:^|\n)\s{0,4}full[- ]?time(?:\s{0,3}[|•·\-–—,]\s{0,3}[^\n]{0,40})?\s{0,4}(?:$|\n)",
+            re.IGNORECASE,
+        ),
+        "full-time",
+    ),
+]
+
+JOB_TYPE_FALLBACK_DESC_RE: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bpart[- ]?time\b", re.IGNORECASE), "part-time"),
+    (re.compile(r"\bfull[- ]?time\b", re.IGNORECASE), "full-time"),
+]
+
+JOB_TYPE_DISQUALIFYING_CONTEXT_RE = re.compile(
+    r"\bfull[- ]?time\s{1,3}(?:and|or|/)\s{1,3}part[- ]?time\b"
+    r"|\bpart[- ]?time\s{1,3}(?:and|or|/)\s{1,3}full[- ]?time\b"
+    r"|\bfull[- ]?time\s{1,3}(?:student|students|undergraduate|graduate|"
+    r"degree|program|study|enrollment)\b"
+    r"|\benrolled\s{1,3}full[- ]?time\b"
+    r"|\bfull[- ]?time\s{1,3}(?:employee\s{1,3})?benefits\b"
+    r"|\bbenefits(?:\s{1,3}package)?\s{1,3}(?:for|to)\s{1,3}"
+    r"(?:(?:our|eligible|all)\s{1,3})?full[- ]?time\b"
+    r"|\beligible\s{1,3}full[- ]?time\b"
+    r"|\boffered\s{1,3}to\s{1,3}(?:all\s{1,3})?(?:[\w-]{1,20}\s{1,3}){0,2}?full[- ]?time\b"
+    r"|\bfor\s{1,3}all\s{1,3}(?:[\w-]{1,20}\s{1,3}){0,2}?full[- ]?time\b"
+    r"|\brewards\s{1,3}packages\s{1,3}to\s{1,3}full[- ]?time\b"
+    r"|\bbenefits\s{1,3}do\s{1,3}not\s{1,3}apply\b"
+    r"|\bemployees\s{1,3}(?:and|or)\s{1,3}contingent\s{1,3}workers?\b"
+    r"|\bemployee\s{1,3}or\s{1,3}contingent\s{1,3}worker\b"
+    r"|\b(?:federal|government|defense|third[- ]?party|independent)\s{1,3}contractor\b"
+    r"|\bvevraa\b|\baffirmative\s{1,3}action\b|\bequal\s{1,3}(?:employment\s{1,3})?opportunity\b"
+    r"|\bcontract\s{1,3}manufactur\w*\b"
+    r"|\bpermanent\s{1,3}residen\w*\b"
+    r"|\bcontingent\s{1,3}(?:upon|on)\b"
+    r"|\b(?:prior|previous|years?\s{1,3}of)\s{1,3}"
+    r"(?:[\w-]{1,20}\s{1,3}){0,2}?(?:full|part)[- ]?time\b"
+    r"|\bworking\s{1,3}\d{1,2}\s{1,3}or\s{1,3}more\s{1,3}hours\b"
+    r"|\bauch\s{1,3}in\s{1,3}teilzeit\b|\bteilzeit\s{1,3}m[öo]glich\b"
+    r"|\bin\s{1,3}teilzeit\s{1,3}besetzt\b",
+    re.IGNORECASE,
+)
 
 REMOTE_PATTERNS = re.compile(
     r"\b(remote|work from home|wfh|work anywhere|distributed team|telecommut)",
@@ -906,7 +1261,8 @@ AUDIO_TITLE_WEAK = re.compile(
 
 AUDIO_TITLE_STRONG_INTL = re.compile(
     r"(?:akustik|akustisch|lautsprecher|tontechnik|tontechniker|tonstudio|"
-    r"tonmeister|hörgerät|hoergeraet|hörsystem|hörakustik|mikrofon|kopfhörer|"
+    r"tonmeister|hörgerät|hoergeraet|hörsystem|hörakustik|hörlösung|hoerloesung|"
+    r"hörimplantat|cochlea-?implantat|mikrofon|kopfhörer|"
     r"sprachverarbeitung|audiotechnik|beschallung|acoustique|acoustiqu|"
     r"haut-parleur|hautparleur|sonorisation|audioproth|acústic|acustic|"
     r"altavoz|altavoces|altoparlante|sonido|audición|akoestisch|luidspreker|"
@@ -1541,44 +1897,90 @@ CATEGORY_DOMINANCE: dict[str, tuple[str, ...]] = {
 
 COMPANY_FALLBACK_HARDWARE = "hardware"
 COMPANY_FALLBACK_SOFTWARE = "software"
+COMPANY_FALLBACK_AIML = "aiml"
+COMPANY_FALLBACK_RESEARCH = "research"
 
 COMPANY_CATEGORY_FALLBACK: dict[str, tuple[frozenset, Optional[str]]] = {
-    "Professional Audio & Live Sound": (frozenset({COMPANY_FALLBACK_HARDWARE}), None),
-    "Headphones & Personal Audio": (frozenset({COMPANY_FALLBACK_HARDWARE}), None),
-    "Hi-Fi & Consumer Speakers": (frozenset({COMPANY_FALLBACK_HARDWARE}), None),
+    "Professional Audio & Live Sound": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
+    "Headphones & Personal Audio": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
+    "Hi-Fi & Consumer Speakers": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
     "Transducer & Driver Manufacturers": (
-        frozenset({COMPANY_FALLBACK_HARDWARE}),
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
         "transducers",
     ),
     "Electronic Musical Instruments": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
         "music_technology",
     ),
     "DJ Equipment": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
         "music_technology",
     ),
-    "Car Audio": (frozenset({COMPANY_FALLBACK_HARDWARE}), "automotive_audio"),
-    "Audio Interfaces & Converters": (frozenset({COMPANY_FALLBACK_HARDWARE}), None),
+    "Car Audio": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        "automotive_audio",
+    ),
+    "Audio Interfaces & Converters": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
     "Hearing Aid & Hearing Tech": (
-        frozenset({COMPANY_FALLBACK_HARDWARE}),
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
         "audiology_hearing",
     ),
     "Audio Plugins & Virtual Instruments": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
         None,
     ),
     "DAW & Music Production Software": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
         None,
     ),
     "Audio Middleware & SDK": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
         None,
     ),
-    "Smart Home & IoT Audio": (frozenset({COMPANY_FALLBACK_HARDWARE}), None),
+    "Smart Home & IoT Audio": (
+        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
     "Audio Semiconductors": (
-        frozenset({COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE}),
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
+        None,
+    ),
+    "Audio Testing & Measurement": (
+        frozenset(
+            {COMPANY_FALLBACK_HARDWARE, COMPANY_FALLBACK_SOFTWARE, COMPANY_FALLBACK_RESEARCH}
+        ),
+        "test_measurement_qa",
+    ),
+    "AI/ML Audio": (
+        frozenset({COMPANY_FALLBACK_AIML, COMPANY_FALLBACK_RESEARCH}),
+        None,
+    ),
+    "Voice & Speech Technology": (
+        frozenset({COMPANY_FALLBACK_AIML, COMPANY_FALLBACK_RESEARCH}),
         None,
     ),
 }
@@ -1606,7 +2008,8 @@ FALLBACK_ROLE_CATEGORIES: list[tuple[re.Pattern[str], str, str]] = [
     ),
     (
         re.compile(
-            r"\b(electrical|electronics?|analog|analogue|rf|hardware|pcb)\b|"
+            r"\b(electrical|electronics?|analog|analogue|rf|hardware|pcb|"
+            r"asic|fpga|vlsi|silicon|ic design)\b|"
             r"(?:elektronik|elektro|elektrisk|elektroteknik|électronique|"
             r"electronique|electrónic|elettronic|hårdvar|hardvare|maskinvare)",
             re.IGNORECASE,
@@ -1626,6 +2029,31 @@ FALLBACK_ROLE_CATEGORIES: list[tuple[re.Pattern[str], str, str]] = [
     ),
     (
         re.compile(
+            r"\b(?:applications?\s{1,3}engineer\w*|systems?\s{1,3}engineer\w*)\b",
+            re.IGNORECASE,
+        ),
+        "audio_systems",
+        COMPANY_FALLBACK_HARDWARE,
+    ),
+    (
+        re.compile(
+            r"\b(?:applied ai|ai|ml|machine learning|deep learning|llm|llms|nlp|"
+            r"data scien\w*|speech|voice)\b",
+            re.IGNORECASE,
+        ),
+        "audio_aiml",
+        COMPANY_FALLBACK_AIML,
+    ),
+    (
+        re.compile(
+            r"\b(?:research|researcher|research staff|scientist|prototyping)\b",
+            re.IGNORECASE,
+        ),
+        "audio_research",
+        COMPANY_FALLBACK_RESEARCH,
+    ),
+    (
+        re.compile(
             r"\b(software|developer|programmer|c\+\+)\b|"
             r"(?:mjukvar|programvar|logiciel|programmier|softwareentwick|"
             r"ohjelmisto)",
@@ -1635,6 +2063,22 @@ FALLBACK_ROLE_CATEGORIES: list[tuple[re.Pattern[str], str, str]] = [
         COMPANY_FALLBACK_SOFTWARE,
     ),
 ]
+
+FALLBACK_AIML_ROLE_HEAD = re.compile(
+    r"\b(?:engineer\w*|developer\w*|scientist\w*|researcher\w*|research staff|"
+    r"architect\w*|member of technical staff|intern|co[-–—]?op|specialist)\b",
+    re.IGNORECASE,
+)
+
+FALLBACK_AIML_EXCLUSIONS = re.compile(
+    r"\b(?:civil|structural|architectural|building|facade|geotechnical|hvac|plumbing|"
+    r"devops|site reliability|cloud|network|networking|infrastructure|"
+    r"security|web|frontend|front[- ]end|backend|back[- ]end|full[- ]stack|salesforce|"
+    r"sales|solutions|presales|support|field|release|erp|sap|"
+    r"developer relations|developer advocate|evangelist|devrel|"
+    r"growth|marketing|platform|storage)\b",
+    re.IGNORECASE,
+)
 
 FALLBACK_ROLE_HEAD = re.compile(
     r"\b(engineer|engineering|developer|scientist|technician|technologist|"
@@ -1680,16 +2124,21 @@ def _company_fallback_categories(title: str, company_category: str | None) -> li
     if gate is None:
         return []
     allowed, domain = gate
-    if not (FALLBACK_ROLE_HEAD.search(title) or FALLBACK_ROLE_HEAD_INTL.search(title)):
+    if FALLBACK_ROLE_EXCLUSIONS_INTL.search(title) or CORPORATE_ROLE.search(title):
         return []
-    if (
-        FALLBACK_ROLE_EXCLUSIONS.search(title)
-        or FALLBACK_ROLE_EXCLUSIONS_INTL.search(title)
-        or CORPORATE_ROLE.search(title)
-    ):
-        return []
+    has_std_head = bool(FALLBACK_ROLE_HEAD.search(title) or FALLBACK_ROLE_HEAD_INTL.search(title))
+    has_aiml_head = bool(has_std_head or FALLBACK_AIML_ROLE_HEAD.search(title))
+    std_excluded = bool(FALLBACK_ROLE_EXCLUSIONS.search(title))
+    aiml_excluded = bool(FALLBACK_AIML_EXCLUSIONS.search(title))
     for pattern, category_id, kind in FALLBACK_ROLE_CATEGORIES:
-        if kind in allowed and pattern.search(title):
+        if kind not in allowed:
+            continue
+        if kind in (COMPANY_FALLBACK_AIML, COMPANY_FALLBACK_RESEARCH):
+            if not has_aiml_head or aiml_excluded:
+                continue
+        elif not has_std_head or std_excluded:
+            continue
+        if pattern.search(title):
             found = {category_id}
             if domain:
                 found.add(domain)
@@ -1766,7 +2215,7 @@ def classify_categories(
             scored[category_id] = score
             title_hits[category_id] = title_hit
 
-    _apply_software_override(title_lower, scored, title_hits)
+    _apply_software_override(title_lower, role_lower, company_category, scored, title_hits)
     _apply_test_override(title_lower, scored, title_hits)
 
     for dominant, subordinates in CATEGORY_DOMINANCE.items():
@@ -1798,6 +2247,8 @@ def classify_categories(
     fallback = _company_fallback_categories(title, company_category)
     if fallback:
         return fallback
+    if AUDIO_ENGINEER_FALLBACK_RE.search(title) and not CORPORATE_ROLE.search(title):
+        return [AUDIO_SYSTEMS]
     if TECHNICAL_TITLE.search(title):
         return []
     if BUSINESS_TITLE.search(title) or CORPORATE_ROLE.search(title):
@@ -1809,10 +2260,17 @@ ACOUSTICS_CONSULTING = "acoustics_consulting"
 AUDIO_SYSTEMS = "audio_systems"
 AV_SYSTEMS = "av_systems_integration"
 BUSINESS_OPERATIONS = "business_operations"
+AUDIO_ENGINEER_FALLBACK_RE = re.compile(
+    r"\baudio\s{1,3}(?:engineer\w*|specialist|technologist)\b",
+    re.IGNORECASE,
+)
 CONSULTANCY_CATEGORIES = frozenset({"Acoustic Consulting & Engineering"})
 CONSULTANCY_DISPLACED = frozenset({"audio_systems", "transducers"})
 CONSULTANCY_ENGINEER = re.compile(r"\b(?:engineer|signal processing|sonar)", re.IGNORECASE)
-CONSULTANCY_ACOUSTIC_WORD = re.compile(r"\bacoustic\w*", re.IGNORECASE)
+CONSULTANCY_ACOUSTIC_WORD = re.compile(
+    r"\b(?:acoustic\w*|acoustiqu\w*|akustik\w*|akustisch\w*)",
+    re.IGNORECASE,
+)
 CONSULTANCY_ACOUSTICS_TITLE = re.compile(r"\b(?:consult\w*|acoustical)\b", re.IGNORECASE)
 STAGE_STUDIO_CATEGORIES = frozenset(
     {"music_production_recording", "live_sound_events", "sound_design", "av_systems_integration"}
@@ -1872,14 +2330,19 @@ def is_game_studio_audio_role(title: str, company_category: str | None) -> bool:
 
 
 SOFTWARE_TITLE_RE = re.compile(
-    r"\b(software engineer|software development|software developer|"
-    r"software programming|firmware engineer)\b",
+    r"\b(?:software(?:\s{1,3}[\w/&+-]{1,25}){0,2}\s{1,3}"
+    r"(?:engineer\w*|developer\w*|architect\w*|programmer\w*)|"
+    r"software development|software programming|firmware engineer\w*)\b",
     re.IGNORECASE,
 )
 
 
 def _apply_software_override(
-    title_lower: str, scored: dict[str, int], title_hits: dict[str, bool]
+    title_lower: str,
+    role_lower: str,
+    company_category: Optional[str],
+    scored: dict[str, int],
+    title_hits: dict[str, bool],
 ) -> None:
     if not SOFTWARE_TITLE_RE.search(title_lower):
         return
@@ -1890,18 +2353,29 @@ def _apply_software_override(
             title_hits.pop(cat, None)
             replaced = True
     inverted = not scored and _anchor_hit(title_lower)
-    if replaced or inverted:
+    native_desc = (
+        not scored
+        and bool(role_lower)
+        and company_category not in PARTIAL_SCOPE_CATEGORIES
+        and company_category not in AGENCY_SCOPE_CATEGORIES
+        and (
+            (bool(company_category) and len(AUDIO_DESC_STRONG.findall(role_lower)) >= 1)
+            or len(AUDIO_DESC_STRONG.findall(role_lower)) >= 2
+        )
+    )
+    if replaced or inverted or native_desc:
         scored["audio_software"] = max(scored.get("audio_software", 0), 6)
         title_hits["audio_software"] = True
 
 
 TEST_ROLE_SUBJECT = (
-    r"test|testing|qa|quality|validation|verification|metrology|calibration|reliability"
+    r"test|testing|qa|quality|validation|verification|metrology|calibration|"
+    r"reliability|essais|messtechnik|prüf\w*"
 )
 
 TEST_ROLE_HOLDER = (
     r"engineer|engineering|technician|manager|specialist|analyst|lead|developer|"
-    r"scientist|architect|director"
+    r"scientist|architect|director|ingénieur|ingenieur|techniker|technicien\w*"
 )
 
 TEST_ROLE_TITLE_RE = re.compile(
@@ -2055,6 +2529,84 @@ def normalize_job_type(text: str | None) -> Optional[str]:
     return None
 
 
+def _job_type_sentence(text: str, start: int, end: int) -> str:
+    left = max(text.rfind("\n", 0, start), text.rfind(". ", 0, start), 0)
+    right_nl = text.find("\n", end)
+    right_dot = text.find(". ", end)
+    candidates = [pos for pos in (right_nl, right_dot) if pos != -1]
+    right = min(candidates) if candidates else min(len(text), end + 120)
+    return text[left:min(right, end + 140)]
+
+
+def _match_guarded_job_type(
+    text: str, patterns: list[tuple[re.Pattern[str], str]]
+) -> Optional[str]:
+    for pattern, job_type in patterns:
+        for match in pattern.finditer(text):
+            sentence = _job_type_sentence(text, match.start(), match.end())
+            if JOB_TYPE_DISQUALIFYING_CONTEXT_RE.search(sentence):
+                continue
+            return job_type
+    return None
+
+
+def _infer_job_type_from_description(description: Optional[str]) -> Optional[str]:
+    cleaned = clean_description(description)
+    if not cleaned:
+        return None
+    window = cleaned[:12000]
+
+    for match in JOB_TYPE_STRUCTURED_RE.finditer(window):
+        value = match.group(1).strip()
+        if JOB_TYPE_BOTH_RE.search(value):
+            continue
+        found = normalize_job_type(value)
+        if found in VALID_JOB_TYPES:
+            return found
+
+    body = _strip_trailing_boilerplate(window)
+    if len(body) < 200:
+        body = window
+
+    found = _match_guarded_job_type(body, JOB_TYPE_DESC_PATTERNS)
+    if found in VALID_JOB_TYPES:
+        return found
+
+    found = _match_guarded_job_type(body, JOB_TYPE_STANDALONE_LINE_RE)
+    if found in VALID_JOB_TYPES:
+        return found
+
+    for hours_re, job_type in (
+        (JOB_TYPE_HOURS_PART_RE, "part-time"),
+        (JOB_TYPE_HOURS_FULL_RE, "full-time"),
+    ):
+        for match in hours_re.finditer(body):
+            sentence = _job_type_sentence(body, match.start(), match.end())
+            if JOB_TYPE_DISQUALIFYING_CONTEXT_RE.search(sentence):
+                continue
+            return job_type
+
+    return _match_guarded_job_type(body, JOB_TYPE_FALLBACK_DESC_RE)
+
+
+def infer_job_type(
+    title: str,
+    description: Optional[str],
+    existing: Optional[str] = None,
+) -> Optional[str]:
+    if existing:
+        normalized = normalize_job_type(existing)
+        if normalized in VALID_JOB_TYPES:
+            return normalized
+
+    if title:
+        for pattern, job_type in JOB_TYPE_TITLE_PATTERNS:
+            if pattern.search(title):
+                return job_type
+
+    return _infer_job_type_from_description(description)
+
+
 def detect_remote(
     location: str | None, title: str, description: str | None
 ) -> bool:
@@ -2136,11 +2688,7 @@ class Normalizer:
             categories = [c for c in categories if c in self.valid_ids]
 
         cleaned_desc = clean_description(raw.description)
-        job_type = normalize_job_type(raw.job_type)
-        if job_type is None:
-            job_type = normalize_job_type(title)
-        if job_type is None and cleaned_desc:
-            job_type = normalize_job_type(cleaned_desc[:1000])
+        job_type = infer_job_type(title, raw.description, raw.job_type)
 
         location = clean_location(raw.location) or location_from_text(raw.description)
         return NormalizedJob(

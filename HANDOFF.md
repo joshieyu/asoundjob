@@ -824,6 +824,17 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, Expansion Roadmap Wave 1 (Phases 1–4)** — Created `ROADMAP.md` and shipped
+  Wave 1: (1) Eightfold/Oracle/SuccessFactors/Apple partial-scope `AUDIO_TITLE_RE` detail
+  skipping + monotonic deadline ceilings (`test_ats_timeouts.py`); (2) expanded category
+  rules (`A/V`, signal processing, ASIC, multilingual acoustics/hearing, AI/ML/research,
+  immersive audio), added `infer_job_type()` (excluding `internship`, which stays in
+  `seniority`) + `detect_seniority()` refinements + `backfill_relevance` metadata refresh
+  (`test_normalizer_expansions.py`); (3) 18-group audio search synonym expansion in
+  `api/api/query.py` (`test_search_synonyms.py`) + Internships & Early Career quick filter
+  on `JobBoard.svelte`; (4) filterable RSS 2.0 feed (`/api/jobs/rss`, `/jobs.rss`) + YAP
+  Discord new-jobs digest (`scraper/discord_digest.py` + systemd timer).
+
 - **2026-12-07, failing-company recovery (Caltech, xMEMS, Antelope Audio)** — Fixed
   `pagination.find_next_page` repairing HTML5 `&curren` entity corruption (`¤tTime=` →
   `&currentTime=`) on Taleo TBE next links (Caltech: 5× HTTP 500 → 91 jobs); updated

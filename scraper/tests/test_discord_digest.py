@@ -1,0 +1,407 @@
+from __future__ import annotations
+
+import io
+import json
+import os
+import unittest
+from contextlib import redirect_stdout
+from datetime import datetime, timedelta, timezone
+from unittest.mock import MagicMock, patch
+
+import requests
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from scraper.discord_digest import (
+    DISCORD_USERNAME,
+    EARLY_CAREER_GROUP,
+    MAX_DISCORD_EMBEDS,
+    MAX_EMBED_DESCRIPTION,
+    MAX_EMBED_TITLE,
+    MAX_TOTAL_EMBED_CHARS,
+    OTHER_CATEGORY_GROUP,
+    build_discord_payload,
+    load_category_names,
+    payload_embed_chars,
+    query_recent_jobs,
+    run_digest,
+)
+from scraper.models import Base, Company, Job
+
+
+def make_session() -> Session:
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    return Session(engine)
+
+
+def add_company(session: Session, name: str, **kwargs) -> Company:
+    defaults = dict(
+        slug=name.lower().replace(" ", "-"),
+        category="Audio Software",
+        verified=True,
+        careers_url=f"https://{name.lower().replace(' ', '-')}.example/careers",
+        source="auto",
+        consecutive_failures=0,
+    )
+    defaults.update(kwargs)
+    company = Company(name=name, **defaults)
+    session.add(company)
+    session.flush()
+    return company
+
+
+def add_job(session: Session, title: str, **kwargs) -> Job:
+    defaults = dict(
+        description="Audio engineering role.",
+        url=f"https://example.com/{title.lower().replace(' ', '-')}",
+        location="Boston, MA",
+        country="US",
+        remote=False,
+        seniority="mid",
+        is_active=True,
+        is_audio_related=True,
+        source="scraper",
+        job_categories=["audio_dsp_embedded"],
+    )
+    defaults.update(kwargs)
+    job = Job(title=title, **defaults)
+    session.add(job)
+    session.flush()
+    return job
+
+
+class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
+    def setUp(self) -> None:
+        self.session = make_session()
+        self.now = datetime(2026, 12, 7, 14, 0, 0, tzinfo=timezone.utc)
+        self.bose = add_company(self.session, "Bose")
+        self.stale = add_company(self.session, "Broken Audio Co", consecutive_failures=3)
+
+        self.recent_intern = add_job(
+            self.session,
+            "Acoustic Research Intern",
+            company_id=self.bose.id,
+            seniority="internship",
+            remote=True,
+            salary_min=65000,
+            salary_max=75000,
+            salary_currency="USD",
+            job_categories=["audio_research"],
+            created_at=self.now - timedelta(hours=2),
+        )
+        self.recent_entry = add_job(
+            self.session,
+            "Junior DSP Engineer",
+            company_id=self.bose.id,
+            seniority="entry",
+            job_categories=["audio_dsp_embedded"],
+            created_at=self.now - timedelta(hours=3),
+        )
+        self.recent_senior = add_job(
+            self.session,
+            "Senior Embedded Audio Engineer",
+            company_id=self.bose.id,
+            seniority="senior",
+            job_categories=["audio_dsp_embedded"],
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.recent_uncat = add_job(
+            self.session,
+            "Audio Generalist",
+            company_id=self.bose.id,
+            seniority="mid",
+            job_categories=[],
+            created_at=self.now - timedelta(hours=4),
+        )
+        self.old_job = add_job(
+            self.session,
+            "Old DSP Engineer",
+            company_id=self.bose.id,
+            seniority="senior",
+            created_at=self.now - timedelta(hours=30),
+        )
+        self.inactive_job = add_job(
+            self.session,
+            "Inactive Audio Engineer",
+            company_id=self.bose.id,
+            is_active=False,
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.unrelated_job = add_job(
+            self.session,
+            "Facilities Manager",
+            company_id=self.bose.id,
+            is_audio_related=False,
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.stale_job = add_job(
+            self.session,
+            "Hidden Stale Audio Job",
+            company_id=self.stale.id,
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.stale_community = add_job(
+            self.session,
+            "Community Live Sound Tech",
+            company_id=self.stale.id,
+            source="community",
+            job_categories=["live_sound_events"],
+            created_at=self.now - timedelta(hours=5),
+        )
+        self.stale_override = add_job(
+            self.session,
+            "Pinned Override Role",
+            company_id=self.stale.id,
+            is_active_override=True,
+            job_categories=["audio_software"],
+            created_at=self.now - timedelta(hours=6),
+        )
+
+    def tearDown(self) -> None:
+        self.session.close()
+
+    def test_query_window_and_listable_filtering(self) -> None:
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        titles = {job.title for job in jobs}
+        self.assertEqual(
+            titles,
+            {
+                "Acoustic Research Intern",
+                "Junior DSP Engineer",
+                "Senior Embedded Audio Engineer",
+                "Audio Generalist",
+                "Community Live Sound Tech",
+                "Pinned Override Role",
+            },
+        )
+        self.assertNotIn("Old DSP Engineer", titles)
+        self.assertNotIn("Inactive Audio Engineer", titles)
+        self.assertNotIn("Facilities Manager", titles)
+        self.assertNotIn("Hidden Stale Audio Job", titles)
+
+    def test_early_career_only_filter(self) -> None:
+        jobs = query_recent_jobs(
+            self.session, hours=24, early_career_only=True, now=self.now
+        )
+        titles = [job.title for job in jobs]
+        self.assertEqual(titles, ["Acoustic Research Intern", "Junior DSP Engineer"])
+
+    def test_sqlite_server_default_created_at_included(self) -> None:
+        fresh = add_job(self.session, "Server Default Timestamp Job", company_id=self.bose.id)
+        jobs = query_recent_jobs(self.session, hours=24)
+        self.assertIn(fresh.id, {job.id for job in jobs})
+
+    def test_grouping_puts_early_career_first_and_uses_category_labels(self) -> None:
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        category_names = load_category_names()
+        payload = build_discord_payload(
+            jobs,
+            category_names=category_names,
+            hours=24,
+            max_jobs=20,
+            base_url="https://asoundjob.com",
+        )
+
+        self.assertEqual(payload["username"], DISCORD_USERNAME)
+        embeds = payload["embeds"]
+        self.assertGreaterEqual(len(embeds), 3)
+        self.assertTrue(embeds[0]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertIn("Acoustic Research Intern", embeds[0]["description"])
+        self.assertIn("Junior DSP Engineer", embeds[0]["description"])
+        self.assertIn(
+            f"https://asoundjob.com/jobs/{self.recent_intern.id}",
+            embeds[0]["description"],
+        )
+        self.assertIn("Bose", embeds[0]["description"])
+        self.assertIn("Boston, MA (Remote)", embeds[0]["description"])
+        self.assertIn("$65,000–$75,000", embeds[0]["description"])
+
+        embed_titles = [embed["title"] for embed in embeds]
+        self.assertTrue(
+            any("Audio DSP & Embedded Firmware" in title for title in embed_titles)
+        )
+        self.assertTrue(embed_titles[-1].startswith(OTHER_CATEGORY_GROUP))
+        self.assertIn("https://asoundjob.com/jobs", embeds[-1]["footer"]["text"])
+
+    def test_max_jobs_prioritizes_early_career_and_reports_total(self) -> None:
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        payload = build_discord_payload(
+            jobs,
+            category_names=load_category_names(),
+            hours=24,
+            max_jobs=3,
+            base_url="https://asoundjob.com",
+        )
+        embeds = payload["embeds"]
+        self.assertTrue(embeds[0]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertIn("Acoustic Research Intern", embeds[0]["description"])
+        self.assertIn("Junior DSP Engineer", embeds[0]["description"])
+        self.assertIn("Showing 3 of 6", embeds[-1]["footer"]["text"])
+
+
+class TestDiscordPayloadLimits(unittest.TestCase):
+    def setUp(self) -> None:
+        self.session = make_session()
+        self.company = add_company(
+            self.session,
+            "Ultra Long International Electroacoustic Engineering Corporation",
+        )
+        self.now = datetime(2026, 12, 7, 14, 0, 0, tzinfo=timezone.utc)
+        self.category_names = load_category_names()
+        category_ids = list(self.category_names.keys())[:15]
+        for idx in range(90):
+            cat_id = category_ids[idx % len(category_ids)]
+            seniority = "internship" if idx < 5 else "senior"
+            add_job(
+                self.session,
+                f"[Lead] Audio DSP & Acoustics Role #{idx} " + ("Engineering " * 15),
+                company_id=self.company.id,
+                seniority=seniority,
+                location="San Francisco, CA / London / Berlin / Tokyo " * 3,
+                remote=True,
+                salary_min=120000,
+                salary_max=180000,
+                salary_currency="USD",
+                job_categories=[cat_id],
+                created_at=self.now - timedelta(minutes=idx + 1),
+            )
+
+    def tearDown(self) -> None:
+        self.session.close()
+
+    def test_payload_strictly_respects_discord_limits(self) -> None:
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        payload = build_discord_payload(
+            jobs,
+            category_names=self.category_names,
+            hours=24,
+            max_jobs=90,
+            base_url="https://asoundjob.com",
+        )
+        embeds = payload["embeds"]
+        self.assertGreater(len(embeds), 0)
+        self.assertLessEqual(len(embeds), MAX_DISCORD_EMBEDS)
+        for embed in embeds:
+            self.assertLessEqual(len(embed["title"]), MAX_EMBED_TITLE)
+            self.assertLessEqual(len(embed["description"]), MAX_EMBED_DESCRIPTION)
+        self.assertLessEqual(payload_embed_chars(embeds), MAX_TOTAL_EMBED_CHARS)
+
+
+class TestDiscordDigestExecution(unittest.TestCase):
+    def setUp(self) -> None:
+        self.session = make_session()
+        self.now = datetime(2026, 12, 7, 14, 0, 0, tzinfo=timezone.utc)
+        self.company = add_company(self.session, "Sennheiser")
+
+    def tearDown(self) -> None:
+        self.session.close()
+
+    @patch("scraper.discord_digest.requests.post")
+    def test_dry_run_prints_json_without_http(self, mock_post: MagicMock) -> None:
+        add_job(
+            self.session,
+            "Transducer Intern",
+            company_id=self.company.id,
+            seniority="internship",
+            created_at=self.now - timedelta(hours=1),
+        )
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            code = run_digest(
+                self.session,
+                hours=24,
+                dry_run=True,
+                now=self.now,
+                base_url="https://asoundjob.com",
+            )
+        self.assertEqual(code, 0)
+        mock_post.assert_not_called()
+        parsed = json.loads(buf.getvalue())
+        self.assertEqual(parsed["username"], DISCORD_USERNAME)
+        self.assertEqual(len(parsed["embeds"]), 1)
+        self.assertIn("Transducer Intern", parsed["embeds"][0]["description"])
+
+    @patch("scraper.discord_digest.requests.post")
+    def test_empty_window_exits_cleanly_without_posting(self, mock_post: MagicMock) -> None:
+        add_job(
+            self.session,
+            "Ancient Audio Role",
+            company_id=self.company.id,
+            created_at=self.now - timedelta(hours=72),
+        )
+        code = run_digest(
+            self.session,
+            hours=24,
+            dry_run=False,
+            webhook_url="https://discord.com/api/webhooks/123/abc",
+            now=self.now,
+        )
+        self.assertEqual(code, 0)
+        mock_post.assert_not_called()
+
+    @patch("scraper.discord_digest.requests.post")
+    def test_missing_webhook_url_exits_cleanly_without_posting(
+        self, mock_post: MagicMock
+    ) -> None:
+        add_job(
+            self.session,
+            "Firmware Audio Engineer",
+            company_id=self.company.id,
+            created_at=self.now - timedelta(hours=1),
+        )
+        with patch.dict(os.environ, {"DISCORD_WEBHOOK_URL": ""}, clear=False):
+            code = run_digest(self.session, hours=24, dry_run=False, now=self.now)
+        self.assertEqual(code, 0)
+        mock_post.assert_not_called()
+
+    @patch("scraper.discord_digest.requests.post")
+    def test_posts_payload_to_webhook_and_raises_on_error(
+        self, mock_post: MagicMock
+    ) -> None:
+        job = add_job(
+            self.session,
+            "Spatial Audio Engineer",
+            company_id=self.company.id,
+            job_categories=["audio_software"],
+            created_at=self.now - timedelta(hours=1),
+        )
+        ok_resp = MagicMock()
+        ok_resp.raise_for_status.return_value = None
+        mock_post.return_value = ok_resp
+
+        webhook = "https://discord.com/api/webhooks/123/secret"
+        code = run_digest(
+            self.session,
+            hours=24,
+            dry_run=False,
+            webhook_url=webhook,
+            now=self.now,
+            base_url="https://asoundjob.com",
+        )
+        self.assertEqual(code, 0)
+        mock_post.assert_called_once()
+        args, kwargs = mock_post.call_args
+        self.assertEqual(args[0], webhook)
+        self.assertEqual(kwargs["timeout"], 15)
+        self.assertEqual(kwargs["json"]["username"], DISCORD_USERNAME)
+        self.assertIn(
+            f"https://asoundjob.com/jobs/{job.id}",
+            kwargs["json"]["embeds"][0]["description"],
+        )
+
+        fail_resp = MagicMock()
+        fail_resp.raise_for_status.side_effect = requests.HTTPError("400 Bad Request")
+        mock_post.return_value = fail_resp
+        with self.assertRaises(requests.HTTPError):
+            run_digest(
+                self.session,
+                hours=24,
+                dry_run=False,
+                webhook_url=webhook,
+                now=self.now,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, quote, unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
 from scraper.scrapers.base import (
     BaseScraper,
     RawJob,
@@ -62,9 +63,9 @@ API_PAGE_MARKER = "reactwidgetloader"
 
 PAGE_SIZE = 10
 MAX_PAGES = 40
-MAX_DETAIL_FETCHES = 150
+MAX_DETAIL_FETCHES = 100
 DETAIL_FETCH_CONCURRENCY = 8
-ENRICHMENT_BUDGET_FRACTION = 0.85
+ENRICHMENT_BUDGET_FRACTION = 0.70
 
 DEFAULT_LOCALE = "en_US"
 LOCALE_RE = re.compile(r"[?&](?:amp;)?locale=(?P<locale>[a-z]{2}_[A-Z]{2})\b")
@@ -110,6 +111,7 @@ class SuccessFactorsScraper(BaseScraper):
         jobs = listing()
         seen_keys: set[str] = set()
         page_size = PAGE_SIZE
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         for page_index in range(MAX_PAGES):
             startrow = page_index * page_size
             if board and board_id:
@@ -130,13 +132,44 @@ class SuccessFactorsScraper(BaseScraper):
                 url = SEARCH_URL.format(
                     origin=origin, prefix=prefix, query=quote(query), startrow=startrow
                 )
-            html_text = await asyncio.to_thread(fetch_html, url, self.settings)
+            if page_index > 0:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    logger.info(
+                        "successfactors: pagination budget exhausted for %s at page %d",
+                        origin,
+                        page_index,
+                    )
+                    mark_partial("successfactors: pagination budget exhausted")
+                    break
+                try:
+                    html_text = await asyncio.wait_for(
+                        asyncio.to_thread(fetch_html, url, self.settings),
+                        timeout=remaining,
+                    )
+                except asyncio.TimeoutError:
+                    logger.info(
+                        "successfactors: pagination timed out at deadline for %s at page %d",
+                        origin,
+                        page_index,
+                    )
+                    mark_partial("successfactors: pagination budget exhausted")
+                    break
+            else:
+                html_text = await asyncio.to_thread(fetch_html, url, self.settings)
             page_jobs = parse_listing_page(html_text, origin)
             if not page_jobs:
                 if page_index == 0 and API_PAGE_MARKER in html_text.lower():
                     locale = page_locale(html_text)
                     api_jobs = await asyncio.to_thread(
-                        self._fetch_api, origin, prefix, query, locale, jobs, category_id
+                        self._fetch_api,
+                        origin,
+                        prefix,
+                        query,
+                        locale,
+                        jobs,
+                        category_id,
+                        deadline,
                     )
                     if not api_jobs and locale != DEFAULT_LOCALE:
                         api_jobs = await asyncio.to_thread(
@@ -147,6 +180,7 @@ class SuccessFactorsScraper(BaseScraper):
                             DEFAULT_LOCALE,
                             jobs,
                             category_id,
+                            deadline,
                         )
                     break
                 if page_index == 0 and not _has_successfactors_marker(html_text):
@@ -170,16 +204,19 @@ class SuccessFactorsScraper(BaseScraper):
             logger.info("successfactors: hit MAX_PAGES=%d cap for %s", MAX_PAGES, origin)
             mark_partial(f"successfactors: hit MAX_PAGES={MAX_PAGES} cap")
 
-        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
-        semaphore = asyncio.Semaphore(DETAIL_FETCH_CONCURRENCY)
-        counts = {"enriched": 0, "budget_skipped": 0}
-        fetch_list = jobs[:MAX_DETAIL_FETCHES]
-        await asyncio.gather(
-            *(
-                self._enrich_job(job, semaphore, deadline, counts)
-                for job in fetch_list
-            )
+        partial_scope = getattr(company, "audio_scope", None) == "partial"
+        fetch_list = _select_detail_jobs(jobs, partial_scope, MAX_DETAIL_FETCHES)
+        semaphore = asyncio.Semaphore(
+            min(self.settings.http_concurrency, DETAIL_FETCH_CONCURRENCY)
         )
+        counts = {"enriched": 0, "budget_skipped": 0}
+        if fetch_list:
+            await asyncio.gather(
+                *(
+                    self._enrich_job(job, semaphore, deadline, counts)
+                    for job in fetch_list
+                )
+            )
         if counts["budget_skipped"] > 0:
             logger.info(
                 "successfactors: enrichment budget exhausted, enriched %d/%d jobs",
@@ -194,13 +231,22 @@ class SuccessFactorsScraper(BaseScraper):
         prefix: str = "",
         query: str = "",
         locale: str = DEFAULT_LOCALE,
-        collected: list[RawJob] | None = None,
+        collected: Optional[list[RawJob]] = None,
         category_id: int = 0,
+        deadline: Optional[float] = None,
     ) -> list[RawJob]:
         url = API_URL.format(origin=origin, prefix=prefix)
         jobs: list[RawJob] = []
         seen: set[str] = set()
         for page_number in range(MAX_PAGES):
+            if page_number > 0 and deadline is not None and monotonic() >= deadline:
+                logger.info(
+                    "successfactors: API pagination budget exhausted for %s at page %d",
+                    origin,
+                    page_number,
+                )
+                mark_partial("successfactors: pagination budget exhausted")
+                break
             body = {
                 "locale": locale,
                 "pageNumber": page_number,
@@ -246,12 +292,19 @@ class SuccessFactorsScraper(BaseScraper):
         counts: dict[str, int],
     ) -> None:
         async with semaphore:
-            if monotonic() >= deadline:
+            remaining = deadline - monotonic()
+            if remaining <= 0:
                 counts["budget_skipped"] += 1
                 return
             try:
-                detail_html = await asyncio.to_thread(fetch_html, job.url, self.settings)
+                detail_html = await asyncio.wait_for(
+                    asyncio.to_thread(fetch_html, job.url, self.settings),
+                    timeout=remaining,
+                )
                 detail = extract_detail(detail_html)
+            except asyncio.TimeoutError:
+                counts["budget_skipped"] += 1
+                return
             except Exception as exc:
                 logger.warning(
                     "successfactors: detail fetch failed for %s: %s", job.url, exc
@@ -264,6 +317,16 @@ class SuccessFactorsScraper(BaseScraper):
             if fallback:
                 job.description = fallback
         counts["enriched"] += 1
+
+
+def _select_detail_jobs(
+    jobs: list[RawJob], partial_scope: bool, limit: int = MAX_DETAIL_FETCHES
+) -> list[RawJob]:
+    audio = [job for job in jobs if AUDIO_TITLE_RE.search(job.title)]
+    if partial_scope:
+        return audio[:limit]
+    others = [job for job in jobs if not AUDIO_TITLE_RE.search(job.title)]
+    return (audio + others)[:limit]
 
 
 def page_locale(html_text: str) -> str:

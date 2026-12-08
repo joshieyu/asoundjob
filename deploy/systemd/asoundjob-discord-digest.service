@@ -1,0 +1,15 @@
+[Unit]
+Description=ASoundJob daily Discord new-jobs digest
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=asoundjob
+Group=asoundjob
+WorkingDirectory=/srv/asoundjob/scraper
+EnvironmentFile=/etc/asoundjob/asoundjob.env
+ExecStart=/srv/asoundjob/venv/bin/python -m scraper.discord_digest --hours 24
+TimeoutStartSec=2m
+NoNewPrivileges=true
+PrivateTmp=true

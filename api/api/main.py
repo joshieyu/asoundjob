@@ -16,6 +16,7 @@ from api.routers import (
     companies,
     countries,
     feedback,
+    feeds,
     jobs,
     resources,
     search,
@@ -56,6 +57,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(feeds.router)
 app.include_router(jobs.router)
 app.include_router(companies.router)
 app.include_router(categories.router)

@@ -6,10 +6,11 @@ import json
 import logging
 import re
 from time import monotonic
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional
 from urllib.parse import parse_qsl, quote, urlsplit
 
 from scraper.countries import detect_country
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
 from scraper.scrapers.base import (
     BaseScraper,
     RawJob,
@@ -34,8 +35,9 @@ HYDRATION_START_RE = re.compile(
 )
 PAGE_SIZE = 20
 MAX_PAGES = 20
+MAX_DETAIL_FETCHES = 100
 DETAIL_FETCH_CONCURRENCY = 8
-ENRICHMENT_BUDGET_FRACTION = 0.85
+ENRICHMENT_BUDGET_FRACTION = 0.70
 
 EMPLOYMENT_TYPE_MAP = {
     "standard": "full-time",
@@ -78,12 +80,37 @@ class AppleScraper(BaseScraper):
 
     async def fetch_jobs(self, company: Company) -> list[RawJob]:
         start = monotonic()
+        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
         term = self.search_term(company.careers_url)
-        pairs: list[tuple[RawJob, str | None]] = []
+        pairs: list[tuple[RawJob, Optional[str]]] = []
         collected = listing()
         for page in range(1, MAX_PAGES + 1):
             url = SEARCH_URL.format(term=quote(term, safe=""), page=page)
-            html_text = await asyncio.to_thread(fetch_html, url, self.settings)
+            if page > 1:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    logger.info(
+                        "apple: pagination budget exhausted for term=%r at page %d",
+                        term,
+                        page,
+                    )
+                    mark_partial("apple: pagination budget exhausted")
+                    break
+                try:
+                    html_text = await asyncio.wait_for(
+                        asyncio.to_thread(fetch_html, url, self.settings),
+                        timeout=remaining,
+                    )
+                except asyncio.TimeoutError:
+                    logger.info(
+                        "apple: pagination timed out at deadline for term=%r at page %d",
+                        term,
+                        page,
+                    )
+                    mark_partial("apple: pagination budget exhausted")
+                    break
+            else:
+                html_text = await asyncio.to_thread(fetch_html, url, self.settings)
             page_pairs, raw_count, total = _parse_search_page_meta(html_text)
             if not page_pairs:
                 break
@@ -97,38 +124,49 @@ class AppleScraper(BaseScraper):
             logger.info("apple: hit MAX_PAGES=%d cap for term=%r", MAX_PAGES, term)
             mark_partial(f"apple: hit MAX_PAGES={MAX_PAGES} cap")
 
-        deadline = start + company_budget(self.settings, company) * ENRICHMENT_BUDGET_FRACTION
-        semaphore = asyncio.Semaphore(DETAIL_FETCH_CONCURRENCY)
-        counts = {"enriched": 0, "budget_skipped": 0}
-        await asyncio.gather(
-            *(
-                self._enrich_job(job, team_name, semaphore, deadline, counts)
-                for job, team_name in pairs
-            )
+        partial_scope = getattr(company, "audio_scope", None) == "partial"
+        fetch_pairs = _select_detail_pairs(pairs, partial_scope, MAX_DETAIL_FETCHES)
+        semaphore = asyncio.Semaphore(
+            min(self.settings.http_concurrency, DETAIL_FETCH_CONCURRENCY)
         )
+        counts = {"enriched": 0, "budget_skipped": 0}
+        if fetch_pairs:
+            await asyncio.gather(
+                *(
+                    self._enrich_job(job, team_name, semaphore, deadline, counts)
+                    for job, team_name in fetch_pairs
+                )
+            )
         if counts["budget_skipped"] > 0:
             logger.info(
                 "apple: enrichment budget exhausted, enriched %d/%d jobs",
                 counts["enriched"],
-                len(pairs),
+                len(fetch_pairs),
             )
         return [job for job, _team_name in pairs]
 
     async def _enrich_job(
         self,
         job: RawJob,
-        team_name: str | None,
+        team_name: Optional[str],
         semaphore: asyncio.Semaphore,
         deadline: float,
         counts: dict[str, int],
     ) -> None:
         async with semaphore:
-            if monotonic() >= deadline:
+            remaining = deadline - monotonic()
+            if remaining <= 0:
                 counts["budget_skipped"] += 1
                 return
             try:
-                detail_html = await asyncio.to_thread(fetch_html, job.url, self.settings)
+                detail_html = await asyncio.wait_for(
+                    asyncio.to_thread(fetch_html, job.url, self.settings),
+                    timeout=remaining,
+                )
                 jobs_data = _extract_jobs_data(detail_html)
+            except asyncio.TimeoutError:
+                counts["budget_skipped"] += 1
+                return
             except Exception as exc:
                 logger.warning(
                     "apple: detail fetch failed for %s: %s", job.url, exc
@@ -139,6 +177,18 @@ class AppleScraper(BaseScraper):
             return
         _apply_jobs_data(job, team_name, jobs_data)
         counts["enriched"] += 1
+
+
+def _select_detail_pairs(
+    pairs: list[tuple[RawJob, Optional[str]]],
+    partial_scope: bool,
+    limit: int = MAX_DETAIL_FETCHES,
+) -> list[tuple[RawJob, Optional[str]]]:
+    audio = [pair for pair in pairs if AUDIO_TITLE_RE.search(pair[0].title)]
+    if partial_scope:
+        return audio[:limit]
+    others = [pair for pair in pairs if not AUDIO_TITLE_RE.search(pair[0].title)]
+    return (audio + others)[:limit]
 
 
 def _parse_search_page(html_text: str) -> list[RawJob]:

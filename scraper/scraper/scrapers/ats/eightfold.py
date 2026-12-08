@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 from time import monotonic
 from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs, quote, urljoin, urlparse
 
+from scraper.scrapers.ats.workday import AUDIO_TITLE_RE
 from scraper.scrapers.base import (
     BaseScraper,
     RateLimitedError,
@@ -20,6 +22,8 @@ from scraper.scrapers.fetch import FetchError, fetch_json, parse_date
 if TYPE_CHECKING:
     from scraper.models import Company
 
+logger = logging.getLogger(__name__)
+
 URL_PATTERN = re.compile(
     r"^https?://(?P<slug>[a-z0-9-]{1,63})\.eightfold\.ai",
     re.IGNORECASE,
@@ -29,8 +33,8 @@ SEARCH_PATH = "/api/pcsx/search"
 DETAIL_PATH = "/api/pcsx/position_details"
 
 MAX_PAGES = 20
-MAX_DETAIL_FETCHES = 200
-ENRICHMENT_BUDGET_FRACTION = 0.85
+MAX_DETAIL_FETCHES = 100
+ENRICHMENT_BUDGET_FRACTION = 0.70
 DETAIL_CONCURRENCY = 6
 SEARCH_CONCURRENCY = 2
 RATE_LIMIT_STATUS = 429
@@ -75,7 +79,9 @@ class EightfoldScraper(BaseScraper):
                 self._search_slots = asyncio.Semaphore(SEARCH_CONCURRENCY)
             return self._search_slots
         if self._detail_slots is None:
-            self._detail_slots = asyncio.Semaphore(DETAIL_CONCURRENCY)
+            self._detail_slots = asyncio.Semaphore(
+                min(self.settings.http_concurrency, DETAIL_CONCURRENCY)
+            )
         return self._detail_slots
 
     async def _get_json(self, url: str, kind: str) -> Any:
@@ -143,7 +149,30 @@ class EightfoldScraper(BaseScraper):
                 f"https://{host}{SEARCH_PATH}?domain={quote(domain)}"
                 f"&query={quote(query)}&location=&start={start}&sort_by=relevance"
             )
-            payload = await self._search_page(url)
+            if page_index > 0:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    logger.info(
+                        "eightfold: pagination budget exhausted for domain=%s at page=%d",
+                        domain,
+                        page_index,
+                    )
+                    mark_partial("eightfold: pagination budget exhausted")
+                    break
+                try:
+                    payload = await asyncio.wait_for(
+                        self._search_page(url), timeout=remaining
+                    )
+                except asyncio.TimeoutError:
+                    logger.info(
+                        "eightfold: pagination timed out at deadline for domain=%s at page=%d",
+                        domain,
+                        page_index,
+                    )
+                    mark_partial("eightfold: pagination budget exhausted")
+                    break
+            else:
+                payload = await self._search_page(url)
             try:
                 page_jobs = parse_positions(payload, host)
             except ValueError as exc:
@@ -169,14 +198,33 @@ class EightfoldScraper(BaseScraper):
         else:
             mark_partial(f"eightfold: hit MAX_PAGES={MAX_PAGES} cap")
 
-        await self._enrich_descriptions(collected, host, domain, deadline)
+        partial_scope = getattr(company, "audio_scope", None) == "partial"
+        await self._enrich_descriptions(
+            collected, host, domain, deadline, partial_scope=partial_scope
+        )
         return collected
 
     async def _enrich_descriptions(
-        self, jobs: list[RawJob], host: str, domain: str, deadline: float
+        self,
+        jobs: list[RawJob],
+        host: str,
+        domain: str,
+        deadline: float,
+        partial_scope: bool = False,
     ) -> None:
-        fetch_list = jobs[:MAX_DETAIL_FETCHES]
+        fetch_list = _select_detail_jobs(jobs, partial_scope, MAX_DETAIL_FETCHES)
+        if not fetch_list:
+            return
+        timeout = deadline - monotonic()
+        if timeout <= 0:
+            logger.info(
+                "eightfold: enrichment budget exhausted for %s, enriched 0/%d jobs",
+                domain,
+                len(fetch_list),
+            )
+            return
         throttled = False
+        counts = {"enriched": 0, "budget_skipped": 0}
 
         async def fetch_one(job: RawJob) -> None:
             nonlocal throttled
@@ -185,29 +233,56 @@ class EightfoldScraper(BaseScraper):
             async with self._slots("detail"):
                 if throttled:
                     return
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    counts["budget_skipped"] += 1
+                    return
                 try:
-                    detail = await asyncio.to_thread(
-                        fetch_json,
-                        f"https://{host}{DETAIL_PATH}?position_id="
-                        f"{quote(job.external_id)}&domain={quote(domain)}&hl=en",
-                        self.settings,
+                    detail = await asyncio.wait_for(
+                        asyncio.to_thread(
+                            fetch_json,
+                            f"https://{host}{DETAIL_PATH}?position_id="
+                            f"{quote(job.external_id)}&domain={quote(domain)}&hl=en",
+                            self.settings,
+                        ),
+                        timeout=remaining,
                     )
+                except asyncio.TimeoutError:
+                    counts["budget_skipped"] += 1
+                    return
                 except Exception as exc:
                     if is_rate_limited(exc):
                         throttled = True
                     return
             job.description = _extract_description(detail)
+            counts["enriched"] += 1
 
-        timeout = deadline - monotonic()
-        if timeout <= 0:
-            return
         try:
             await asyncio.wait_for(
                 asyncio.gather(*(fetch_one(j) for j in fetch_list)),
                 timeout=timeout,
             )
         except asyncio.TimeoutError:
-            pass
+            counts["budget_skipped"] = max(
+                counts["budget_skipped"], len(fetch_list) - counts["enriched"]
+            )
+        if counts["budget_skipped"] > 0:
+            logger.info(
+                "eightfold: enrichment budget exhausted for %s, enriched %d/%d jobs",
+                domain,
+                counts["enriched"],
+                len(fetch_list),
+            )
+
+
+def _select_detail_jobs(
+    jobs: list[RawJob], partial_scope: bool, limit: int = MAX_DETAIL_FETCHES
+) -> list[RawJob]:
+    audio = [job for job in jobs if AUDIO_TITLE_RE.search(job.title)]
+    if partial_scope:
+        return audio[:limit]
+    others = [job for job in jobs if not AUDIO_TITLE_RE.search(job.title)]
+    return (audio + others)[:limit]
 
 
 def parse_positions(payload: Any, host: str) -> list[RawJob]:

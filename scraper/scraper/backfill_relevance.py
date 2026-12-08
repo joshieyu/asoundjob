@@ -10,6 +10,8 @@ from scraper.models import Company, Job
 from scraper.normalizer import (
     category_to_scope,
     classify_categories,
+    detect_seniority,
+    infer_job_type,
     score_relevance,
     with_company_domain,
 )
@@ -37,7 +39,10 @@ def backfill(dry_run: bool = False) -> None:
         ).all()
 
         related = 0
+        relevance_updated = 0
         recategorized = 0
+        seniority_updated = 0
+        job_type_updated = 0
         relocated = 0
         located = 0
         for job, scope, company_category, company_name in rows:
@@ -67,14 +72,28 @@ def backfill(dry_run: bool = False) -> None:
             if list(job.job_categories or []) != categories:
                 job.job_categories = categories
                 recategorized += 1
+            if job.relevance_score != score or job.is_audio_related != is_related:
+                relevance_updated += 1
             job.relevance_score = score
             job.is_audio_related = is_related
             related += is_related
 
+            seniority = detect_seniority(job.title)
+            if job.seniority != seniority:
+                job.seniority = seniority
+                seniority_updated += 1
+
+            job_type = infer_job_type(job.title, job.description, job.job_type)
+            if job.job_type != job_type:
+                job.job_type = job_type
+                job_type_updated += 1
+
         print(
             f"scored {len(rows)} scraped jobs: {related} audio-related, "
-            f"{len(rows) - related} filtered out, {recategorized} recategorized, "
-            f"{relocated} country changed, {located} located from description text"
+            f"{len(rows) - related} filtered out, {relevance_updated} relevance changed, "
+            f"{recategorized} recategorized, {seniority_updated} seniority changed, "
+            f"{job_type_updated} job_type changed, {relocated} country changed, "
+            f"{located} located from description text"
         )
 
         if dry_run:

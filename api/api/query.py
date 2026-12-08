@@ -74,6 +74,48 @@ WHOLE_WORD_MAX_LEN = 4
 _TERM_EDGE = re.compile(r"^[^\w+#.]+|[^\w+#]+$")
 _WORD_START = "(^|[^a-z0-9])"
 _WORD_END = "($|[^a-z0-9])"
+_WHOLE_WORD_TERMS = frozenset({"atmos", "dolby atmos"})
+
+SEARCH_SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
+    ("dsp", "digital signal processing", "digital signal processor"),
+    ("av", "a/v", "audiovisual", "audio-visual", "audio visual", "audio/visual"),
+    ("foh", "front of house", "front-of-house"),
+    (
+        "anc",
+        "active noise cancellation",
+        "active noise cancelling",
+        "active noise canceling",
+        "noise cancellation",
+        "noise cancelling",
+        "noise canceling",
+    ),
+    ("daw", "digital audio workstation"),
+    ("nvh", "noise vibration", "noise, vibration", "noise and vibration"),
+    ("mems", "micro-electro-mechanical", "microelectromechanical"),
+    ("rf", "radio frequency", "radio-frequency"),
+    (
+        "asr",
+        "automatic speech recognition",
+        "speech recognition",
+        "speech-to-text",
+        "speech to text",
+        "stt",
+    ),
+    ("tts", "text-to-speech", "text to speech", "speech synthesis"),
+    ("mir", "music information retrieval"),
+    ("hrtf", "head-related transfer", "head related transfer"),
+    ("atmos", "dolby atmos", "spatial audio", "immersive audio"),
+    ("acoustic", "acoustics", "acoustical"),
+    ("audiology", "audiologist", "hearing aid", "hearing-aid"),
+    ("sfx", "sound effects", "sound effect"),
+    ("voip", "voice over ip", "voice-over-ip"),
+    ("iem", "in-ear monitor", "in ear monitor"),
+)
+
+_SYNONYM_LOOKUP: dict[str, tuple[str, ...]] = {
+    variant: group for group in SEARCH_SYNONYM_GROUPS for variant in group
+}
+_MAX_SYNONYM_WORDS = max(len(key.split()) for key in _SYNONYM_LOOKUP)
 
 
 def search_terms(text: Optional[str]) -> list[str]:
@@ -85,13 +127,63 @@ def search_terms(text: Optional[str]) -> list[str]:
     return terms[:MAX_SEARCH_TERMS]
 
 
+def expand_search_term(term: str) -> tuple[str, ...]:
+    normalized = " ".join(term.lower().split())
+    cleaned = _TERM_EDGE.sub("", normalized)
+    if not cleaned:
+        return ()
+    group = _SYNONYM_LOOKUP.get(cleaned)
+    if group is None:
+        return (cleaned,)
+    return (cleaned,) + tuple(variant for variant in group if variant != cleaned)
+
+
+def _search_units(text: Optional[str]) -> list[tuple[str, ...]]:
+    raw_tokens: list[str] = []
+    for raw in (text or "").lower().split():
+        cleaned = _TERM_EDGE.sub("", raw)
+        if cleaned:
+            raw_tokens.append(cleaned)
+    units: list[tuple[str, ...]] = []
+    seen: set[tuple[str, ...]] = set()
+    i = 0
+    while i < len(raw_tokens) and len(units) < MAX_SEARCH_TERMS:
+        matched_phrase: Optional[str] = None
+        max_len = min(_MAX_SYNONYM_WORDS, len(raw_tokens) - i)
+        for length in range(max_len, 1, -1):
+            candidate = " ".join(raw_tokens[i : i + length])
+            if candidate in _SYNONYM_LOOKUP:
+                matched_phrase = candidate
+                i += length
+                break
+        if matched_phrase is None:
+            matched_phrase = raw_tokens[i]
+            i += 1
+        key = _SYNONYM_LOOKUP.get(matched_phrase, (matched_phrase,))
+        if key not in seen:
+            seen.add(key)
+            units.append(expand_search_term(matched_phrase))
+    return units
+
+
 def term_pattern(term: str) -> str:
-    end = _WORD_END if len(term) <= WHOLE_WORD_MAX_LEN else ""
-    return f"(?i){_WORD_START}{re.escape(term)}{end}"
+    end = (
+        _WORD_END
+        if len(term) <= WHOLE_WORD_MAX_LEN or term in _WHOLE_WORD_TERMS
+        else ""
+    )
+    escaped = re.escape(term).replace(r"\ ", r"\s{1,3}")
+    return f"(?i){_WORD_START}{escaped}{end}"
 
 
 def _matches(column, term: str):
     return column.regexp_match(term_pattern(term))
+
+
+def _matches_any(column, variants: tuple[str, ...]):
+    if len(variants) == 1:
+        return _matches(column, variants[0])
+    return or_(*(_matches(column, variant) for variant in variants))
 
 
 def _headline_match(term: str):
@@ -101,20 +193,34 @@ def _headline_match(term: str):
     )
 
 
+def _headline_match_any(variants: tuple[str, ...]):
+    return or_(
+        _matches_any(Job.title, variants),
+        Job.company.has(_matches_any(Company.name, variants)),
+    )
+
+
 def search_clause(text: Optional[str]):
-    terms = search_terms(text)
-    if not terms:
+    units = _search_units(text)
+    if not units:
         return None
     return and_(
-        *(or_(_headline_match(term), _matches(Job.description, term)) for term in terms)
+        *(
+            or_(_headline_match_any(variants), _matches_any(Job.description, variants))
+            for variants in units
+        )
     )
 
 
 def search_rank(text: Optional[str]):
-    terms = search_terms(text)
-    if not terms:
+    units = _search_units(text)
+    if not units:
         return None
-    return case((and_(*(_headline_match(term) for term in terms)), 0), else_=1)
+    exact_headline = and_(*(_headline_match(variants[0]) for variants in units))
+    if all(len(variants) == 1 for variants in units):
+        return case((exact_headline, 0), else_=1)
+    synonym_headline = and_(*(_headline_match_any(variants) for variants in units))
+    return case((exact_headline, 0), (synonym_headline, 1), else_=2)
 
 
 def apply_job_filters(
