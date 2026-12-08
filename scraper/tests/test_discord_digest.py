@@ -277,7 +277,29 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
             is_active=True,
             created_at=self.now - timedelta(hours=1),
         )
-        self.session.add_all([audio_only, sales_job, biz_job])
+        sys_job = Job(
+            company_id=company_id,
+            title="Audio Systems Architect",
+            url="https://example.com/sys-1",
+            external_id="sys-1",
+            seniority="mid",
+            job_categories=["audio_systems"],
+            is_audio_related=True,
+            is_active=True,
+            created_at=self.now - timedelta(hours=1),
+        )
+        trans_job = Job(
+            company_id=company_id,
+            title="Loudspeaker Transducer Engineer",
+            url="https://example.com/trans-1",
+            external_id="trans-1",
+            seniority="mid",
+            job_categories=["transducers"],
+            is_audio_related=True,
+            is_active=True,
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.session.add_all([audio_only, sales_job, biz_job, sys_job, trans_job])
         self.session.commit()
 
         jobs = query_recent_jobs(self.session, hours=24, now=self.now)
@@ -291,6 +313,7 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
         all_text = "\n".join(e["title"] + "\n" + e["description"] for e in payload["embeds"])
         self.assertNotIn("Clinical Audiologist", all_text)
         self.assertNotIn("Audiology", all_text)
+        self.assertNotIn("Transducer Engineering", all_text)
         merged = [
             e
             for e in payload["embeds"]
@@ -299,6 +322,12 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
         self.assertEqual(len(merged), 1)
         self.assertIn("Pro Audio Account Executive", merged[0]["description"])
         self.assertIn("Audio Supply Chain Manager", merged[0]["description"])
+        audio_sys = [
+            e for e in payload["embeds"] if e["title"].startswith("Audio Systems")
+        ]
+        self.assertEqual(len(audio_sys), 1)
+        self.assertIn("Audio Systems Architect", audio_sys[0]["description"])
+        self.assertIn("Loudspeaker Transducer Engineer", audio_sys[0]["description"])
 
 
 class TestDiscordPayloadLimits(unittest.TestCase):

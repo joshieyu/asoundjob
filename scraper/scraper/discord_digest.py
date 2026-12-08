@@ -40,6 +40,8 @@ EXCLUDED_CATEGORIES = frozenset({"audiology_hearing"})
 MERGED_CATEGORIES = {
     "sales_marketing_cs": "Sales, Marketing & Business",
     "business_operations": "Sales, Marketing & Business",
+    "audio_systems": "Audio Systems",
+    "transducers": "Audio Systems",
 }
 
 EARLY_CAREER_COLOR = 0x2F6F4E
