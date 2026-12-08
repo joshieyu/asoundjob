@@ -328,24 +328,34 @@
 		<h2 class="hidden text-title font-semibold lg:block">Filters</h2>
 		<button
 			type="button"
-			class="btn btn-quiet flex w-full items-center justify-between lg:hidden"
+			class="flex w-full cursor-pointer items-center gap-3 border-b border-rule py-2.5 text-left transition-colors hover:text-accent lg:hidden"
 			aria-expanded={mobileFiltersOpen}
 			aria-controls="job-filters-body"
 			onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
 		>
-			<span class="flex items-center gap-2 font-semibold">
-				<span>Filters</span>
-				{#if activeFilters.length > 0}
-					<span class="coord text-accent">{activeFilters.length} active</span>
-				{/if}
-			</span>
-			<span class="coord text-muted">{mobileFiltersOpen ? 'Hide' : 'Show'}</span>
+			<span class="text-title font-semibold">Filters</span>
+			{#if activeFilters.length > 0}
+				<span class="border border-rule bg-ground-tint px-1.5 coord text-ink">
+					{activeFilters.length}
+				</span>
+			{/if}
+			<svg
+				class="ml-auto h-4 w-4 shrink-0 text-muted transition-transform"
+				class:rotate-180={mobileFiltersOpen}
+				viewBox="0 0 16 16"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.5"
+				aria-hidden="true"
+			>
+				<path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
 		</button>
 
 		<div
 			id="job-filters-body"
 			class={mobileFiltersOpen
-				? 'block lg:flex lg:min-h-0 lg:flex-1 lg:flex-col'
+				? 'block border-b border-rule pb-6 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:border-b-0 lg:pb-0'
 				: 'hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col'}
 		>
 
