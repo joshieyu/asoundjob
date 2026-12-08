@@ -22,6 +22,7 @@ from scraper.scrapers.ats.ashby import AshbyScraper
 from scraper.scrapers.ats.awsm import AwsmScraper
 from scraper.scrapers.ats.bamboohr import BambooHRScraper
 from scraper.scrapers.ats.dayforce import DayforceScraper
+from scraper.scrapers.ats.dover import DoverScraper
 from scraper.scrapers.ats.eightfold import EightfoldScraper
 from scraper.scrapers.ats.gibson import GibsonScraper
 from scraper.scrapers.ats.greenhouse import GreenhouseScraper
@@ -30,6 +31,7 @@ from scraper.scrapers.ats.homerun import HomerunScraper
 from scraper.scrapers.ats.icims import IcimsScraper
 from scraper.scrapers.ats.jibe import JibeScraper
 from scraper.scrapers.ats.jobsyn import JobsynScraper
+from scraper.scrapers.ats.jobvite import JobviteScraper
 from scraper.scrapers.ats.jtable import JTableScraper
 from scraper.scrapers.ats.lever import LeverScraper
 from scraper.scrapers.ats.open_positions import OpenPositionsScraper
@@ -108,6 +110,8 @@ class ScrapePipeline:
         self.icims = IcimsScraper(settings)
         self.adp = AdpScraper(settings)
         self.ultipro = UltiproScraper(settings)
+        self.dover = DoverScraper(settings)
+        self.jobvite = JobviteScraper(settings)
         self.successfactors = SuccessFactorsScraper(settings)
         self.amazon = AmazonScraper(settings)
         self.sigma = SigmaScraper(settings)
@@ -147,6 +151,8 @@ class ScrapePipeline:
             "icims": self.icims,
             "adp": self.adp,
             "ultipro": self.ultipro,
+            "dover": self.dover,
+            "jobvite": self.jobvite,
             "successfactors": self.successfactors,
             "amazon": self.amazon,
             "sigma": self.sigma,
@@ -371,6 +377,8 @@ class ScrapePipeline:
             self.amazon,
             self.apple,
             self.eightfold,
+            self.dover,
+            self.jobvite,
             self.successfactors,
             self.sigma,
             self.gibson,

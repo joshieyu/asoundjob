@@ -824,6 +824,17 @@ Where to look: `README.md` (running, gates, data flow, every tool),
 
 ## 9. Log (newest first, keep entries short)
 
+- **2026-12-07, Expansion Roadmap Wave 2 (Phases 5–7)** — Completed remaining roadmap
+  phases: (5) added `DoverScraper` (`dover.py`) and `JobviteScraper` (`jobvite.py`),
+  registered in `pipeline.py` & `ats_discovery.py` (`test_dover_jobvite.py`), unblocked
+  `Resemble AI` and `Capcom`; (6) enriched all 275 actively hiring companies in
+  `data/audio_companies_final.json` (`description` 15→285, `headquarters` 0→275,
+  `website_url` 74→302); (7) launched Career Resources & Interview Prep hub with 8
+  technical audio guides (`scraper/seed_resources.py`), safe zero-dep Markdown+TOC
+  renderer (`web/src/lib/markdown.ts`), SSR `/resources`, `/resources/interview-prep`,
+  `/resources/[slug]` with `Article` JSON-LD, re-enabled header/footer nav links, and
+  added published resource routes to `sitemap.xml`.
+
 - **2026-12-07, Expansion Roadmap Wave 1 (Phases 1–4)** — Created `ROADMAP.md` and shipped
   Wave 1: (1) Eightfold/Oracle/SuccessFactors/Apple partial-scope `AUDIO_TITLE_RE` detail
   skipping + monotonic deadline ceilings (`test_ats_timeouts.py`); (2) expanded category

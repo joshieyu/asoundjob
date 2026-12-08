@@ -128,6 +128,23 @@ export interface CompanyCategoriesResponse {
 	total: number;
 }
 
+export interface ResourceSummary {
+	id: number;
+	title: string;
+	slug: string;
+	summary: string | null;
+	category: string;
+	sort_order: number;
+	read_time: number | null;
+	published: boolean;
+}
+
+export interface ResourceDetail extends ResourceSummary {
+	body: string;
+	created_at: string;
+	updated_at: string;
+}
+
 export type JobQuery = {
 	q?: string;
 	category?: string;

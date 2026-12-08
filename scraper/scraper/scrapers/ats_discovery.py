@@ -134,6 +134,23 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
             r"(?P<slug>[a-z0-9-]{1,63})\.icims\.com", re.IGNORECASE
         ),
     ),
+    (
+        "dover",
+        re.compile(
+            r"(?:app|jobs)\.dover\.com/(?:dover/careers|apply|careers)/"
+            r"(?P<slug>[a-z0-9_-]{1,120})",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "jobvite",
+        re.compile(
+            r"jobs\.jobvite\.com/(?:careers/)?"
+            r"(?!(?:job|jobs|search|apply)(?:[^a-z0-9_-]|$))"
+            r"(?P<slug>[a-z0-9_-]{1,120})",
+            re.IGNORECASE,
+        ),
+    ),
     ("apple", re.compile(r"jobs\.apple\.com", re.IGNORECASE)),
     (
         "eightfold",

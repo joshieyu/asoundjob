@@ -144,7 +144,7 @@ Top audio employers regularly hit the 90s/180s per-company timeout and finish cu
 ---
 
 ## Phase 5 — Unlock Blocked & Failing Audio-Native Companies (Dover/Jobvite Parsers + Seed Audit)
-**Status**: `[ ] Pending (Wave 2)`
+**Status**: `[x] Completed (Wave 2)`
 
 **Problem**
 - `81` companies are `scrape_blocked` and `156` verified companies are failing, including notable audio brands (`Tidal`, `Korg`, `Tascam`, `Keysight`, `Tymphany`, `WS Audiology`, `Turtle Beach`, `Blackmagic / DaVinci`, `Audeze`, `Ortofon`, `Resemble AI`, `Capcom`, `RCS Sound Software`, `AudioQuest`, `BeatStars`).
@@ -167,7 +167,7 @@ Top audio employers regularly hit the 90s/180s per-company timeout and finish cu
 ---
 
 ## Phase 6 — Enrich Actively Hiring Companies (`description`, `headquarters`, `website_url`)
-**Status**: `[ ] Pending (Wave 2 — after Phase 5)`
+**Status**: `[x] Completed (Wave 2)`
 
 **Problem**
 - Only `15` of `1,550` companies have a written `description`; `headquarters` and `website_url` are empty across the seed file.
@@ -187,7 +187,7 @@ Top audio employers regularly hit the 90s/180s per-company timeout and finish cu
 ---
 
 ## Phase 7 — Launch Career Resources & Interview Prep Hub
-**Status**: `[ ] Pending (Wave 2)`
+**Status**: `[x] Completed (Wave 2)`
 
 **Problem**
 - `/resources` and `/resources/interview-prep` are currently WIP placeholders hidden from navigation and `sitemap.xml`, even though `CareerResource` DB model and `/api/resources` API endpoints are already built (`api/api/routers/resources.py`).

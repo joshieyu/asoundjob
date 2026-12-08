@@ -13,7 +13,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.1x.tech",
+    "description": "Robotics company building general-purpose humanoid robots incorporating onboard voice interaction, acoustic sensing, and quiet actuator design.",
+    "headquarters": "Palo Alto, CA, US"
   },
   {
     "name": "2K",
@@ -22,7 +25,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://2k.com/"
+    "website_url": "https://2k.com/",
+    "description": "Video game publisher (subsidiary of Take-Two Interactive) behind NBA 2K, Civilization, and Borderlands, with internal game audio, dialogue, and sound design teams.",
+    "headquarters": "Novato, CA, US"
   },
   {
     "name": "64 Audio",
@@ -64,7 +69,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.absurdventures.com",
+    "description": "Entertainment and game studio founded by Dan Houser creating narrative-driven video games, audio fiction series, and transmedia worlds.",
+    "headquarters": "Santa Monica, CA, US"
   },
   {
     "name": "Abyss Headphones",
@@ -120,7 +128,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.acentech.com",
+    "description": "Multidisciplinary acoustic consulting firm specializing in architectural acoustics, noise and vibration control, audiovisual systems design, and 3D auralization.",
+    "headquarters": "Cambridge, MA, US"
   },
   {
     "name": "Acer",
@@ -217,8 +228,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.activisionblizzard.com",
     "ats_type": "workday",
-    "ats_slug": "xboxgaming.wd1/External"
+    "ats_slug": "xboxgaming.wd1/External",
+    "description": "Video game publisher and developer behind Call of Duty, World of Warcraft, and Diablo, with dedicated game audio, sound design, and dialogue engineering teams.",
+    "headquarters": "Santa Monica, CA, US"
   },
   {
     "name": "Actran (MSC Software)",
@@ -250,7 +264,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.adobe.com",
+    "description": "Creative software company developing Adobe Audition, Podcast AI speech enhancement, and audio post-production workflows inside Premiere Pro and Creative Cloud.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Advanced Bionics",
@@ -266,7 +283,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://aecom.com",
+    "description": "Global infrastructure and engineering consulting firm with acoustics and noise control teams serving architecture, transportation, and environmental projects.",
+    "headquarters": "Dallas, TX, US"
   },
   {
     "name": "AEQ",
@@ -298,7 +318,10 @@
     "category": "Audio Testing & Measurement",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.afmg.eu",
+    "description": "German acoustic simulation software company developing EASE, EASE Focus, and SysTune for room acoustics modeling, loudspeaker array prediction, and live measurement.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "AGCO",
@@ -314,7 +337,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://ai-coustics.com",
+    "description": "Berlin audio AI startup developing real-time neural speech enhancement and studio-grade audio restoration SDKs for headsets, broadcasts, and voice AI.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "AIAIAI Audio",
@@ -324,7 +350,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://aiaiai.audio",
-    "description": "AIAIAI Audio is a Copenhagen headphone maker known for modular DJ and studio headphones, including the TMA-2 system and wireless studio models."
+    "description": "AIAIAI Audio is a Copenhagen headphone maker known for modular DJ and studio headphones, including the TMA-2 system and wireless studio models.",
+    "headquarters": "Copenhagen, Denmark"
   },
   {
     "name": "Aiphone",
@@ -343,7 +370,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://ag.wd3.myworkdayjobs.com/Airbus?q=acoustics"
-    ]
+    ],
+    "website_url": "https://www.airbus.com",
+    "description": "European aerospace manufacturer conducting aircraft cabin acoustics, jet aeroacoustics, exterior noise certification, and structural vibration engineering.",
+    "headquarters": "Toulouse, France"
   },
   {
     "name": "Aisin AW",
@@ -426,7 +456,10 @@
     "category": "Staffing & Recruiting Agencies",
     "verified": true,
     "source": "manual",
-    "ats_type": "alignerr"
+    "website_url": "https://www.alignerr.com",
+    "ats_type": "alignerr",
+    "description": "Remote expert network (operated by Labelbox) recruiting domain specialists, including audio engineers and musicians, to create and evaluate AI training data.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Allen & Heath",
@@ -492,7 +525,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.alvine.com/"
+    "website_url": "https://www.alvine.com/",
+    "description": "Multidisciplinary engineering firm providing architectural acoustics, noise and vibration consulting, and audiovisual technology design for buildings.",
+    "headquarters": "Omaha, NE, US"
   },
   {
     "name": "Amazon",
@@ -505,7 +540,10 @@
       "https://www.amazon.jobs/en/search?base_query=speech",
       "https://www.amazon.jobs/en/search?base_query=signal+processing"
     ],
-    "priority": true
+    "website_url": "https://www.amazon.com",
+    "priority": true,
+    "description": "Technology and e-commerce company operating Amazon Music, Audible, Alexa voice AI, and Echo smart-audio hardware alongside far-field speech and acoustics engineering.",
+    "headquarters": "Seattle, WA, US"
   },
   {
     "name": "AMD",
@@ -577,7 +615,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.amplifylabs.com",
+    "description": "Audio engineering and acoustic consulting firm specializing in audio system architecture, electroacoustic transducer design, DSP tuning, and custom acoustic test labs.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Amplitude",
@@ -618,7 +659,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.nhl.com/ducks",
+    "description": "National Hockey League franchise operating Honda Center and OCVIBE entertainment venues with live arena audio, broadcast sound, and AV production roles.",
+    "headquarters": "Anaheim, CA, US"
   },
   {
     "name": "Analog Devices",
@@ -629,7 +673,10 @@
     "scrape_method": "playwright",
     "extra_careers_urls": [
       "https://analogdevices.wd1.myworkdayjobs.com/External?q=dsp"
-    ]
+    ],
+    "website_url": "https://www.analog.com",
+    "description": "Semiconductor company producing SHARC and SigmaDSP audio processors, A2B automotive audio bus chips, converters, and precision analog audio ICs.",
+    "headquarters": "Wilmington, MA, US"
   },
   {
     "name": "Analog Obsession",
@@ -645,7 +692,10 @@
     "category": "Audio Retailers & Distributors",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.andertons.co.uk",
+    "description": "UK musical instrument and pro-audio retailer operating a flagship store, e-commerce storefront, and studio gear video production team.",
+    "headquarters": "Guildford, UK"
   },
   {
     "name": "Anduril",
@@ -653,7 +703,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "greenhouse"
+    "website_url": "https://www.anduril.com",
+    "ats_type": "greenhouse",
+    "description": "Defense technology company developing autonomous undersea vehicles, maritime sonar arrays, and acoustic detection and signal processing systems.",
+    "headquarters": "Costa Mesa, CA, US"
   },
   {
     "name": "Anghami",
@@ -693,7 +746,10 @@
     "category": "DAW & Music Production Software",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.antarestech.com",
+    "description": "Audio software company best known for Auto-Tune pitch correction and a suite of vocal effects and real-time pitch-processing plugins.",
+    "headquarters": "Santa Cruz, CA, US"
   },
   {
     "name": "Antelope Audio",
@@ -701,7 +757,10 @@
     "category": "Audio Interfaces & Converters",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://en.antelopeaudio.com",
+    "description": "Pro-audio hardware manufacturer specializing in studio audio interfaces, master clocks, modeling microphones, and FPGA-accelerated audio effects.",
+    "headquarters": "Sofia, Bulgaria"
   },
   {
     "name": "Anthem Electronics",
@@ -718,7 +777,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.anthropic.com",
+    "description": "AI safety and research company developing Claude, including voice interaction, multimodal audio capabilities, and real-time speech experiences.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "API (plugins)",
@@ -755,7 +817,10 @@
       "https://jobs.apple.com/en-us/search?search=speech",
       "https://jobs.apple.com/en-us/search?search=acoustic"
     ],
-    "priority": true
+    "website_url": "https://www.apple.com",
+    "priority": true,
+    "description": "Consumer electronics and software company that designs AirPods, HomePod, spatial audio systems, Core Audio, and Logic Pro alongside Macs, iPhones, and silicon.",
+    "headquarters": "Cupertino, CA, US"
   },
   {
     "name": "Apple Contingent Workforce",
@@ -766,7 +831,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://applecontingentworkforce.willhire.co/jobs/?keyword=sound"
-    ]
+    ],
+    "website_url": "https://www.apple.com",
+    "description": "Managed contingent staffing program recruiting contract audio, acoustics, QA, and hardware test engineers for Apple teams.",
+    "headquarters": "Cupertino, CA, US"
   },
   {
     "name": "Applied Acoustics Systems (AAS)",
@@ -782,7 +850,10 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday"
+    "website_url": "https://www.aptiv.com",
+    "ats_type": "workday",
+    "description": "Automotive technology supplier engineering in-vehicle infotainment, digital cockpit audio, active noise management, and acoustic safety systems.",
+    "headquarters": "Dublin, Ireland"
   },
   {
     "name": "Aquatic AV",
@@ -832,7 +903,10 @@
     "verified": true,
     "open_application": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.arturia.com",
+    "description": "French music technology company building hardware synthesizers, MIDI controllers, audio interfaces, and the V Collection software instruments and effects.",
+    "headquarters": "Meylan, France"
   },
   {
     "name": "Arup",
@@ -843,7 +917,10 @@
     "scrape_method": "playwright",
     "extra_careers_urls": [
       "https://jobs.arup.com/jobs/search/20982861"
-    ]
+    ],
+    "website_url": "https://www.arup.com",
+    "description": "Global engineering and design consultancy with specialized acoustics, audiovisual, and theatre consulting practices designing concert halls, buildings, and urban soundscapes.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Ashly Audio",
@@ -868,7 +945,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday"
+    "website_url": "https://www.asmglobal.com",
+    "ats_type": "workday",
+    "description": "Venue management company operating stadiums, arenas, theaters, and convention centers worldwide with in-house audiovisual and live sound engineering teams.",
+    "headquarters": "Los Angeles, CA, US"
   },
   {
     "name": "AssemblyAI",
@@ -876,7 +956,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.assemblyai.com",
+    "description": "Voice AI company offering speech-to-text, speaker diarization, and audio intelligence APIs built on neural speech recognition models.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Astell&Kern",
@@ -1021,7 +1104,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.audinate.com",
+    "description": "Australian pro-AV networking company behind Dante, the widely adopted audio-over-IP and video networking protocol used in live sound, broadcast, and installations.",
+    "headquarters": "Sydney, Australia"
   },
   {
     "name": "Audio Acoustics Consultants",
@@ -1205,7 +1291,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://audiostack.ai",
+    "description": "London audio AI platform providing automated voice generation, speech-to-speech, dynamic mixing, and mastering APIs for enterprise audio advertising and media.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Audiotool",
@@ -1237,7 +1326,10 @@
     "category": "Car Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://audison.com",
+    "description": "Italian car audio brand of Elettromedia manufacturing high-fidelity automotive amplifiers, DSP processors, and component loudspeakers.",
+    "headquarters": "Potenza Picena, Italy"
   },
   {
     "name": "Auditdata",
@@ -1304,8 +1396,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
+    "website_url": "https://www.avid.com",
     "ats_type": "workday",
-    "ats_slug": "avid.wd5/AVID"
+    "ats_slug": "avid.wd5/AVID",
+    "description": "Media technology company developing Pro Tools DAW software, Sibelius notation, VENUE live mixing consoles, and audio post-production hardware.",
+    "headquarters": "Burlington, MA, US"
   },
   {
     "name": "Avid Turntables",
@@ -1365,7 +1460,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://jobsearch.baesystems.com/search-and-apply?_search=sonar"
-    ]
+    ],
+    "website_url": "https://www.baesystems.com",
+    "description": "Global defense and aerospace company developing naval sonar, acoustic countermeasures, and maritime acoustic signature management systems.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Baidu (DuerOS)",
@@ -1408,8 +1506,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://bandlabtechnologies.com",
     "ats_type": "pinpoint",
-    "ats_slug": "bandlab"
+    "ats_slug": "bandlab",
+    "description": "Music creation company behind the BandLab social DAW, Cakewalk, ReverbNation, and heritage musical instrument brands including Heritage Guitars and Harmony.",
+    "headquarters": "Singapore"
   },
   {
     "name": "Bandsintown",
@@ -1426,8 +1527,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
+    "website_url": "https://www.bandwidth.com",
     "ats_type": "greenhouse",
-    "ats_slug": "bandwidth"
+    "ats_slug": "bandwidth",
+    "description": "Cloud communications provider operating a global voice network and programmable voice, messaging, and emergency calling APIs.",
+    "headquarters": "Raleigh, NC, US"
   },
   {
     "name": "Bang & Olufsen",
@@ -1684,7 +1788,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.biamp.com",
+    "description": "Pro-AV manufacturer producing Tesira networked audio DSPs, conference microphones, amplifiers, and commercial loudspeakers for installed sound.",
+    "headquarters": "Beaverton, OR, US"
   },
   {
     "name": "Bigscreen",
@@ -1738,7 +1845,9 @@
       "https://careers.bv.com/search/?q=noise"
     ],
     "website_url": "https://www.bv.com/",
-    "ats_type": "successfactors"
+    "ats_type": "successfactors",
+    "description": "Global engineering and construction firm conducting industrial noise control, environmental acoustics, and power-plant sound attenuation engineering.",
+    "headquarters": "Overland Park, KS, US"
   },
   {
     "name": "Black Rooster Audio",
@@ -1754,7 +1863,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.bland.ai",
+    "ats_type": "ashby",
+    "description": "Enterprise voice AI platform enabling automated phone calls with custom neural speech synthesis, real-time transcription, and conversational orchestration.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Blaupunkt",
@@ -1829,7 +1941,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.bmat.com",
-    "description": "BMAT is a Barcelona music data company that monitors broadcast and digital music use and processes usage reporting for collecting societies, publishers and labels."
+    "description": "BMAT is a Barcelona music data company that monitors broadcast and digital music use and processes usage reporting for collecting societies, publishers and labels.",
+    "headquarters": "Barcelona, Spain"
   },
   {
     "name": "BMG Production Music",
@@ -1869,7 +1982,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://bombardier.com",
+    "description": "Canadian business jet manufacturer conducting cabin acoustics, aeroacoustic noise reduction, and structural vibration engineering for aircraft.",
+    "headquarters": "Dorval, Canada"
   },
   {
     "name": "Bonneville",
@@ -1912,7 +2028,10 @@
     "extra_careers_urls": [
       "https://bah.wd1.myworkdayjobs.com/BAH_Jobs?q=sonar"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.boozallen.com",
+    "ats_type": "workday",
+    "description": "Management and technology consulting firm supporting federal defense and intelligence agencies in acoustic signal processing, underwater acoustics, and speech analytics.",
+    "headquarters": "McLean, VA, US"
   },
   {
     "name": "Bosch Group",
@@ -1927,7 +2046,10 @@
       "https://jobs.smartrecruiters.com/BoschGroup?q=nvh+vibration",
       "https://jobs.smartrecruiters.com/BoschGroup?q=dsp+noise",
       "https://jobs.smartrecruiters.com/BoschGroup?q=akustisch+speech"
-    ]
+    ],
+    "website_url": "https://www.bosch.com",
+    "description": "Multinational engineering and technology company working on MEMS microphones, automotive NVH acoustics, public address systems, and embedded acoustic sensing.",
+    "headquarters": "Gerlingen, Germany"
   },
   {
     "name": "Bose",
@@ -1936,9 +2058,12 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://www.bose.com",
     "priority": true,
     "ats_type": "workday",
-    "ats_slug": "boseallaboutme.wd503/Bose_Careers"
+    "ats_slug": "boseallaboutme.wd503/Bose_Careers",
+    "description": "Audio company engineering noise-cancelling headphones, earbuds, home speakers, soundbars, and automotive sound systems backed by acoustic and psychoacoustic research.",
+    "headquarters": "Framingham, MA, US"
   },
   {
     "name": "Bose Professional",
@@ -1946,7 +2071,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.boseprofessional.com",
+    "description": "Independent commercial pro-audio manufacturer developing loudspeakers, amplifiers, conferencing systems, and ControlSpace DSP for installed venues.",
+    "headquarters": "Hopkinton, MA, US"
   },
   {
     "name": "Boss Corporation",
@@ -1965,7 +2093,10 @@
     "extra_careers_urls": [
       "https://bostondynamics.wd1.myworkdayjobs.com/Boston_Dynamics?q=acoustic"
     ],
-    "ats_type": "workday"
+    "website_url": "https://bostondynamics.com",
+    "ats_type": "workday",
+    "description": "Robotics company engineering mobile and humanoid robots with onboard microphone arrays, acoustic diagnostics, and actuator noise reduction.",
+    "headquarters": "Waltham, MA, US"
   },
   {
     "name": "Boulder Amplifiers",
@@ -2042,7 +2173,10 @@
       "https://brunswick.wd1.myworkdayjobs.com/search?q=acoustic",
       "https://brunswick.wd1.myworkdayjobs.com/search?q=audio"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.brunswick.com",
+    "ats_type": "workday",
+    "description": "Marine recreation company (Mercury Marine, Boston Whaler, Navico) conducting marine powertrain NVH, boat acoustics, and onboard audio system engineering.",
+    "headquarters": "Mettawa, IL, US"
   },
   {
     "name": "Bruton Music",
@@ -2135,7 +2269,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "jobsyn"
+    "website_url": "https://www.burnsmcd.com",
+    "ats_type": "jobsyn",
+    "description": "Full-service engineering and construction firm with acoustics and noise-control engineers serving energy, industrial, aviation, and commercial projects.",
+    "headquarters": "Kansas City, MO, US"
   },
   {
     "name": "Buro Happold",
@@ -2147,7 +2284,10 @@
     "extra_careers_urls": [
       "https://vacancies.burohappold.com/jobs/search/-1/11",
       "https://vacancies.burohappold.com/jobs/search/-1/21"
-    ]
+    ],
+    "website_url": "https://www.burohappold.com",
+    "description": "International engineering consultancy offering architectural acoustics, venue sound design, environmental noise modeling, and AV systems engineering.",
+    "headquarters": "Bath, UK"
   },
   {
     "name": "BYD",
@@ -2196,7 +2336,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.cadence.com",
+    "description": "Electronic design automation and IP company developing Tensilica HiFi Audio DSP cores widely licensed in earbuds, smartphones, and automotive SoCs.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "CAE Software Systems",
@@ -2229,7 +2372,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.caltech.edu/"
+    "website_url": "https://www.caltech.edu/",
+    "description": "Science and engineering research university conducting work in acoustics, wave physics, signal processing, and campus performing arts and AV technology.",
+    "headquarters": "Pasadena, CA, US"
   },
   {
     "name": "Cambridge Acoustics",
@@ -2245,7 +2390,10 @@
     "category": "Hi-Fi & Consumer Speakers",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.cambridgeaudio.com",
+    "description": "British hi-fi audio company designing stereo amplifiers, network music streamers, turntables, speakers, and wireless headphones.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Camco",
@@ -2295,8 +2443,7 @@
     "verified": true,
     "open_application": true,
     "source": "manual",
-    "scrape_method": "http",
-    "scrape_blocked": true
+    "scrape_method": "http"
   },
   {
     "name": "Cape Acoustics",
@@ -2320,7 +2467,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://cartesia.ai",
+    "description": "Voice AI research company developing ultra-low-latency state-space text-to-speech and speech-to-text models for real-time conversational applications.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Cary Audio",
@@ -2408,7 +2558,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.cdprojektred.com",
+    "description": "Polish video game studio behind The Witcher and Cyberpunk 2077, with internal sound design, dialogue, music, and audio programming teams.",
+    "headquarters": "Warsaw, Poland"
   },
   {
     "name": "Celemony (Melodyne)",
@@ -2471,7 +2624,10 @@
       "https://www.ceva-ip.com/career/location/europe/",
       "https://www.ceva-ip.com/career/location/france/",
       "https://www.ceva-ip.com/career/location/apac/"
-    ]
+    ],
+    "website_url": "https://www.ceva-ip.com",
+    "description": "Semiconductor IP licensor providing low-power audio DSP cores, spatial audio algorithms, Bluetooth audio IP, and voice processing software for SoC makers.",
+    "headquarters": "Rockville, MD, US"
   },
   {
     "name": "CH Precision",
@@ -2563,7 +2719,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "ats_type": "lever"
+    "website_url": "https://www.cirquedusoleil.com",
+    "ats_type": "lever",
+    "description": "Live entertainment company staging resident and touring theatrical productions worldwide with specialized live sound mixing, RF, and show-audio engineering teams.",
+    "headquarters": "Montreal, Canada"
   },
   {
     "name": "Cirrus Logic",
@@ -2572,7 +2731,10 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "priority": true
+    "website_url": "https://www.cirrus.com",
+    "priority": true,
+    "description": "Fabless semiconductor company specializing in low-power audio codecs, smart amplifiers, MEMS microphone interfaces, and mixed-signal DSP chips for mobile and consumer devices.",
+    "headquarters": "Austin, TX, US"
   },
   {
     "name": "Cirrus Research",
@@ -2588,7 +2750,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.webex.com",
+    "description": "Enterprise collaboration suite and conferencing hardware division developing Webex Room audio systems, microphone arrays, noise removal AI, and VoIP codecs.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Citroen",
@@ -2613,7 +2778,9 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "website_url": "https://www.clairglobal.com"
+    "website_url": "https://www.clairglobal.com",
+    "description": "Live sound and systems integration company providing concert touring audio, communications, RF coordination, and permanent AV installations worldwide.",
+    "headquarters": "Lititz, PA, US"
   },
   {
     "name": "Clarion",
@@ -2684,7 +2851,9 @@
       "https://join.cnh.com/search/?q=audio"
     ],
     "website_url": "https://www.cnh.com/",
-    "ats_type": "successfactors"
+    "ats_type": "successfactors",
+    "description": "Agricultural and construction equipment manufacturer (Case IH, New Holland) conducting cab acoustics, noise attenuation, and vehicle NVH engineering.",
+    "headquarters": "Basildon, UK"
   },
   {
     "name": "Cochlear",
@@ -2692,7 +2861,10 @@
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.cochlear.com",
+    "description": "Medical device company designing implantable hearing solutions, including cochlear implants, bone conduction systems, sound processors, and clinical fitting software.",
+    "headquarters": "Sydney, Australia"
   },
   {
     "name": "Cockos (REAPER)",
@@ -2724,7 +2896,10 @@
     "category": "Audio Testing & Measurement",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.comsol.com",
+    "description": "Swedish simulation software company developing COMSOL Multiphysics and its Acoustics Module for modeling transducers, loudspeakers, room acoustics, and vibroacoustics.",
+    "headquarters": "Stockholm, Sweden"
   },
   {
     "name": "Connect Hearing",
@@ -2782,7 +2957,9 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.corsair.com/",
-    "ats_type": "oracle"
+    "ats_type": "oracle",
+    "description": "PC gaming and creator hardware company producing gaming headsets, Elgato microphones and audio mixers, and Drop audiophile headphones.",
+    "headquarters": "Milpitas, CA, US"
   },
   {
     "name": "Coselgi",
@@ -2846,14 +3023,20 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "greenhouse"
+    "website_url": "https://cresta.com",
+    "ats_type": "greenhouse",
+    "description": "Enterprise contact-center AI platform providing real-time speech transcription, conversational voice agents, and live agent coaching.",
+    "headquarters": "Sunnyvale, CA, US"
   },
   {
     "name": "Crestron Electronics",
     "careers_url": "https://jobs.dayforcehcm.com/en-US/crestron/candidateportal",
     "category": "Professional Audio & Live Sound",
     "verified": true,
-    "source": "manual"
+    "source": "manual",
+    "website_url": "https://www.crestron.com",
+    "description": "Commercial and residential automation manufacturer producing networked AV distribution, conferencing audio DSP, amplifiers, and speakers.",
+    "headquarters": "Rockleigh, NJ, US"
   },
   {
     "name": "Criterion Games",
@@ -2940,8 +3123,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.cundall.com",
     "ats_type": "icims",
-    "ats_slug": "careers-cundall"
+    "ats_slug": "careers-cundall",
+    "description": "International multidisciplinary engineering consultancy with specialist acoustics teams advising on architectural acoustics, building vibration, and environmental noise.",
+    "headquarters": "Newcastle upon Tyne, UK"
   },
   {
     "name": "Custom Audio",
@@ -2993,7 +3179,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.dbaudio.com",
+    "description": "German pro-audio manufacturer building line-array loudspeakers, amplifiers, ArrayCalc simulation software, and Soundscape immersive audio systems.",
+    "headquarters": "Backnang, Germany"
   },
   {
     "name": "Daimler Truck",
@@ -3078,7 +3267,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.withdavid.ai",
+    "description": "Audio data research company creating curated speech and audio datasets and evaluation infrastructure for training multimodal and voice AI models.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "DaVinci Resolve Audio (Blackmagic)",
@@ -3119,7 +3311,10 @@
     "verified": true,
     "open_application": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.dbtechnologies.com",
+    "description": "Italian pro-audio manufacturer (AEB Industriale) producing active line arrays, stage monitors, subwoofers, and networked live-sound loudspeakers.",
+    "headquarters": "Valsamoggia, Italy"
   },
   {
     "name": "dbx Professional",
@@ -3159,7 +3354,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://decagon.ai",
+    "description": "Enterprise AI startup developing conversational customer support agents spanning real-time voice, chat, and automated telephony workflows.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Decibels",
@@ -3183,7 +3381,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://deepgram.com",
+    "description": "Voice AI platform building low-latency speech-to-text, text-to-speech, and real-time voice agent APIs for enterprise and developer applications.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Deezer",
@@ -3224,7 +3425,10 @@
     "category": "Staffing & Recruiting Agencies",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.delartech.com",
+    "description": "Engineering services firm providing embedded hardware, wireless systems, acoustic testing, and software engineering talent to consumer electronics and tech companies.",
+    "headquarters": "Sunnyvale, CA, US"
   },
   {
     "name": "Dell Technologies",
@@ -3245,7 +3449,10 @@
       "https://careers.demant.com/search/?q=test",
       "https://careers.demant.com/search/?q=dsp",
       "https://careers.demant.com/search/?q=acoustic"
-    ]
+    ],
+    "website_url": "https://www.demant.com",
+    "description": "Danish hearing healthcare group owning Oticon, Bernafon, Philips Hearing Solutions, and diagnostic audiology brands, developing hearing aids and audio DSP.",
+    "headquarters": "Smørum, Denmark"
   },
   {
     "name": "Denon",
@@ -3270,8 +3477,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://www.descript.com",
     "ats_type": "greenhouse",
-    "ats_slug": "descript"
+    "ats_slug": "descript",
+    "description": "Audio and video editing software platform offering text-based podcast editing, AI voice cloning, Studio Sound noise removal, and automated transcription.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Devialet",
@@ -3279,7 +3489,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.devialet.com",
+    "description": "French acoustic engineering company producing Phantom wireless speakers, amplifiers, earbuds, and licensed ADH amplification and acoustics technology.",
+    "headquarters": "Paris, France"
   },
   {
     "name": "Devicemarket",
@@ -3343,7 +3556,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://digico.biz",
+    "description": "British pro-audio manufacturer (part of Audiotonix) producing digital live mixing consoles, stage racks, and FPGA audio processing for touring, theater, and broadcast.",
+    "headquarters": "Chessington, UK"
   },
   {
     "name": "Digigram",
@@ -3376,7 +3592,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.dirac.com"
+    "website_url": "https://www.dirac.com",
+    "description": "Swedish digital audio optimization company developing room correction, active acoustic treatment, and sound-field tuning software for automotive, home theater, and mobile audio.",
+    "headquarters": "Uppsala, Sweden"
   },
   {
     "name": "Direct Sound",
@@ -3412,7 +3630,10 @@
     "extra_careers_urls": [
       "https://www.disneycareers.com/en/search-jobs/sound/",
       "https://www.disneycareers.com/en/search-jobs/music/"
-    ]
+    ],
+    "website_url": "https://thewaltdisneycompany.com",
+    "description": "Media and entertainment company operating film studios, theme parks, and streaming platforms with sound design, theatrical re-recording, and live show audio teams.",
+    "headquarters": "Burbank, CA, US"
   },
   {
     "name": "DistroKid",
@@ -3420,7 +3641,10 @@
     "category": "Streaming & Music Services",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://distrokid.com",
+    "description": "Independent music distribution service enabling artists and labels to distribute audio releases to streaming platforms and collect royalties.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Ditto Music",
@@ -3444,7 +3668,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.dlrgroup.com",
+    "description": "Integrated architecture and engineering firm with in-house acoustics, theater planning, and audiovisual design teams for performance, civic, and commercial buildings.",
+    "headquarters": "Omaha, NE, US"
   },
   {
     "name": "Doepfer Musikelektronik",
@@ -3461,8 +3688,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.dolby.com",
     "ats_type": "eightfold",
-    "ats_slug": "dolby.com"
+    "ats_slug": "dolby.com",
+    "description": "Audio and imaging technology company creating Dolby Atmos spatial audio, audio codecs, cinema sound systems, and developer tools for music, film, broadcast, and gaming.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Dongfeng Motor",
@@ -3487,7 +3717,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.dpamicrophones.com",
+    "description": "Danish pro-audio manufacturer crafting miniature lavalier, headset, instrument, and studio condenser microphones for broadcast, theater, film, and live sound.",
+    "headquarters": "Allerød, Denmark"
   },
   {
     "name": "Dreadbox",
@@ -3571,7 +3804,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://dyson.wd3.myworkdayjobs.com/dyson_careers?q=audio"
-    ]
+    ],
+    "website_url": "https://www.dyson.com",
+    "description": "Consumer technology company engineering acoustic motors, noise-reduction airflow systems, and active noise-cancelling headphones.",
+    "headquarters": "Singapore"
   },
   {
     "name": "Dysonics",
@@ -3791,8 +4027,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.electrovoice.com",
     "ats_type": "smartrecruiters",
-    "ats_slug": "keenfinity"
+    "ats_slug": "keenfinity",
+    "description": "Professional audio manufacturer producing loudspeakers, line arrays, amplifiers, and microphones for live sound reinforcement, broadcast, and installed venues.",
+    "headquarters": "Burnsville, MN, US"
   },
   {
     "name": "Electrocompaniet",
@@ -3808,7 +4047,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.ea.com",
+    "description": "Video game publisher and developer operating studios worldwide with sound design, interactive music, dialogue, and real-time audio engine teams.",
+    "headquarters": "Redwood City, CA, US"
   },
   {
     "name": "Elektron",
@@ -3828,7 +4070,9 @@
     "scrape_method": "http",
     "website_url": "https://elevenlabs.io/",
     "ats_type": "ashby",
-    "ats_slug": "elevenlabs"
+    "ats_slug": "elevenlabs",
+    "description": "Voice AI company developing neural text-to-speech, voice cloning, AI dubbing, sound effects generation, and real-time conversational audio platforms.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Elipson",
@@ -3844,7 +4088,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.ellipsishealth.com",
+    "ats_type": "ashby",
+    "description": "Healthcare voice AI company using vocal biomarker analysis and conversational speech agents to screen for behavioral health conditions and engage patients.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Embark Studios",
@@ -3948,7 +4195,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.epicgames.com",
+    "description": "Game developer and creator of Unreal Engine, developing MetaSounds procedural audio, spatial sound systems, and interactive audio for Fortnite and third-party studios.",
+    "headquarters": "Cary, NC, US"
   },
   {
     "name": "Epidemic Sound",
@@ -3956,7 +4206,10 @@
     "category": "Recording Studios & Post Houses",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.epidemicsound.com",
+    "description": "Swedish soundtrack and music-licensing company providing royalty-free music and sound effects catalogs and AI soundtracking tools for creators and brands.",
+    "headquarters": "Stockholm, Sweden"
   },
   {
     "name": "EPOS",
@@ -4004,7 +4257,10 @@
     "category": "Audio Semiconductors",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.esstech.com",
+    "description": "Audio semiconductor company designing SABRE high-resolution DACs, ADCs, headphone amplifiers, and USB audio codecs for audiophile, pro-audio, and mobile gear.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Etteplan",
@@ -4012,7 +4268,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "ats_type": "open_positions"
+    "website_url": "https://www.etteplan.com",
+    "ats_type": "open_positions",
+    "description": "Finnish engineering consultancy delivering embedded systems, acoustic design, audio hardware engineering, and software development for global industrial and consumer clients.",
+    "headquarters": "Espoo, Finland"
   },
   {
     "name": "Etymotic Research",
@@ -4159,7 +4418,10 @@
     "category": "Electronic Musical Instruments",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.fender.com",
+    "description": "Musical instrument and audio equipment manufacturer producing guitars, amplifiers, audio pedals, and PreSonus studio hardware and Studio One DAW software.",
+    "headquarters": "Los Angeles, CA, US"
   },
   {
     "name": "Fender Play",
@@ -4175,7 +4437,10 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.ferrari.com",
+    "description": "Italian luxury sports car manufacturer with acoustic and NVH engineering teams shaping powertrain sound quality, exhaust acoustics, and cabin audio.",
+    "headquarters": "Maranello, Italy"
   },
   {
     "name": "Fiat",
@@ -4209,7 +4474,9 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.findersseekers.io/",
-    "ats_type": "teamtailor"
+    "ats_type": "teamtailor",
+    "description": "Finnish deep-tech recruitment partner placing software, hardware, DSP, and AI engineers with Nordic and European technology companies.",
+    "headquarters": "Helsinki, Finland"
   },
   {
     "name": "Firaxis Games",
@@ -4299,7 +4566,10 @@
     "verified": true,
     "open_application": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.focal.com",
+    "description": "French acoustic manufacturer crafting hi-fi loudspeakers, audiophile and studio headphones, studio monitors, and in-car speaker drivers.",
+    "headquarters": "La Talaudière, France"
   },
   {
     "name": "Focus Entertainment",
@@ -4323,7 +4593,10 @@
     "category": "Audio Interfaces & Converters",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://focusrite.com",
+    "description": "British audio group behind Focusrite Scarlett interfaces, Novation synthesizers, ADAM Audio monitors, Martin Audio loudspeakers, and Sequential.",
+    "headquarters": "High Wycombe, UK"
   },
   {
     "name": "Ford",
@@ -4331,7 +4604,10 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.ford.com",
+    "description": "Automotive manufacturer engineering in-cabin sound systems, active noise control, acoustic glass, and vehicle NVH refinement across passenger and electric vehicles.",
+    "headquarters": "Dearborn, MI, US"
   },
   {
     "name": "Fortell",
@@ -4339,7 +4615,10 @@
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.fortell.com",
+    "description": "Hearing technology company building AI-powered hearing aids with custom silicon for real-time speech separation in noisy environments.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Fosi Audio",
@@ -4387,7 +4666,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.iis.fraunhofer.de",
+    "description": "German applied research institute behind MP3, AAC, xHE-AAC, and MPEG-H 3D Audio codecs, advancing audio coding, spatial sound, and broadcast technologies.",
+    "headquarters": "Erlangen, Germany"
   },
   {
     "name": "Free Field Technologies",
@@ -4460,7 +4742,10 @@
     "category": "Music Education Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.fullsail.edu",
+    "description": "Private university focused on entertainment and media degrees, including recording arts, show production, live sound, and music production.",
+    "headquarters": "Winter Park, FL, US"
   },
   {
     "name": "Funktion-One",
@@ -4468,7 +4753,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://funktion-one.com",
+    "description": "British pro-audio manufacturer designing distinctive horn-loaded point-source loudspeaker systems for nightclubs, music festivals, and live venues.",
+    "headquarters": "Dorking, UK"
   },
   {
     "name": "Furman Power",
@@ -4519,7 +4807,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://careers.garmin.com/jobs?keywords=acoustic"
-    ]
+    ],
+    "website_url": "https://www.garmin.com",
+    "description": "Navigation and wearable technology company developing marine audio (Fusion), aviation intercoms and audio panels, and voice-enabled consumer devices.",
+    "headquarters": "Olathe, KS, US"
   },
   {
     "name": "Gator Cases",
@@ -4536,7 +4827,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.gehealthcare.com",
+    "description": "Medical technology company engineering diagnostic ultrasound transducers, acoustic imaging systems, and clinical signal processing hardware and software.",
+    "headquarters": "Chicago, IL, US"
   },
   {
     "name": "Gearbox Software",
@@ -4612,7 +4906,9 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.gentexcorp.com/",
-    "ats_type": "paylocity"
+    "ats_type": "paylocity",
+    "description": "Electronics manufacturer producing automotive mirrors, cabin sensing, and aviation/defense communication headsets and helmet audio systems (Ops-Core/Gentex).",
+    "headquarters": "Zeeland, MI, US"
   },
   {
     "name": "German Physiks",
@@ -4652,7 +4948,10 @@
     "category": "Electronic Musical Instruments",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.gibson.com",
+    "description": "Musical instrument manufacturer producing Gibson and Epiphone guitars, Mesa/Boogie amplifiers, and KRK studio monitors.",
+    "headquarters": "Nashville, TN, US"
   },
   {
     "name": "Gikon Audio Academy",
@@ -4679,7 +4978,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://gngroup.wd502.myworkdayjobs.com/GN-Careers"
-    ]
+    ],
+    "website_url": "https://www.gn.com",
+    "description": "Danish audio and hearing technology group behind ReSound and Beltone hearing aids, Jabra enterprise headsets, and SteelSeries gaming audio hardware.",
+    "headquarters": "Ballerup, Denmark"
   },
   {
     "name": "Goertek",
@@ -4746,7 +5048,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://www.google.com/about/careers/applications/jobs/results/?q=dsp"
-    ]
+    ],
+    "website_url": "https://www.google.com",
+    "description": "Technology company building Pixel Buds, Nest speakers, Android audio frameworks, spatial audio, YouTube Music, and neural speech and audio AI models.",
+    "headquarters": "Mountain View, CA, US"
   },
   {
     "name": "Gotham Audio",
@@ -4773,8 +5078,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://gradium.ai",
     "ats_type": "homerun",
-    "ats_slug": "gradium"
+    "ats_slug": "gradium",
+    "description": "Voice AI company developing ultra-low-latency audio language models for real-time speech synthesis, speech recognition, and conversational agents.",
+    "headquarters": "Paris, France"
   },
   {
     "name": "Grado Labs",
@@ -4790,7 +5098,10 @@
     "category": "Audio Testing & Measurement",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.grasacoustics.com",
+    "description": "Danish acoustic test manufacturer producing precision measurement microphones, ear simulators, head-and-torso simulators, and acoustic calibration systems.",
+    "headquarters": "Holte, Denmark"
   },
   {
     "name": "Grason-Stadler (GSI)",
@@ -4913,8 +5224,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://hark.com",
     "ats_type": "greenhouse",
-    "ats_slug": "hark"
+    "ats_slug": "hark",
+    "description": "Artificial intelligence and hardware company building multimodal personal intelligence systems, audio interfaces, and next-generation AI devices.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Harley-Davidson",
@@ -4938,7 +5252,10 @@
       "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=sound",
       "https://jobsearch.harman.com/en_US/careers/SearchJobs/?search=amplifier"
     ],
-    "priority": true
+    "website_url": "https://www.harman.com",
+    "priority": true,
+    "description": "Samsung subsidiary developing connected automotive audio systems alongside professional and consumer brands including JBL, AKG, Mark Levinson, Revel, Lexicon, and Soundcraft.",
+    "headquarters": "Stamford, CT, US"
   },
   {
     "name": "Harmonai",
@@ -4977,7 +5294,9 @@
       "https://hdr.taleo.net/careersection/ex/jobsearch.ftl?keyword=audio"
     ],
     "website_url": "https://www.hdrinc.com/",
-    "ats_type": "taleo"
+    "ats_type": "taleo",
+    "description": "Architecture and engineering firm offering architectural acoustics, environmental noise assessment, vibration control, and audiovisual systems design.",
+    "headquarters": "Omaha, NE, US"
   },
   {
     "name": "HEAD acoustics",
@@ -4986,7 +5305,10 @@
     "verified": true,
     "open_application": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.head-acoustics.com",
+    "description": "German acoustic measurement company specializing in binaural head-and-torso simulators, NVH sound quality analysis, and telecom audio test systems.",
+    "headquarters": "Herzogenrath, Germany"
   },
   {
     "name": "Headspace",
@@ -5102,7 +5424,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://hexanyaudio.com/"
+    "website_url": "https://hexanyaudio.com/",
+    "description": "Full-service game audio studio providing sound design, original music composition, voiceover production, and middleware implementation for video games and VR.",
+    "headquarters": "Los Angeles, CA, US"
   },
   {
     "name": "HGC Engineering",
@@ -5110,7 +5434,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://acoustical-consultants.com",
+    "description": "Canadian consulting firm dedicated exclusively to acoustics, noise, and vibration engineering for architectural, industrial, and environmental projects.",
+    "headquarters": "Mississauga, Canada"
   },
   {
     "name": "HiBy Music",
@@ -5225,7 +5552,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://holoplot.com",
+    "description": "Berlin pro-audio company developing 3D audio-beamforming Matrix Array loudspeaker systems used in venues such as Sphere in Las Vegas.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "Honda",
@@ -5266,7 +5596,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.hoyoverse.com",
+    "description": "Global interactive entertainment brand behind Genshin Impact and Honkai: Star Rail, operating HOYO-MiX music production and game audio design teams.",
+    "headquarters": "Singapore"
   },
   {
     "name": "HP Inc.",
@@ -5274,7 +5607,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.hp.com",
+    "description": "Personal systems and printing company owning Poly and HyperX, engineering conferencing audio headsets, speakerphones, gaming audio, and laptop acoustics.",
+    "headquarters": "Palo Alto, CA, US"
   },
   {
     "name": "HP IQ",
@@ -5285,7 +5621,9 @@
     "scrape_method": "http",
     "website_url": "https://www.hp-iq.com",
     "ats_type": "greenhouse",
-    "ats_slug": "hp"
+    "ats_slug": "hp",
+    "description": "HP's AI innovation lab developing on-device AI orchestration, multimodal audio-voice workflows, and intelligent software experiences for commercial PCs.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "HTC (Vive)",
@@ -5309,7 +5647,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.huawei.com",
+    "description": "European research hub conducting R&D in audio signal processing, spatial acoustics, speech algorithms, and wireless hardware for Huawei devices.",
+    "headquarters": "Munich, Germany"
   },
   {
     "name": "Hugging Face Audio",
@@ -5317,7 +5658,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://huggingface.co",
+    "description": "Open-source AI platform hosting and advancing speech recognition, text-to-speech, music generation, and audio classification models and datasets.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Hume AI",
@@ -5325,7 +5669,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.hume.ai",
+    "ats_type": "ashby",
+    "description": "Voice AI research lab building expressive speech-to-speech models, voice synthesis, and vocal prosody analysis APIs.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Hungama",
@@ -5360,7 +5707,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://careers-americas.hyundai.com/hatci/search/?q=audio"
-    ]
+    ],
+    "website_url": "https://www.hatci.com",
+    "description": "North American R&D center for Hyundai, Kia, and Genesis vehicles, conducting automotive NVH, cabin acoustics, and active sound design engineering.",
+    "headquarters": "Superior Township, MI, US"
   },
   {
     "name": "Hyundai Motor",
@@ -5376,7 +5726,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.iacacoustics.com",
+    "description": "Noise control manufacturer (part of Catalyst Acoustics Group) producing acoustic enclosures, soundproof studio rooms, anechoic chambers, and audiometric test booths.",
+    "headquarters": "North Aurora, IL, US"
   },
   {
     "name": "IAG (International Audio Group)",
@@ -5387,7 +5740,8 @@
     "scrape_method": "http",
     "website_url": "https://iaggroup.com/",
     "ats_type": "awsm",
-    "description": "Parent of Wharfedale, Quad, Audiolab, Mission, Leak, Castle, Luxman and Wharfedale Pro. Every brand's jobs are posted here."
+    "description": "Parent of Wharfedale, Quad, Audiolab, Mission, Leak, Castle, Luxman and Wharfedale Pro. Every brand's jobs are posted here.",
+    "headquarters": "Huntingdon, UK"
   },
   {
     "name": "iBasso Audio",
@@ -5440,7 +5794,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "ats_type": "jibe"
+    "website_url": "https://www.iescomm.com",
+    "ats_type": "jibe",
+    "description": "Technology infrastructure integrator designing and installing commercial audiovisual, networked audio, paging, and communications systems across enterprise facilities.",
+    "headquarters": "Tempe, AZ, US"
   },
   {
     "name": "iFi Audio",
@@ -5472,7 +5829,10 @@
     "category": "Streaming & Music Services",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.iheart.com",
+    "description": "Audio media company (iHeartMedia) operating broadcast radio stations, digital streaming, live music festivals, and a major podcast network.",
+    "headquarters": "San Antonio, TX, US"
   },
   {
     "name": "IK Multimedia",
@@ -5481,7 +5841,10 @@
     "verified": true,
     "open_application": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.ikmultimedia.com",
+    "description": "Italian music technology company creating AmpliTube, TONEX, T-RackS, studio monitors, audio interfaces, and mobile music production hardware and plugins.",
+    "headquarters": "Modena, Italy"
   },
   {
     "name": "Image-Line (FL Studio)",
@@ -5519,7 +5882,9 @@
       "https://wd1.myworkdaysite.com/recruiting/imeg/Imeg_Careers?q=audio"
     ],
     "website_url": "https://www.imegcorp.com/",
-    "ats_type": "workday"
+    "ats_type": "workday",
+    "description": "Building engineering and consulting firm offering architectural acoustics, noise and vibration control, and audiovisual technology design.",
+    "headquarters": "Rock Island, IL, US"
   },
   {
     "name": "Immersive Audio",
@@ -5564,8 +5929,11 @@
       "https://jobs.infineon.com/careers?query=dsp",
       "https://jobs.infineon.com/careers?query=acoustic"
     ],
+    "website_url": "https://www.infineon.com",
     "ats_type": "eightfold",
-    "ats_slug": "infineon.com"
+    "ats_slug": "infineon.com",
+    "description": "German semiconductor manufacturer producing XENSIV MEMS microphones, MERUS Class-D audio amplifiers, and embedded audio power management silicon.",
+    "headquarters": "Neubiberg, Germany"
   },
   {
     "name": "inMusic Brands",
@@ -5573,7 +5941,10 @@
     "category": "Electronic Musical Instruments",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.inmusicbrands.com",
+    "description": "Music technology and DJ hardware group owning Akai Professional, Denon DJ, Numark, Rane, Alesis, M-Audio, Moog Music, and AIR Music Tech.",
+    "headquarters": "Cumberland, RI, US"
   },
   {
     "name": "Insomniac Games",
@@ -5629,7 +6000,10 @@
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.interacoustics.com",
+    "description": "Danish diagnostic audiology manufacturer (part of Demant) producing audiometers, tympanometers, and clinical hearing and balance assessment systems.",
+    "headquarters": "Middelfart, Denmark"
   },
   {
     "name": "Interfacio",
@@ -5638,7 +6012,9 @@
     "verified": true,
     "source": "manual",
     "website_url": "https://interfacio.com/",
-    "ats_type": "wp_category"
+    "ats_type": "wp_category",
+    "description": "Specialist recruitment agency placing engineering, product, sales, and executive talent exclusively across the pro-audio, music technology, lighting, and AV industries.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Inventis",
@@ -5657,7 +6033,9 @@
     "scrape_method": "http",
     "website_url": "https://inworld.ai",
     "ats_type": "ashby",
-    "ats_slug": "inworld-ai"
+    "ats_slug": "inworld-ai",
+    "description": "AI platform building real-time conversational agents, expressive text-to-speech, and low-latency voice runtime systems for games and consumer applications.",
+    "headquarters": "Mountain View, CA, US"
   },
   {
     "name": "IOAudio Academy",
@@ -5714,7 +6092,10 @@
     "category": "DAW & Music Production Software",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.izotope.com",
+    "description": "Audio software company (part of Native Instruments) developing RX audio repair, Ozone mastering, Neutron mixing, and intelligent audio DSP plugins.",
+    "headquarters": "Cambridge, MA, US"
   },
   {
     "name": "Jabra",
@@ -5731,7 +6112,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.jacksonfamilywines.com/"
+    "website_url": "https://www.jacksonfamilywines.com/",
+    "description": "Family-owned wine company operating hospitality venues and event spaces supported by internal audiovisual and live event technical staff.",
+    "headquarters": "Santa Rosa, CA, US"
   },
   {
     "name": "Jaguar Land Rover",
@@ -5747,7 +6130,10 @@
     "category": "Audio Retailers & Distributors",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.jamindustries.com",
+    "description": "North American distributor and owner of pro-audio, musical instrument, and consumer electronics brands including American Music & Sound and Erikson Audio.",
+    "headquarters": "Montreal, Canada"
   },
   {
     "name": "Jamo Speakers",
@@ -5787,7 +6173,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.jetaviation.com",
+    "description": "Business aviation services company performing custom aircraft cabin completions, including interior soundproofing, vibroacoustic damping, and cabin acoustic engineering.",
+    "headquarters": "Basel, Switzerland"
   },
   {
     "name": "JH Audio",
@@ -5958,7 +6347,10 @@
     "category": "Car Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.kicker.com",
+    "description": "Car, marine, and powersports audio manufacturer (Stillwater Designs) producing subwoofers, amplifiers, speakers, and DSP processors.",
+    "headquarters": "Stillwater, OK, US"
   },
   {
     "name": "Kimber Kable",
@@ -5976,7 +6368,9 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://www.kimley-horn.com/",
-    "ats_type": "jibe"
+    "ats_type": "jibe",
+    "description": "Planning and engineering consultancy with environmental acoustics and traffic noise modeling teams supporting transportation and urban development projects.",
+    "headquarters": "Raleigh, NC, US"
   },
   {
     "name": "Kinetics Noise Control",
@@ -5985,8 +6379,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://kineticsnoise.com",
     "ats_type": "smartrecruiters",
-    "ats_slug": "kineticsnoisecontrol"
+    "ats_slug": "kineticsnoisecontrol",
+    "description": "Manufacturer of acoustic panels, floating floors, sound isolation walls, and vibration isolation systems for studios, buildings, and industrial facilities.",
+    "headquarters": "Dublin, OH, US"
   },
   {
     "name": "Kirkegaard Associates",
@@ -5994,7 +6391,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.kirkegaard.com",
+    "description": "Acoustic and audiovisual consulting firm specializing in concert halls, performing arts centers, recording spaces, and architectural acoustics worldwide.",
+    "headquarters": "Chicago, IL, US"
   },
   {
     "name": "KKBox",
@@ -6118,7 +6518,9 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "website_url": "https://krisp.ai"
+    "website_url": "https://krisp.ai",
+    "description": "Audio AI company developing real-time neural noise cancellation, echo removal, accent conversion, and meeting transcription software for voice calls.",
+    "headquarters": "Berkeley, CA, US"
   },
   {
     "name": "Krix Loudspeakers",
@@ -6174,7 +6576,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.kv2audio.com",
+    "description": "Czech pro-audio manufacturer designing point-source loudspeakers, line arrays, and high-definition analog-hybrid amplifiers for live sound and installations.",
+    "headquarters": "Milevsko, Czech Republic"
   },
   {
     "name": "KV331 Audio",
@@ -6198,7 +6603,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.l-acoustics.com",
+    "description": "French pro-audio manufacturer known for line-array loudspeaker systems, amplified controllers, Soundvision modeling software, and L-ISA spatial audio technology.",
+    "headquarters": "Marcoussis, France"
   },
   {
     "name": "Lab.gruppen",
@@ -6242,7 +6650,9 @@
     "scrape_method": "http",
     "website_url": "https://www.langan.com/",
     "ats_type": "greenhouse",
-    "ats_slug": "langanengineeringandenvironmentalservicesllc"
+    "ats_slug": "langanengineeringandenvironmentalservicesllc",
+    "description": "Engineering and environmental consulting firm offering environmental noise studies, vibration monitoring, and acoustic impact assessments for land development and infrastructure.",
+    "headquarters": "Parsippany, NJ, US"
   },
   {
     "name": "Laran",
@@ -6250,7 +6660,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://laran.com",
+    "description": "Acoustic sensing and AI company (formerly Soundryx) building large-scale acoustic sensor networks and event-classification systems for industrial and security applications.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Larian Studios",
@@ -6258,7 +6671,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://larian.com",
+    "description": "Independent RPG game studio behind Baldur's Gate 3 and Divinity, with dedicated audio programming, sound design, and orchestral music implementation teams.",
+    "headquarters": "Ghent, Belgium"
   },
   {
     "name": "Last.fm (CBS)",
@@ -6317,7 +6733,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.lectrosonics.com",
+    "description": "U.S. pro-audio manufacturer producing digital wireless microphone systems, IFB receivers, and DSP audio processors for film, television, and theater.",
+    "headquarters": "Rio Rancho, NM, US"
   },
   {
     "name": "Legrand AV",
@@ -6326,7 +6745,10 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "ats_type": "oracle"
+    "website_url": "https://www.legrandav.com",
+    "ats_type": "oracle",
+    "description": "Commercial and residential AV manufacturer encompassing Chief, Middle Atlantic, Da-Lite, Vaddio, and Luxul for pro-AV mounting, racks, and conferencing audio.",
+    "headquarters": "Eden Prairie, MN, US"
   },
   {
     "name": "Lehle",
@@ -6345,7 +6767,10 @@
     "extra_careers_urls": [
       "https://leidos.wd5.myworkdayjobs.com/External?q=sonar"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.leidos.com",
+    "ats_type": "workday",
+    "description": "Defense, aviation, and technology contractor providing underwater acoustics, sonar signal processing, and acoustic intelligence engineering.",
+    "headquarters": "Reston, VA, US"
   },
   {
     "name": "LennarDigital",
@@ -6375,7 +6800,9 @@
       "https://careers.leonardodrs.com/search/?q=audio"
     ],
     "website_url": "https://www.leonardodrs.com/",
-    "ats_type": "successfactors"
+    "ats_type": "successfactors",
+    "description": "Defense technology contractor developing naval sonar, acoustic sensor payloads, and signal processing systems for maritime and aerospace platforms.",
+    "headquarters": "Arlington, VA, US"
   },
   {
     "name": "LePou Plugins",
@@ -6475,7 +6902,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.liquid.ai",
+    "description": "AI research company building efficient liquid foundation models for edge and on-device deployment, including low-latency audio and speech processing.",
+    "headquarters": "Cambridge, MA, US"
   },
   {
     "name": "Listen Inc",
@@ -6484,7 +6914,10 @@
     "verified": true,
     "open_application": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.listeninc.com",
+    "description": "Audio test and measurement company developing SoundCheck software and electroacoustic measurement hardware for speakers, headphones, microphones, and hearing devices.",
+    "headquarters": "Boston, MA, US"
   },
   {
     "name": "Live Nation",
@@ -6493,7 +6926,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.livenation.com/"
+    "website_url": "https://www.livenation.com/",
+    "description": "Global live entertainment company promoting concerts, operating music venues and festivals, and employing live sound, production, and venue audio engineers.",
+    "headquarters": "Beverly Hills, CA, US"
   },
   {
     "name": "LiveKit",
@@ -6501,7 +6936,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://livekit.io",
+    "ats_type": "ashby",
+    "description": "Real-time audio and video infrastructure company developing open-source WebRTC servers and SDKs widely used to power low-latency voice AI agents.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "LiveOne",
@@ -6547,7 +6985,9 @@
     ],
     "website_url": "https://www.lockheedmartin.com",
     "ats_type": "eightfold",
-    "ats_slug": "lockheedmartin.com"
+    "ats_slug": "lockheedmartin.com",
+    "description": "Aerospace and defense contractor developing sonar, undersea acoustic sensing, acoustic signature reduction, and signal processing systems.",
+    "headquarters": "Bethesda, MD, US"
   },
   {
     "name": "Logitech",
@@ -6556,8 +6996,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.logitech.com",
     "ats_type": "workday",
-    "ats_slug": "logitech.wd5/Logitech"
+    "ats_slug": "logitech.wd5/Logitech",
+    "description": "Peripherals and personal electronics company producing Ultimate Ears speakers, Astro and Logitech G gaming headsets, Blue microphones, and video conferencing audio gear.",
+    "headquarters": "Lausanne, Switzerland"
   },
   {
     "name": "Loopcloud",
@@ -6589,7 +7032,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "results_list"
+    "website_url": "https://www.lanl.gov",
+    "ats_type": "results_list",
+    "description": "U.S. Department of Energy national laboratory conducting research in physical acoustics, infrasound sensing, ultrasonic imaging, and acoustic signal processing.",
+    "headquarters": "Los Alamos, NM, US"
   },
   {
     "name": "Lotoo",
@@ -6632,7 +7078,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday"
+    "website_url": "https://www.lpl.com",
+    "ats_type": "workday",
+    "description": "Independent broker-dealer and financial services firm operating corporate broadcast studios, executive town halls, and enterprise audiovisual systems.",
+    "headquarters": "San Diego, CA, US"
   },
   {
     "name": "LR Baggs",
@@ -6648,8 +7097,11 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "manual",
+    "website_url": "https://lucidmotors.com",
     "ats_type": "greenhouse",
-    "ats_slug": "lucidmotors"
+    "ats_slug": "lucidmotors",
+    "description": "Electric vehicle manufacturer engineering Surreal Sound Pro Dolby Atmos cabin audio, active road-noise cancellation, and vehicle NVH systems.",
+    "headquarters": "Newark, CA, US"
   },
   {
     "name": "Lucid Technology",
@@ -6973,7 +7425,10 @@
     "category": "Music Education Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.mcgill.ca/music",
+    "description": "Music Technology area and CIRMMT research center at McGill University advancing acoustics, sound recording, audio DSP, and music information retrieval.",
+    "headquarters": "Montreal, Canada"
   },
   {
     "name": "McIntosh Automotive",
@@ -6981,7 +7436,10 @@
     "category": "Car Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.mcintoshlabs.com",
+    "description": "Automotive audio division of McIntosh Laboratory (now part of Bose) engineering branded premium sound systems for luxury vehicles.",
+    "headquarters": "Binghamton, NY, US"
   },
   {
     "name": "McKay Conant Hoover",
@@ -7008,7 +7466,9 @@
     "scrape_method": "http",
     "website_url": "https://www.meengineers.com/",
     "ats_type": "bamboohr",
-    "ats_slug": "meengineers"
+    "ats_slug": "meengineers",
+    "description": "Building engineering firm specializing in sports, entertainment, and commercial facilities, including architectural acoustics and stadium audiovisual systems.",
+    "headquarters": "Golden, CO, US"
   },
   {
     "name": "MED-EL",
@@ -7104,7 +7564,10 @@
     "scrape_method": "playwright",
     "extra_careers_urls": [
       "https://www.metacareers.com/jobsearch/?q=sound"
-    ]
+    ],
+    "website_url": "https://www.meta.com",
+    "description": "Technology company developing spatial audio, acoustic hardware, beamforming microphone arrays, and speech AI for Quest VR headsets, smart glasses, and Reality Labs.",
+    "headquarters": "Menlo Park, CA, US"
   },
   {
     "name": "Metric Halo",
@@ -7128,7 +7591,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://meyersound.com",
+    "description": "Pro-audio manufacturer building self-powered loudspeakers, cinema sound systems, digital audio processors, and Constellation active architectural acoustics.",
+    "headquarters": "Berkeley, CA, US"
   },
   {
     "name": "Micca",
@@ -7172,8 +7638,11 @@
     "extra_careers_urls": [
       "https://apply.careers.microsoft.com/careers?query=speech"
     ],
+    "website_url": "https://www.microsoft.com",
     "ats_type": "eightfold",
-    "ats_slug": "microsoft.com"
+    "ats_slug": "microsoft.com",
+    "description": "Technology company developing Windows audio architecture, Teams real-time speech enhancement, Xbox spatial audio, Surface acoustics, and Azure Speech AI.",
+    "headquarters": "Redmond, WA, US"
   },
   {
     "name": "Middle Atlantic",
@@ -7189,7 +7658,10 @@
     "category": "Music Education Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.mtsu.edu",
+    "description": "Public university renowned for its Department of Recording Industry, offering audio production, live sound, and music business degree programs.",
+    "headquarters": "Murfreesboro, TN, US"
   },
   {
     "name": "Miktek",
@@ -7241,7 +7713,9 @@
     "extra_careers_urls": [
       "https://careers.mitre.org/us/en/search-results?keywords=sonar"
     ],
-    "website_url": "https://www.mitre.org/"
+    "website_url": "https://www.mitre.org/",
+    "description": "Not-for-profit operator of federally funded R&D centers conducting research in underwater acoustics, speech processing, sonar, and acoustic sensing.",
+    "headquarters": "Bedford, MA, US"
   },
   {
     "name": "Mixcloud",
@@ -7425,7 +7899,10 @@
     "extra_careers_urls": [
       "https://motorolasolutions.wd5.myworkdayjobs.com/Careers?q=acoustic"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.motorolasolutions.com",
+    "ats_type": "workday",
+    "description": "Public safety and enterprise communications company developing two-way radios, mission-critical audio accessories, noise suppression DSP, and voice dispatch systems.",
+    "headquarters": "Chicago, IL, US"
   },
   {
     "name": "Mott MacDonald",
@@ -7441,7 +7918,10 @@
     "category": "Audio Interfaces & Converters",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://motu.com",
+    "description": "Audio hardware and software company developing Digital Performer DAW, Thunderbolt/USB studio audio interfaces, and AVB networked audio gear.",
+    "headquarters": "Cambridge, MA, US"
   },
   {
     "name": "MPEG (ISO/IEC)",
@@ -7481,7 +7961,10 @@
     "category": "DAW & Music Production Software",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.mu.se",
+    "description": "Music software company behind Audacity, MuseScore, Ultimate Guitar, and StaffPad, building creation, notation, and audio editing tools for musicians.",
+    "headquarters": "Limassol, Cyprus"
   },
   {
     "name": "Musi",
@@ -7521,7 +8004,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.musictribe.com",
+    "description": "Pro-audio and musical instrument holding group owning Behringer, Midas, Klark Teknik, TC Electronic, Tannoy, Lab Gruppen, and Turbosound.",
+    "headquarters": "Dubai, UAE"
   },
   {
     "name": "Music123",
@@ -7654,8 +8140,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
+    "website_url": "https://www.naimaudio.com",
     "ats_type": "pinpoint",
-    "ats_slug": "naimaudio"
+    "ats_slug": "naimaudio",
+    "description": "British hi-fi manufacturer designing reference amplifiers, music streamers, wireless speakers, and luxury automotive audio systems alongside sister brand Focal.",
+    "headquarters": "Salisbury, UK"
   },
   {
     "name": "Nakamichi",
@@ -7738,7 +8227,10 @@
     "category": "Recording Studios & Post Houses",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.nbcuniversal.com",
+    "description": "Media and entertainment group operating television networks, Universal Pictures, and podcast studios with broadcast audio, re-recording mixing, and post-production teams.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "NCSoft",
@@ -7802,7 +8294,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.neumann.com",
+    "description": "German studio audio manufacturer (part of Sennheiser) renowned for condenser microphones, KH studio monitors, studio headphones, and audio interfaces.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "Neuphonic",
@@ -7810,7 +8305,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://neuphonic.com",
+    "ats_type": "ashby",
+    "description": "London voice AI startup developing ultra-fast, low-latency text-to-speech and real-time voice agent APIs.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Neural DSP",
@@ -7867,7 +8365,10 @@
     "category": "Recording Studios & Post Houses",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday"
+    "website_url": "https://www.nexstar.tv",
+    "ats_type": "workday",
+    "description": "U.S. television broadcasting and digital media company operating local stations and national networks with broadcast audio engineering and post-production teams.",
+    "headquarters": "Irving, TX, US"
   },
   {
     "name": "NHT Loudspeakers",
@@ -7921,7 +8422,9 @@
     "scrape_method": "http",
     "website_url": "https://www.nintendo.com/",
     "ats_type": "greenhouse",
-    "ats_slug": "nintendo"
+    "ats_slug": "nintendo",
+    "description": "Video game and console company developing interactive game audio, music composition, sound design, and embedded console audio systems.",
+    "headquarters": "Kyoto, Japan"
   },
   {
     "name": "NIO",
@@ -7979,7 +8482,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "ats_type": "teamtailor"
+    "website_url": "https://www.nordicsemi.com",
+    "ats_type": "teamtailor",
+    "description": "Norwegian fabless semiconductor company developing low-power Bluetooth LE Audio SoCs, wireless audio connectivity chips, and embedded audio firmware.",
+    "headquarters": "Trondheim, Norway"
   },
   {
     "name": "Nordost",
@@ -8010,8 +8516,11 @@
       "https://ngc.eightfold.ai/careers?query=audio",
       "https://ngc.eightfold.ai/careers?query=sonar"
     ],
+    "website_url": "https://www.northropgrumman.com",
     "ats_type": "eightfold",
-    "ats_slug": "ngc.com"
+    "ats_slug": "ngc.com",
+    "description": "Aerospace and defense company engineering undersea sonar sensors, acoustic signal processing, aeroacoustics, and vibroacoustic testing for defense systems.",
+    "headquarters": "Falls Church, VA, US"
   },
   {
     "name": "Nothing",
@@ -8020,8 +8529,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://nothing.tech",
     "ats_type": "greenhouse",
-    "ats_slug": "nothing"
+    "ats_slug": "nothing",
+    "description": "London consumer technology company designing Ear true-wireless earbuds, headphones, and smartphones with distinctive industrial design and acoustic tuning.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Novation DJ",
@@ -8037,7 +8549,10 @@
     "category": "Streaming & Music Services",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.npr.org",
+    "description": "Independent U.S. public radio network producing national news broadcasts, podcasts, Tiny Desk concerts, and audio journalism with broadcast and studio engineering teams.",
+    "headquarters": "Washington, DC, US"
   },
   {
     "name": "NTi Audio",
@@ -8053,7 +8568,10 @@
     "category": "Audio Health & Wellness",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.nudge.com",
+    "description": "Neurotechnology startup developing non-invasive brain interfaces using low-intensity focused ultrasound transducers and acoustic beamforming hardware.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Nuheara",
@@ -8077,7 +8595,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.nureva.com",
+    "description": "Canadian pro-AV manufacturer creating Microphone Mist audio conferencing bars and cloud-managed room audio systems for classrooms and offices.",
+    "headquarters": "Calgary, Canada"
   },
   {
     "name": "NVIDIA",
@@ -8117,7 +8638,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.oceaneering.com",
+    "description": "Subsea engineering and robotics company developing underwater acoustic positioning, sonar imaging, and subsea telemetry systems.",
+    "headquarters": "Houston, TX, US"
   },
   {
     "name": "Octave Audio",
@@ -8215,7 +8739,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://openai.com",
+    "description": "AI research and deployment company building Whisper speech recognition, real-time multimodal voice models, and neural audio generation systems.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Oppo",
@@ -8383,7 +8910,10 @@
     "category": "Staffing & Recruiting Agencies",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://paradigmnat.com",
+    "description": "Technical staffing and recruitment firm placing engineering, IT, and specialized hardware and audiovisual talent with enterprise clients.",
+    "headquarters": "Houston, TX, US"
   },
   {
     "name": "Paradox Interactive",
@@ -8407,7 +8937,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.parloa.com",
+    "ats_type": "ashby",
+    "description": "German conversational AI platform providing enterprise voice agents and automated contact center speech workflows.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "Pass Labs",
@@ -8483,7 +9016,10 @@
     "extra_careers_urls": [
       "https://psu.wd1.myworkdayjobs.com/PSU_Staff?q=audio",
       "https://psu.wd1.myworkdayjobs.com/PSU_Staff?q=acoustics"
-    ]
+    ],
+    "website_url": "https://www.psu.edu",
+    "description": "Public research university housing a graduate acoustics program and the Applied Research Laboratory conducting underwater acoustics, sonar, and signal processing research.",
+    "headquarters": "University Park, PA, US"
   },
   {
     "name": "Perkins&Will",
@@ -8510,7 +9046,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://philips.wd3.myworkdayjobs.com/jobs-and-careers?q=signal+processing"
-    ]
+    ],
+    "website_url": "https://www.philips.com",
+    "description": "Dutch health technology company developing diagnostic ultrasound transducers, acoustic imaging systems, and medical patient-monitoring acoustics.",
+    "headquarters": "Amsterdam, Netherlands"
   },
   {
     "name": "Phonic",
@@ -8526,7 +9065,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://phonic.ai",
+    "ats_type": "ashby",
+    "description": "Voice AI startup building native speech-to-speech foundation models designed for low-latency, natural turn-taking conversational voice agents.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Photoservice",
@@ -8631,7 +9173,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://pmygroup.com/"
+    "website_url": "https://pmygroup.com/",
+    "description": "Global venue technology firm designing and integrating large-scale audiovisual, broadcast audio, and sound systems for stadiums, arenas, and entertainment districts.",
+    "headquarters": "Melbourne, Australia"
   },
   {
     "name": "Pocket",
@@ -8641,7 +9185,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://heypocket.com",
-    "description": "Pocket builds an AI voice recorder: a hardware device and app for capturing and taking notes on real-world conversations. A Y Combinator W26 company based in San Francisco."
+    "description": "Pocket builds an AI voice recorder: a hardware device and app for capturing and taking notes on real-world conversations. A Y Combinator W26 company based in San Francisco.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Pocket Casts",
@@ -8978,7 +9523,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.qtsdatacenters.com",
+    "description": "Data center operator employing environmental and mechanical acoustics engineers to manage community noise, generator sound attenuation, and facility acoustics.",
+    "headquarters": "Overland Park, KS, US"
   },
   {
     "name": "Qu-Bit Electronix",
@@ -9014,9 +9562,12 @@
     "extra_careers_urls": [
       "https://careers.qualcomm.com/careers?query=dsp"
     ],
+    "website_url": "https://www.qualcomm.com",
     "priority": true,
     "ats_type": "eightfold",
-    "ats_slug": "qualcomm.com"
+    "ats_slug": "qualcomm.com",
+    "description": "Semiconductor and wireless technology company developing Snapdragon Sound, aptX Bluetooth audio codecs, active noise cancellation silicon, and low-power audio DSP platforms.",
+    "headquarters": "San Diego, CA, US"
   },
   {
     "name": "Quantum Systems",
@@ -9025,8 +9576,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://quantum-systems.com",
     "ats_type": "recruitee",
-    "ats_slug": "quantumsystemsgmbh"
+    "ats_slug": "quantumsystemsgmbh",
+    "description": "German aerial robotics company developing autonomous eVTOL reconnaissance drones with low-acoustic-signature propulsion and airborne sensor payloads.",
+    "headquarters": "Gilching, Germany"
   },
   {
     "name": "Quest Global",
@@ -9037,7 +9591,10 @@
     "scrape_method": "playwright",
     "extra_careers_urls": [
       "https://careers.quest-global.com/global/en/search-results?keywords=acoustic"
-    ]
+    ],
+    "website_url": "https://www.quest-global.com",
+    "description": "Product engineering services company providing embedded software, acoustic testing, NVH, and audio firmware engineering for automotive, consumer, and industrial clients.",
+    "headquarters": "Singapore"
   },
   {
     "name": "Questyle",
@@ -9117,7 +9674,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.ramboll.com",
+    "description": "International engineering and architecture consultancy with dedicated acoustic engineering teams working on building acoustics, environmental noise, vibration, and soundscape design.",
+    "headquarters": "Copenhagen, Denmark"
   },
   {
     "name": "Rane",
@@ -9168,8 +9728,11 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
+    "website_url": "https://www.razer.com",
     "ats_type": "workday",
-    "ats_slug": "razer.wd3/Careers"
+    "ats_slug": "razer.wd3/Careers",
+    "description": "Gaming hardware company designing headsets, microphones, soundbars, and THX Spatial Audio software for PC and console gamers.",
+    "headquarters": "Irvine, CA, US"
   },
   {
     "name": "RBH Sound",
@@ -9319,8 +9882,7 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright",
-    "scrape_blocked": true
+    "scrape_method": "playwright"
   },
   {
     "name": "Resident Advisor",
@@ -9420,7 +9982,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.rfvenue.com",
+    "description": "Pro-audio RF hardware manufacturer designing specialized antennas, spectrum analyzers, and signal distribution systems for wireless microphones and IEMs.",
+    "headquarters": "Walpole, MA, US"
   },
   {
     "name": "RHA Technologies",
@@ -9444,7 +10009,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.riedel.net",
+    "description": "German broadcast and live-event technology manufacturer producing Bolero wireless intercoms, Artist digital intercom matrices, and real-time audio/video networking.",
+    "headquarters": "Wuppertal, Germany"
   },
   {
     "name": "Rime",
@@ -9452,7 +10020,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://rime.ai",
+    "ats_type": "ashby",
+    "description": "Voice AI company building low-latency, natural-sounding neural text-to-speech models tailored for enterprise voice agents and telephony.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "RingCentral",
@@ -9460,7 +10031,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.ringcentral.com",
+    "description": "Cloud communications provider building enterprise VoIP, real-time speech processing, WebRTC audio, and AI contact-center voice platforms.",
+    "headquarters": "Belmont, CA, US"
   },
   {
     "name": "Riot Games",
@@ -9468,7 +10042,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.riotgames.com",
+    "description": "Video game developer and publisher behind League of Legends and Valorant, with in-house sound design, music production, and audio engineering teams.",
+    "headquarters": "Los Angeles, CA, US"
   },
   {
     "name": "Rivera Amplification",
@@ -9497,7 +10074,10 @@
     "extra_careers_urls": [
       "https://careers.rivian.com/jobs?keywords=acoustic"
     ],
-    "ats_type": "jibe"
+    "website_url": "https://rivian.com",
+    "ats_type": "jibe",
+    "description": "Electric vehicle manufacturer engineering proprietary in-cabin spatial audio systems, speaker acoustics, NVH control, and EV exterior sound design.",
+    "headquarters": "Irvine, CA, US"
   },
   {
     "name": "RMBAV",
@@ -9553,7 +10133,10 @@
     "category": "Car Audio",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://rockfordfosgate.com",
+    "description": "Car, marine, and powersports audio manufacturer producing amplifiers, subwoofers, speakers, and OEM vehicle sound systems.",
+    "headquarters": "Tempe, AZ, US"
   },
   {
     "name": "Rockstar Games",
@@ -9696,7 +10279,10 @@
     "extra_careers_urls": [
       "https://globalhr.wd5.myworkdayjobs.com/REC_RTX_Ext_Gateway?q=sonar"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.rtx.com",
+    "ats_type": "workday",
+    "description": "Aerospace and defense company encompassing Raytheon, Pratt & Whitney, and Collins Aerospace, with acoustics roles spanning jet engine aeroacoustics and sonar systems.",
+    "headquarters": "Arlington, VA, US"
   },
   {
     "name": "Ruark Audio",
@@ -9732,7 +10318,9 @@
     "scrape_method": "http",
     "website_url": "https://rwdi.com/",
     "ats_type": "pinpoint",
-    "ats_slug": "rwdi"
+    "ats_slug": "rwdi",
+    "description": "Consulting engineering firm providing environmental noise, building acoustics, vibration control, and wind-induced acoustic assessments for buildings and infrastructure.",
+    "headquarters": "Guelph, Canada"
   },
   {
     "name": "SAE Institute",
@@ -9761,7 +10349,9 @@
       "https://recruiting2.ultipro.com/SAL1016SALO/JobBoard/3347ce03-ba60-4bdc-8af2-26369c80b18f/?q=audio"
     ],
     "website_url": "https://www.salasobrien.com/",
-    "ats_type": "ultipro"
+    "ats_type": "ultipro",
+    "description": "Engineering and technical consulting firm with dedicated acoustics, noise and vibration, and audiovisual design teams for commercial and institutional buildings.",
+    "headquarters": "Irvine, CA, US"
   },
   {
     "name": "Salter (Acoustics)",
@@ -9833,7 +10423,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.saronic.com",
+    "ats_type": "ashby",
+    "description": "Maritime defense technology company building autonomous surface vessels equipped with sonar, acoustic sensing, and maritime signal processing systems.",
+    "headquarters": "Austin, TX, US"
   },
   {
     "name": "SB Satori",
@@ -9883,7 +10476,9 @@
     "verified": true,
     "source": "manual",
     "website_url": "https://www.scripps.edu/",
-    "ats_type": "ultipro"
+    "ats_type": "ultipro",
+    "description": "Nonprofit biomedical research institute supporting campus conference centers, lecture halls, and scientific events with audiovisual and live sound staff.",
+    "headquarters": "La Jolla, CA, US"
   },
   {
     "name": "sE Electronics",
@@ -9915,7 +10510,10 @@
     "category": "Headphones & Personal Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.sennheiser.com",
+    "description": "German pro-audio manufacturer specializing in microphones, wireless RF systems, AMBEO spatial audio, studio monitors, and business communication audio.",
+    "headquarters": "Wedemark, Germany"
   },
   {
     "name": "Sensaphonics",
@@ -9964,7 +10562,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.sesame.com",
+    "description": "Voice AI and wearable computing company developing conversational speech models with lifelike prosody alongside lightweight voice-first smart glasses.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Shanling",
@@ -9996,7 +10597,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.smwllc.com",
+    "description": "International consulting firm specializing in architectural acoustics, audiovisual technology, security, and IT design for commercial, cultural, and educational spaces.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Shepperton Studios",
@@ -10029,7 +10633,10 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "priority": true
+    "website_url": "https://www.shure.com",
+    "priority": true,
+    "description": "Audio manufacturer producing microphones, wireless systems, in-ear monitors, headphones, and networked conferencing audio hardware for stage, studio, broadcast, and enterprise spaces.",
+    "headquarters": "Niles, IL, US"
   },
   {
     "name": "Shutterstock Music",
@@ -10061,7 +10668,10 @@
     "category": "Staffing & Recruiting Agencies",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.sigmaconnectivity.com",
+    "description": "Swedish design house providing acoustic engineering, hardware prototyping, and audio lab testing for consumer electronics, hearables, and IoT brands.",
+    "headquarters": "Lund, Sweden"
   },
   {
     "name": "Signalogic",
@@ -10113,7 +10723,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://careers.singaporetech.edu.sg/search/?q=audio"
-    ]
+    ],
+    "website_url": "https://www.singaporetech.edu.sg",
+    "description": "Applied learning university in Singapore conducting research in underwater acoustics, signal processing, and engineering acoustics.",
+    "headquarters": "Singapore"
   },
   {
     "name": "SiriusXM",
@@ -10181,7 +10794,9 @@
       "https://careers.skyworksinc.com/search/?q=audio"
     ],
     "website_url": "https://www.skyworksinc.com/",
-    "ats_type": "successfactors"
+    "ats_type": "successfactors",
+    "description": "Semiconductor company manufacturing analog, mixed-signal, and bulk acoustic wave (BAW/SAW) filter technologies alongside wireless audio connectivity chips.",
+    "headquarters": "Irvine, CA, US"
   },
   {
     "name": "Slack Voice (Salesforce)",
@@ -10208,7 +10823,10 @@
     "extra_careers_urls": [
       "https://apply.slb.com/careers?domain=slb.com&query=acoustic"
     ],
-    "ats_type": "eightfold"
+    "website_url": "https://www.slb.com",
+    "ats_type": "eightfold",
+    "description": "Global energy technology company (formerly Schlumberger) engineering acoustic well-logging tools, ultrasonic transducers, and downhole seismic sensing.",
+    "headquarters": "Houston, TX, US"
   },
   {
     "name": "Sleep Cycle",
@@ -10247,7 +10865,9 @@
     ],
     "website_url": "https://www.slrconsulting.com",
     "ats_type": "workday",
-    "ats_slug": "slrconsulting.wd103/SLRCareers"
+    "ats_slug": "slrconsulting.wd103/SLRCareers",
+    "description": "Global environmental and advisory consultancy with acoustics, noise, and vibration teams serving infrastructure, energy, industrial, and architectural projects.",
+    "headquarters": "Aylesbury, UK"
   },
   {
     "name": "Smallest AI",
@@ -10282,7 +10902,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.ssr-inc.com",
+    "description": "Engineering design and facility consulting firm (SSR) providing architectural acoustics, noise and vibration control, and audiovisual systems engineering.",
+    "headquarters": "Nashville, TN, US"
   },
   {
     "name": "SnoreLab",
@@ -10315,7 +10938,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://solidstatelogic.com",
+    "description": "British pro-audio manufacturer (part of Audiotonix) producing large-format analog and digital studio, broadcast, and live mixing consoles, interfaces, and plugins.",
+    "headquarters": "Begbroke, UK"
   },
   {
     "name": "Soma Laboratory",
@@ -10359,7 +10985,9 @@
     "scrape_method": "http",
     "website_url": "https://www.songtradr.com/",
     "ats_type": "bamboohr",
-    "ats_slug": "songtradr"
+    "ats_slug": "songtradr",
+    "description": "B2B music licensing and rights-management company owning Bandcamp and providing sync licensing, sonic branding, and catalog monetization.",
+    "headquarters": "Santa Monica, CA, US"
   },
   {
     "name": "Sonible",
@@ -10392,7 +11020,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.sonos.com",
+    "description": "Consumer audio company designing wireless multi-room speakers, home theater soundbars, headphones, and Trueplay acoustic room-tuning software.",
+    "headquarters": "Santa Barbara, CA, US"
   },
   {
     "name": "Sonosax",
@@ -10412,7 +11043,10 @@
     "extra_careers_urls": [
       "https://jobs.sonova.com/search/?q=audio",
       "https://jobs.sonova.com/search/?q=acoustic"
-    ]
+    ],
+    "website_url": "https://www.sonova.com",
+    "description": "Hearing care group manufacturing Phonak and Unitron hearing aids, Advanced Bionics cochlear implants, and Sennheiser-branded consumer hearing and personal audio products.",
+    "headquarters": "Stäfa, Switzerland"
   },
   {
     "name": "Sonus Faber",
@@ -10431,7 +11065,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://sonyglobal.wd1.myworkdayjobs.com/en-US/SonyJapanCareers?q=audio"
-    ]
+    ],
+    "website_url": "https://www.sony.com",
+    "description": "Global electronics and entertainment conglomerate developing noise-cancelling headphones, home audio, 360 Reality Audio, professional broadcast microphones, and music production technologies.",
+    "headquarters": "Tokyo, Japan"
   },
   {
     "name": "Sony Interactive Entertainment",
@@ -10439,7 +11076,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://sonyinteractive.com",
+    "description": "Gaming division behind PlayStation consoles, Pulse audio headsets, Tempest 3D AudioTech, and first-party game studios with audio design and engineering teams.",
+    "headquarters": "San Mateo, CA, US"
   },
   {
     "name": "Soulution",
@@ -10480,7 +11120,10 @@
     "category": "Audio Retailers & Distributors",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.soundpure.com",
+    "description": "Boutique pro-audio retailer and recording studio selling high-end microphones, preamps, converters, guitars, and studio monitors.",
+    "headquarters": "Durham, NC, US"
   },
   {
     "name": "Sound Yeti",
@@ -10515,7 +11158,9 @@
     "scrape_method": "http",
     "website_url": "https://soundboks.com/",
     "ats_type": "recruitee",
-    "ats_slug": "soundboks"
+    "ats_slug": "soundboks",
+    "description": "Danish consumer audio company designing high-volume, battery-powered portable Bluetooth performance speakers and companion audio apps.",
+    "headquarters": "Copenhagen, Denmark"
   },
   {
     "name": "SoundCam",
@@ -10532,8 +11177,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://soundcloud.com",
     "ats_type": "greenhouse",
-    "ats_slug": "soundcloud71"
+    "ats_slug": "soundcloud71",
+    "description": "Music streaming and creator distribution platform enabling artists to upload, master, monetize, and share audio tracks globally.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "Soundcraft",
@@ -10637,7 +11285,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.soundsense.com",
+    "description": "Acoustic consulting and engineering firm specializing in architectural acoustics, soundproofing, environmental noise control, and custom acoustic enclosures.",
+    "headquarters": "Wainscott, NY, US"
   },
   {
     "name": "SoundSpot",
@@ -10735,7 +11386,9 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "website_url": "https://www.sphereentertainmentco.com/"
+    "website_url": "https://www.sphereentertainmentco.com/",
+    "description": "Live entertainment and media company operating Sphere in Las Vegas and MSG Networks, deploying large-scale spatial beamforming audio and immersive show sound.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Spitch",
@@ -10783,7 +11436,10 @@
     "category": "Streaming & Music Services",
     "verified": true,
     "source": "manual",
-    "ats_type": "lever"
+    "website_url": "https://www.spotify.com",
+    "ats_type": "lever",
+    "description": "Audio streaming platform delivering music, podcasts, and audiobooks globally, with teams working on audio codecs, loudness processing, personalization, and creator tools.",
+    "headquarters": "Stockholm, Sweden"
   },
   {
     "name": "Square Enix",
@@ -10804,7 +11460,9 @@
       "https://pickleball2995.rec.pro.ukg.net/SMI1011SSRI/JobBoard/6c2be1d2-d622-4447-ad94-13b6b3d9d57a/?q=audio"
     ],
     "website_url": "https://www.ssr-inc.com/",
-    "ats_type": "ultipro"
+    "ats_type": "ultipro",
+    "description": "Engineering and facility consulting firm (Smith Seckman Reid) offering architectural acoustics, sound isolation, vibration control, and audiovisual technology design.",
+    "headquarters": "Nashville, TN, US"
   },
   {
     "name": "Stability AI Audio",
@@ -10813,8 +11471,11 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright",
+    "website_url": "https://stability.ai",
     "ats_type": "greenhouse",
-    "ats_slug": "stabilityai"
+    "ats_slug": "stabilityai",
+    "description": "Audio research group at Stability AI developing Stable Audio generative models for music, sound effects, and controllable audio synthesis.",
+    "headquarters": "London, UK"
   },
   {
     "name": "Stage Stands",
@@ -10834,7 +11495,10 @@
     "extra_careers_urls": [
       "https://careersearch.stanford.edu/hcmUI/CandidateExperience/en/sites/stanford/jobs?keyword=acoustic"
     ],
-    "ats_type": "oracle"
+    "website_url": "https://ccrma.stanford.edu",
+    "ats_type": "oracle",
+    "description": "Stanford University's Center for Computer Research in Music and Acoustics, a multidisciplinary hub for audio DSP, computer music, acoustics, and spatial sound research.",
+    "headquarters": "Stanford, CA, US"
   },
   {
     "name": "Stantec",
@@ -10843,7 +11507,10 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "http",
-    "ats_type": "jobsyn"
+    "website_url": "https://www.stantec.com",
+    "ats_type": "jobsyn",
+    "description": "Global design and engineering consultancy offering acoustic consulting, environmental noise assessment, vibration mitigation, and audiovisual system design.",
+    "headquarters": "Edmonton, Canada"
   },
   {
     "name": "Stanton",
@@ -10859,7 +11526,10 @@
     "category": "Hearing Aid & Hearing Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.starkey.com",
+    "description": "Hearing aid manufacturer designing custom rechargeable hearing instruments, embedded audio DSP, wireless accessories, and audiological fitting software.",
+    "headquarters": "Eden Prairie, MN, US"
   },
   {
     "name": "SteelSeries",
@@ -10956,7 +11626,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.stryker.com",
+    "description": "Medical technology company designing ultrasonic surgical instruments, acoustic sensing hardware, and clinical communications devices.",
+    "headquarters": "Portage, MI, US"
   },
   {
     "name": "Strymon",
@@ -11012,7 +11685,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://suno.com",
+    "description": "Generative AI audio company building foundation models and web applications that create full songs with vocals and instrumentation from text prompts.",
+    "headquarters": "Cambridge, MA, US"
   },
   {
     "name": "Sunset Sound",
@@ -11077,7 +11753,10 @@
     "category": "Audio Retailers & Distributors",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.sweetwater.com",
+    "description": "Online retailer and systems integrator of musical instruments, studio recording hardware, live sound gear, and audio software.",
+    "headquarters": "Fort Wayne, IN, US"
   },
   {
     "name": "Switchcraft",
@@ -11126,7 +11805,10 @@
     "category": "Consumer Electronics & Tech",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.synopsys.com",
+    "description": "Electronic design automation and semiconductor IP company offering ARC audio DSP processors and verification tools for audio and voice SoCs.",
+    "headquarters": "Sunnyvale, CA, US"
   },
   {
     "name": "Synthesys",
@@ -11142,7 +11824,10 @@
     "category": "Audio Semiconductors",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.syntiant.com",
+    "description": "Semiconductor company designing ultra-low-power neural decision processors and MEMS microphones for always-on wake-word detection, speech recognition, and edge audio.",
+    "headquarters": "Irvine, CA, US"
   },
   {
     "name": "System Audio",
@@ -11267,7 +11952,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://www.tavus.io",
+    "ats_type": "ashby",
+    "description": "Conversational AI platform building real-time audio-visual avatars combining low-latency voice synthesis, speech turn-taking, and neural video rendering.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "TC Electronic",
@@ -11310,7 +11998,10 @@
     "verified": true,
     "source": "manual",
     "scrape_method": "playwright",
-    "ats_type": "teamtailor"
+    "website_url": "https://teenage.engineering",
+    "ats_type": "teamtailor",
+    "description": "Swedish industrial design and audio company known for the OP-1 and OP-XY synthesizers, Pocket Operators, field recorders, mixers, and wireless speakers.",
+    "headquarters": "Stockholm, Sweden"
   },
   {
     "name": "TEF (Gold Line)",
@@ -11337,7 +12028,10 @@
     "scrape_method": "http",
     "extra_careers_urls": [
       "https://flir.wd1.myworkdayjobs.com/flircareers?q=sonar"
-    ]
+    ],
+    "website_url": "https://www.flir.com",
+    "description": "Sensing technology company developing thermal and acoustic imaging cameras, ultrasonic leak detectors, and defense sensor systems.",
+    "headquarters": "Wilsonville, OR, US"
   },
   {
     "name": "Telefunken Elektroakustik",
@@ -11353,7 +12047,10 @@
     "category": "Professional Audio & Live Sound",
     "verified": true,
     "source": "auto",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.televic.com",
+    "description": "Belgian pro-audio manufacturer building wired and wireless conference microphone systems, simultaneous interpretation gear, and meeting audio DSP.",
+    "headquarters": "Izegem, Belgium"
   },
   {
     "name": "TelevisaUnivision",
@@ -11361,7 +12058,10 @@
     "category": "Streaming & Music Services",
     "verified": true,
     "source": "manual",
-    "ats_type": "workday"
+    "website_url": "https://corporate.televisaunivision.com",
+    "ats_type": "workday",
+    "description": "Spanish-language media and content company operating broadcast television, radio networks, and ViX streaming with broadcast and studio audio engineering teams.",
+    "headquarters": "Miami, FL, US"
   },
   {
     "name": "Tempo Semiconductor",
@@ -11394,7 +12094,10 @@
     "category": "Automotive OEMs",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.tensor.auto",
+    "description": "Autonomous vehicle company developing personal AI-driven electric vehicles with integrated in-cabin audio, acoustic sensing, and multimodal voice systems.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "Terracon",
@@ -11402,7 +12105,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.terracon.com",
+    "description": "Engineering consulting firm providing environmental noise monitoring, vibration analysis, and industrial acoustics services across the United States.",
+    "headquarters": "Olathe, KS, US"
   },
   {
     "name": "Tesla",
@@ -11423,7 +12129,10 @@
     "extra_careers_urls": [
       "https://edbz.fa.us2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX/jobs?keyword=acoustic"
     ],
-    "ats_type": "oracle"
+    "website_url": "https://www.ti.com",
+    "ats_type": "oracle",
+    "description": "Semiconductor manufacturer producing Class-D audio amplifiers, audio ADCs and DACs, codecs, and DSP chips for consumer, automotive, and pro-audio equipment.",
+    "headquarters": "Dallas, TX, US"
   },
   {
     "name": "Text to Speech (TTS)",
@@ -11451,7 +12160,10 @@
       "https://thales.wd3.myworkdayjobs.com/Careers?q=sonar",
       "https://thales.wd3.myworkdayjobs.com/Careers?q=audio"
     ],
-    "ats_type": "workday"
+    "website_url": "https://www.thalesgroup.com",
+    "ats_type": "workday",
+    "description": "Aerospace, defense, and technology group developing underwater acoustics, sonar systems, hydrophone arrays, and acoustic signal processing for naval and aviation platforms.",
+    "headquarters": "Meudon, France"
   },
   {
     "name": "thatgamecompany",
@@ -11555,7 +12267,9 @@
     "extra_careers_urls": [
       "https://jobs.thyssenkrupp.com/en?search=NVH"
     ],
-    "website_url": "https://www.thyssenkrupp.com/"
+    "website_url": "https://www.thyssenkrupp.com/",
+    "description": "German industrial engineering conglomerate with naval defense (TKMS) and automotive divisions hiring for submarine acoustics, sonar, and NVH engineering.",
+    "headquarters": "Essen, Germany"
   },
   {
     "name": "Tidal",
@@ -11637,7 +12351,8 @@
     "source": "manual",
     "scrape_method": "http",
     "website_url": "https://toolost.com",
-    "description": "Too Lost is a music distribution and label-services company for independent artists and labels."
+    "description": "Too Lost is a music distribution and label-services company for independent artists and labels.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Toolroom Records",
@@ -11713,7 +12428,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://www.tranetechnologies.com",
+    "description": "Climate innovation and HVAC manufacturer with acoustics and vibration engineering teams optimizing sound power levels across commercial and residential equipment.",
+    "headquarters": "Swords, Ireland"
   },
   {
     "name": "Traxsource",
@@ -11737,7 +12455,10 @@
     "category": "Audio Testing & Measurement",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.treble.tech",
+    "description": "Icelandic audio tech company building cloud-based wave-based acoustic simulation and virtual sound rendering software for architecture, automotive, and audio product design.",
+    "headquarters": "Reykjavik, Iceland"
   },
   {
     "name": "Triangle Loudspeakers",
@@ -11851,7 +12572,10 @@
     "category": "Hi-Fi & Consumer Speakers",
     "verified": true,
     "source": "manual",
-    "ats_type": "rippling"
+    "website_url": "https://turtleboxaudio.com",
+    "ats_type": "rippling",
+    "description": "Consumer audio company designing rugged, waterproof, high-output portable Bluetooth loudspeakers built for outdoor environments.",
+    "headquarters": "Houston, TX, US"
   },
   {
     "name": "Twilio Voice",
@@ -12033,7 +12757,10 @@
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://olemiss.edu",
+    "description": "Public research university home to the National Center for Physical Acoustics, conducting research in aeroacoustics, infrasound, porous materials, and ultrasonics.",
+    "headquarters": "Oxford, MS, US"
   },
   {
     "name": "University of Oregon",
@@ -12045,7 +12772,9 @@
     "extra_careers_urls": [
       "https://careers.pageuppeople.com/726/cw/en-us/search/?search-keyword=audio"
     ],
-    "website_url": "https://www.uoregon.edu/"
+    "website_url": "https://www.uoregon.edu/",
+    "description": "Public research university offering research and staff positions spanning acoustics, audio engineering, music technology, and campus broadcast/AV operations.",
+    "headquarters": "Eugene, OR, US"
   },
   {
     "name": "University of Texas at Austin",
@@ -12057,7 +12786,10 @@
     "extra_careers_urls": [
       "https://utaustin.wd1.myworkdayjobs.com/UTstaff?q=sonar",
       "https://utaustin.wd1.myworkdayjobs.com/UTstaff?q=audio"
-    ]
+    ],
+    "website_url": "https://www.utexas.edu",
+    "description": "Public research university home to the Applied Research Laboratories, specializing in underwater acoustics, sonar, electroacoustics, and signal processing.",
+    "headquarters": "Austin, TX, US"
   },
   {
     "name": "University of York Audio Lab",
@@ -12090,7 +12822,9 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "website_url": "https://usound.com"
+    "website_url": "https://usound.com",
+    "description": "Austrian audio semiconductor company designing solid-state MEMS micro-speakers and audio modules for earbuds, hearables, AR glasses, and wearables.",
+    "headquarters": "Graz, Austria"
   },
   {
     "name": "UVI",
@@ -12139,7 +12873,10 @@
     "category": "Gaming, VR & Immersive Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.valvesoftware.com",
+    "description": "Video game developer and operator of Steam, building Steam Audio spatial acoustics, VR audio hardware, and game sound design for titles like Half-Life and Counter-Strike.",
+    "headquarters": "Bellevue, WA, US"
   },
   {
     "name": "Van Damme Cable",
@@ -12155,7 +12892,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://vapi.ai",
+    "ats_type": "ashby",
+    "description": "Developer platform for building, testing, and deploying low-latency conversational voice AI agents over phone and web audio streams.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Varjo",
@@ -12237,7 +12977,10 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "ats_type": "paylocity"
+    "website_url": "https://vintageking.com",
+    "ats_type": "paylocity",
+    "description": "Pro-audio retailer, studio integrator, and technical service shop specializing in recording consoles, outboard gear, microphones, and studio monitors.",
+    "headquarters": "Ferndale, MI, US"
   },
   {
     "name": "Virtual DJ (Atomix)",
@@ -12398,7 +13141,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.vonage.com",
+    "description": "Cloud communications company (part of Ericsson) providing programmable voice APIs, unified communications, WebRTC audio infrastructure, and contact center platforms.",
+    "headquarters": "Holmdel, NJ, US"
   },
   {
     "name": "Vox Amplification",
@@ -12581,7 +13327,10 @@
       "https://careers.withwaymo.com/jobs/search?page=1&query=audio",
       "https://careers.withwaymo.com/jobs/search?page=1&query=vibration",
       "https://careers.withwaymo.com/jobs/search?page=1&query=sound"
-    ]
+    ],
+    "website_url": "https://waymo.com",
+    "description": "Autonomous driving technology company engineering exterior acoustic detection arrays (for emergency sirens), in-cabin passenger audio, and vehicle NVH refinement.",
+    "headquarters": "Mountain View, CA, US"
   },
   {
     "name": "Weiss Engineering",
@@ -12694,7 +13443,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "ats_type": "ashby"
+    "website_url": "https://wisprflow.ai",
+    "ats_type": "ashby",
+    "description": "Voice AI productivity company building an AI-powered dictation app that turns natural speech into formatted text across desktop and mobile applications.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Wisycom",
@@ -12732,7 +13484,9 @@
       "https://careersapac.wsa.com/jobs"
     ],
     "website_url": "https://www.wsa.com/",
-    "ats_type": "teamtailor"
+    "ats_type": "teamtailor",
+    "description": "Global hearing aid manufacturer formed by the merger of Sivantos and Widex, producing Signia, Widex, and Rexton hearing instruments and clinical audiology software.",
+    "headquarters": "Lynge, Denmark"
   },
   {
     "name": "WSDG (Walters-Storyk Design Group)",
@@ -12752,7 +13506,10 @@
     "extra_careers_urls": [
       "https://wsp.taleo.net/careersection/globalcareersection/jobsearch.ftl?lang=en&keyword=acoustic"
     ],
-    "ats_type": "taleo"
+    "website_url": "https://www.wsp.com",
+    "ats_type": "taleo",
+    "description": "Acoustics, noise, and vibration practice within global engineering consultancy WSP, advising on building acoustics, transportation noise, and environmental sound.",
+    "headquarters": "Montreal, Canada"
   },
   {
     "name": "Wynk Music (Airtel)",
@@ -12843,7 +13600,10 @@
     "verified": true,
     "open_application": true,
     "source": "manual",
-    "scrape_method": "playwright"
+    "scrape_method": "playwright",
+    "website_url": "https://xmems.com",
+    "description": "Fabless semiconductor company pioneering monolithic silicon MEMS micro-speakers and ultrasonic solid-state acoustic transducers for earbuds and wearables.",
+    "headquarters": "Santa Clara, CA, US"
   },
   {
     "name": "XMOS",
@@ -12928,7 +13688,9 @@
     "scrape_method": "http",
     "website_url": "https://zencastr.com",
     "ats_type": "ashby",
-    "ats_slug": "zencastr"
+    "ats_slug": "zencastr",
+    "description": "Browser-based podcast and video production platform offering studio-quality local multitrack recording, automated audio post-production, and hosting.",
+    "headquarters": "Cottonwood Heights, UT, US"
   },
   {
     "name": "ZenEar",
@@ -12960,7 +13722,10 @@
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "manual",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.zoom.com",
+    "description": "Communications platform developing low-latency VoIP audio codecs, acoustic echo cancellation, background noise suppression, and spatial conferencing audio.",
+    "headquarters": "San Jose, CA, US"
   },
   {
     "name": "ZTE",
@@ -12988,8 +13753,11 @@
     "extra_careers_urls": [
       "https://job-boards.greenhouse.io/zyngaearlycareers"
     ],
+    "website_url": "https://www.zynga.com",
     "ats_type": "greenhouse",
-    "ats_slug": "zyngacareers"
+    "ats_slug": "zyngacareers",
+    "description": "Mobile game publisher and developer (subsidiary of Take-Two Interactive) with in-house sound design, music, and interactive audio teams.",
+    "headquarters": "San Mateo, CA, US"
   },
   {
     "name": "Zyphra",
@@ -12997,7 +13765,10 @@
     "category": "AI/ML Audio",
     "verified": true,
     "source": "auto",
-    "scrape_method": "http"
+    "scrape_method": "http",
+    "website_url": "https://www.zyphra.com",
+    "description": "AI research lab building open-source multimodal foundation models and expressive neural text-to-speech systems such as Zonos.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "ZZounds",

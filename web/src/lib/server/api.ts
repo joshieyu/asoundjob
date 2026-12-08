@@ -8,7 +8,9 @@ import type {
 	CompanyCategoriesResponse,
 	CompanyDetail,
 	OpenApplicationsResponse,
-	BlockedCompaniesResponse
+	BlockedCompaniesResponse,
+	ResourceSummary,
+	ResourceDetail
 } from '$lib/types';
 
 const API_URL = env.API_URL ?? 'http://127.0.0.1:8000';
@@ -83,6 +85,26 @@ export function getOpenApplications(): Promise<OpenApplicationsResponse> {
 
 export function getBlockedCompanies(): Promise<BlockedCompaniesResponse> {
 	return api<BlockedCompaniesResponse>(`/api/companies/blocked`);
+}
+
+export function getResources(
+	query: Record<string, string> = {}
+): Promise<Paginated<ResourceSummary>> {
+	const qs = new URLSearchParams(query).toString();
+	return api<Paginated<ResourceSummary>>(qs ? `/api/resources?${qs}` : '/api/resources');
+}
+
+export function getInterviewPrepResources(
+	query: Record<string, string> = {}
+): Promise<Paginated<ResourceSummary>> {
+	const qs = new URLSearchParams(query).toString();
+	return api<Paginated<ResourceSummary>>(
+		qs ? `/api/resources/interview-prep?${qs}` : '/api/resources/interview-prep'
+	);
+}
+
+export function getResource(slug: string): Promise<ResourceDetail> {
+	return api<ResourceDetail>(`/api/resources/${encodeURIComponent(slug)}`);
 }
 
 export const SITE_URL = env.SITE_URL ?? 'http://localhost:5173';

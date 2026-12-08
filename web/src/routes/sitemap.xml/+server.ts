@@ -1,7 +1,7 @@
 import type { RequestHandler } from './$types';
 import { SITE_URL, api } from '$lib/server/api';
 import { isIndexableCompany } from '$lib/jsonld';
-import type { CategoryInfo, Job, Paginated } from '$lib/types';
+import type { CategoryInfo, Job, Paginated, ResourceSummary } from '$lib/types';
 import { SPECIALTY_BY_ID } from '$lib/specialties';
 
 interface CompanySitemapItem {
@@ -15,6 +15,7 @@ interface CompanySitemapItem {
 const PER_PAGE = 100;
 const MAX_JOB_PAGES = 60;
 const MAX_COMPANY_PAGES = 30;
+const MAX_RESOURCE_PAGES = 10;
 
 export const GET: RequestHandler = async () => {
 	const staticRoutes = [
@@ -23,6 +24,8 @@ export const GET: RequestHandler = async () => {
 		'/jobs/submit',
 		'/companies',
 		'/companies/blocked',
+		'/resources',
+		'/resources/interview-prep',
 		'/about'
 	];
 
@@ -78,12 +81,31 @@ export const GET: RequestHandler = async () => {
 		console.warn('sitemap: company URLs omitted —', err);
 	}
 
+	const resourceEntries: string[] = [];
+	try {
+		for (let page = 1; page <= MAX_RESOURCE_PAGES; page++) {
+			const result = await api<Paginated<ResourceSummary>>(
+				`/api/resources?per_page=${PER_PAGE}&page=${page}`
+			);
+			for (const resource of result.items) {
+				if (!resource.published) continue;
+				resourceEntries.push(
+					`\t<url><loc>${SITE_URL}/resources/${encodeURIComponent(resource.slug)}</loc><priority>0.7</priority></url>`
+				);
+			}
+			if (page >= result.pages) break;
+		}
+	} catch (err) {
+		console.warn('sitemap: resource URLs omitted —', err);
+	}
+
 	const urls = [
 		...staticRoutes.map(
 			(route) =>
 				`\t<url><loc>${SITE_URL}${route || '/'}</loc><priority>${route === '' ? '1.0' : '0.6'}</priority></url>`
 		),
 		...specialtyEntries,
+		...resourceEntries,
 		...jobEntries,
 		...companyEntries
 	].join('\n');
