@@ -82,6 +82,13 @@
 
 	let selectedCategories = $derived(params.category ? params.category.split(',') : []);
 	let showZeroCategories = $state(false);
+	let mobileFiltersOpen = $state(false);
+
+	$effect(() => {
+		void page.url.pathname;
+		void page.url.search;
+		mobileFiltersOpen = false;
+	});
 
 	// Ordered low-to-high so the checkbox column still reads as a ladder, even
 	// though it is now a set rather than a position on an axis. Internship is a
@@ -318,7 +325,29 @@
 		class="h-fit min-w-0 lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100vh-8rem)] lg:flex-col"
 		aria-label="Job filters"
 	>
-		<h2 class="text-title font-semibold">Filters</h2>
+		<h2 class="hidden text-title font-semibold lg:block">Filters</h2>
+		<button
+			type="button"
+			class="btn btn-quiet flex w-full items-center justify-between lg:hidden"
+			aria-expanded={mobileFiltersOpen}
+			aria-controls="job-filters-body"
+			onclick={() => (mobileFiltersOpen = !mobileFiltersOpen)}
+		>
+			<span class="flex items-center gap-2 font-semibold">
+				<span>Filters</span>
+				{#if activeFilters.length > 0}
+					<span class="coord text-accent">{activeFilters.length} active</span>
+				{/if}
+			</span>
+			<span class="coord text-muted">{mobileFiltersOpen ? 'Hide' : 'Show'}</span>
+		</button>
+
+		<div
+			id="job-filters-body"
+			class={mobileFiltersOpen
+				? 'block lg:flex lg:min-h-0 lg:flex-1 lg:flex-col'
+				: 'hidden lg:flex lg:min-h-0 lg:flex-1 lg:flex-col'}
+		>
 
 		<label class="mt-4 block">
 			<span class="axis-label mb-2 block">Search</span>
@@ -563,6 +592,7 @@
 		<div class="mt-4 flex items-center gap-2 lg:shrink-0 lg:border-t lg:border-rule lg:pt-4">
 			<button type="submit" class="btn btn-primary flex-1">Apply</button>
 			<a href="/jobs" class="btn btn-quiet">Reset</a>
+		</div>
 		</div>
 	</form>
 

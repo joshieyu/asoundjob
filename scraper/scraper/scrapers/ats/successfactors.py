@@ -160,7 +160,7 @@ class SuccessFactorsScraper(BaseScraper):
             page_jobs = parse_listing_page(html_text, origin)
             if not page_jobs:
                 if page_index == 0 and API_PAGE_MARKER in html_text.lower():
-                    locale = page_locale(html_text)
+                    locale = url_locale(company.careers_url or "") or page_locale(html_text)
                     api_jobs = await asyncio.to_thread(
                         self._fetch_api,
                         origin,
@@ -268,6 +268,12 @@ class SuccessFactorsScraper(BaseScraper):
                 ) from exc
             page_jobs = parse_api_jobs(payload, origin)
             if page_jobs is None:
+                if (
+                    page_number > 0
+                    and isinstance(payload, dict)
+                    and isinstance(payload.get("totalJobs"), int)
+                ):
+                    break
                 raise ScrapeError(
                     f"Unexpected successfactors API payload from {url} on page {page_number}"
                 )
@@ -327,6 +333,11 @@ def _select_detail_jobs(
         return audio[:limit]
     others = [job for job in jobs if not AUDIO_TITLE_RE.search(job.title)]
     return (audio + others)[:limit]
+
+
+def url_locale(url: str) -> Optional[str]:
+    match = LOCALE_RE.search(url)
+    return match.group("locale") if match else None
 
 
 def page_locale(html_text: str) -> str:

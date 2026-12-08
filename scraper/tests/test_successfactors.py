@@ -568,3 +568,37 @@ class TestRecruitingApiFallback(unittest.TestCase):
             '<span itemprop="description"><p>Run NVH tests on tractors.</p></span>'
         )
         self.assertIn("NVH tests", extract_detail(page)["description"])
+
+    def test_explicit_url_locale_overrides_page_locale(self) -> None:
+        company = make_company("https://jobs.sennheiser.com/search/?locale=en_US")
+        page_with_de = API_SEARCH_PAGE + '<a href="/search/?locale=de_DE">DE</a>'
+        bodies: list[dict] = []
+
+        def fake_post(url: str, payload: dict, settings: object) -> dict:
+            bodies.append(payload)
+            return API_PAYLOAD
+
+        with patch(
+            "scraper.scrapers.ats.successfactors.fetch_html", return_value=page_with_de
+        ), patch("scraper.scrapers.ats.successfactors.post_json", side_effect=fake_post):
+            jobs = asyncio.run(self.scraper.fetch_jobs(company))
+        self.assertEqual(len(jobs), 1)
+        self.assertEqual(bodies[0]["locale"], "en_US")
+
+    def test_api_pagination_stops_cleanly_when_later_page_omits_results(self) -> None:
+        company = make_company("https://jobs.sennheiser.com/search/?locale=en_US")
+        page0 = {
+            "jobSearchResult": API_PAYLOAD["jobSearchResult"],
+            "totalJobs": 5,
+        }
+        page1 = {"totalJobs": 5}
+        responses = [page0, page1]
+
+        def fake_post(url: str, payload: dict, settings: object) -> dict:
+            return responses.pop(0)
+
+        with patch(
+            "scraper.scrapers.ats.successfactors.fetch_html", return_value=API_SEARCH_PAGE
+        ), patch("scraper.scrapers.ats.successfactors.post_json", side_effect=fake_post):
+            jobs = asyncio.run(self.scraper.fetch_jobs(company))
+        self.assertEqual([j.title for j in jobs], ["NVH Test Engineer"])

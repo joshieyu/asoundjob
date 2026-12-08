@@ -7003,6 +7003,17 @@
     "headquarters": "Lausanne, Switzerland"
   },
   {
+    "name": "Loop Earplugs",
+    "careers_url": "https://jobs.ashbyhq.com/loop-earplugs",
+    "category": "Headphones & Personal Audio",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.loopearplugs.com",
+    "description": "Belgian acoustic wearable company designing reusable noise-reducing earplugs and hearing protection products for concerts, focus, sleep, and everyday sound control.",
+    "headquarters": "Antwerp, Belgium"
+  },
+  {
     "name": "Loopcloud",
     "careers_url": "https://www.loopcloud.net/careers",
     "category": "Streaming & Music Services",
@@ -7333,10 +7344,14 @@
   {
     "name": "Marshall Group",
     "careers_url": "https://careers.marshall.com/jobs",
-    "category": "Consumer Electronics & Tech",
+    "category": "Headphones & Personal Audio",
     "verified": true,
-    "source": "auto",
-    "scrape_method": "http"
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.marshall.com",
+    "ats_type": "teamtailor",
+    "description": "Iconic audio brand behind Marshall guitar amplifiers, Bluetooth speakers, and headphones, combining Swedish industrial design with British amplification heritage.",
+    "headquarters": "Stockholm, Sweden"
   },
   {
     "name": "Martin Audio",
@@ -10506,12 +10521,16 @@
   },
   {
     "name": "Sennheiser",
-    "careers_url": "https://jobs.sennheiser.com/",
+    "careers_url": "https://jobs.sennheiser.com/search/?locale=en_US",
     "category": "Headphones & Personal Audio",
     "verified": true,
-    "source": "auto",
-    "scrape_method": "playwright",
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://jobs.sennheiser.com/search/?locale=de_DE"
+    ],
     "website_url": "https://www.sennheiser.com",
+    "ats_type": "successfactors",
     "description": "German pro-audio manufacturer specializing in microphones, wireless RF systems, AMBEO spatial audio, studio monitors, and business communication audio.",
     "headquarters": "Wedemark, Germany"
   },
@@ -10906,6 +10925,20 @@
     "website_url": "https://www.ssr-inc.com",
     "description": "Engineering design and facility consulting firm (SSR) providing architectural acoustics, noise and vibration control, and audiovisual systems engineering.",
     "headquarters": "Nashville, TN, US"
+  },
+  {
+    "name": "Snap",
+    "careers_url": "https://wd1.myworkdaysite.com/recruiting/snapchat/snap?q=audio",
+    "category": "Consumer Electronics & Tech",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "extra_careers_urls": [
+      "https://wd1.myworkdaysite.com/recruiting/snapchat/snap?q=acoustic"
+    ],
+    "website_url": "https://www.snap.com",
+    "description": "Technology and social media company developing Snapchat and Spectacles AR glasses with dedicated spatial audio, voice, and acoustic hardware engineering teams.",
+    "headquarters": "Santa Monica, CA, US"
   },
   {
     "name": "SnoreLab",
