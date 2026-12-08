@@ -32,9 +32,15 @@ MAX_TOTAL_EMBED_CHARS = 6000
 MAX_FOOTER_TEXT = 2048
 
 EARLY_CAREER_SENIORITIES = ("internship", "entry")
-EARLY_CAREER_GROUP = "Internships & Early Career"
+INTERNSHIP_GROUP = "Internships"
+EARLY_CAREER_GROUP = "Entry-Level"
 OTHER_CATEGORY_GROUP = "Other Audio Roles"
 MORE_ROLES_GROUP = "More Audio Roles"
+EXCLUDED_CATEGORIES = frozenset({"audiology_hearing"})
+MERGED_CATEGORIES = {
+    "sales_marketing_cs": "Sales, Marketing & Business",
+    "business_operations": "Sales, Marketing & Business",
+}
 
 EARLY_CAREER_COLOR = 0x2F6F4E
 CATEGORY_COLOR = 0x3B5998
@@ -117,8 +123,27 @@ def query_recent_jobs(
     return list(session.execute(stmt).scalars().all())
 
 
-def _is_early_career(job: Job) -> bool:
-    return (job.seniority or "").strip().lower() in EARLY_CAREER_SENIORITIES
+def _is_internship(job: Job) -> bool:
+    return (job.seniority or "").strip().lower() == "internship"
+
+
+def _is_entry_level(job: Job) -> bool:
+    return (job.seniority or "").strip().lower() == "entry"
+
+
+def _is_excluded_category(job: Job) -> bool:
+    cats = [c for c in (job.job_categories or []) if c]
+    return bool(cats) and all(c in EXCLUDED_CATEGORIES for c in cats)
+
+
+def _digest_category_label(job: Job, category_names: dict[str, str]) -> str:
+    cats = [c for c in (job.job_categories or []) if c and c not in EXCLUDED_CATEGORIES]
+    if not cats:
+        return OTHER_CATEGORY_GROUP
+    primary = cats[0]
+    if primary in MERGED_CATEGORIES:
+        return MERGED_CATEGORIES[primary]
+    return category_names.get(primary, OTHER_CATEGORY_GROUP)
 
 
 def group_jobs(
@@ -126,27 +151,30 @@ def group_jobs(
     category_names: dict[str, str],
     max_jobs: int = DEFAULT_MAX_JOBS,
 ) -> tuple[list[tuple[str, list[Job]]], int]:
-    total_available = len(jobs)
-    early_all = [job for job in jobs if _is_early_career(job)]
-    other_all = [job for job in jobs if not _is_early_career(job)]
+    eligible = [job for job in jobs if not _is_excluded_category(job)]
+    total_available = len(eligible)
+    intern_all = [job for job in eligible if _is_internship(job)]
+    entry_all = [job for job in eligible if _is_entry_level(job)]
+    other_all = [
+        job for job in eligible if not _is_internship(job) and not _is_entry_level(job)
+    ]
 
     cap = max(1, max_jobs)
-    selected_early = early_all[:cap]
-    remaining_slots = max(0, cap - len(selected_early))
+    selected_intern = intern_all[:cap]
+    remaining_after_intern = max(0, cap - len(selected_intern))
+    selected_entry = entry_all[:remaining_after_intern]
+    remaining_slots = max(0, remaining_after_intern - len(selected_entry))
     selected_other = other_all[:remaining_slots]
 
     groups: list[tuple[str, list[Job]]] = []
-    if selected_early:
-        groups.append((EARLY_CAREER_GROUP, selected_early))
+    if selected_intern:
+        groups.append((INTERNSHIP_GROUP, selected_intern))
+    if selected_entry:
+        groups.append((EARLY_CAREER_GROUP, selected_entry))
 
     by_category: dict[str, list[Job]] = defaultdict(list)
     for job in selected_other:
-        cats = job.job_categories or []
-        primary = cats[0] if cats else None
-        if primary:
-            label = category_names.get(primary, OTHER_CATEGORY_GROUP)
-        else:
-            label = OTHER_CATEGORY_GROUP
+        label = _digest_category_label(job, category_names)
         by_category[label].append(job)
 
     ordered_labels = sorted(
@@ -319,7 +347,11 @@ def build_discord_payload(
         embed: dict[str, Any] = {
             "title": title,
             "description": description,
-            "color": EARLY_CAREER_COLOR if label == EARLY_CAREER_GROUP else CATEGORY_COLOR,
+            "color": (
+                EARLY_CAREER_COLOR
+                if label in (INTERNSHIP_GROUP, EARLY_CAREER_GROUP)
+                else CATEGORY_COLOR
+            ),
         }
         embeds.append(embed)
         used_chars += len(title) + len(description)

@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from scraper.discord_digest import (
     DISCORD_USERNAME,
     EARLY_CAREER_GROUP,
+    INTERNSHIP_GROUP,
     MAX_DISCORD_EMBEDS,
     MAX_EMBED_DESCRIPTION,
     MAX_EMBED_TITLE,
@@ -205,10 +206,9 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
 
         self.assertEqual(payload["username"], DISCORD_USERNAME)
         embeds = payload["embeds"]
-        self.assertGreaterEqual(len(embeds), 3)
-        self.assertTrue(embeds[0]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertGreaterEqual(len(embeds), 4)
+        self.assertTrue(embeds[0]["title"].startswith(INTERNSHIP_GROUP))
         self.assertIn("Acoustic Research Intern", embeds[0]["description"])
-        self.assertIn("Junior DSP Engineer", embeds[0]["description"])
         self.assertIn(
             f"https://asoundjob.com/jobs/{self.recent_intern.id}",
             embeds[0]["description"],
@@ -216,6 +216,8 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
         self.assertIn("Bose", embeds[0]["description"])
         self.assertIn("Boston, MA (Remote)", embeds[0]["description"])
         self.assertIn("$65,000–$75,000", embeds[0]["description"])
+        self.assertTrue(embeds[1]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertIn("Junior DSP Engineer", embeds[1]["description"])
 
         embed_titles = [embed["title"] for embed in embeds]
         self.assertTrue(
@@ -234,10 +236,69 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
             base_url="https://asoundjob.com",
         )
         embeds = payload["embeds"]
-        self.assertTrue(embeds[0]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertTrue(embeds[0]["title"].startswith(INTERNSHIP_GROUP))
         self.assertIn("Acoustic Research Intern", embeds[0]["description"])
-        self.assertIn("Junior DSP Engineer", embeds[0]["description"])
+        self.assertTrue(embeds[1]["title"].startswith(EARLY_CAREER_GROUP))
+        self.assertIn("Junior DSP Engineer", embeds[1]["description"])
         self.assertIn("Showing 3 of 6", embeds[-1]["footer"]["text"])
+
+    def test_excludes_audiology_and_merges_sales_and_business(self) -> None:
+        company_id = self.recent_intern.company_id
+        audio_only = Job(
+            company_id=company_id,
+            title="Clinical Audiologist",
+            url="https://example.com/audiologist",
+            external_id="aud-1",
+            seniority="mid",
+            job_categories=["audiology_hearing"],
+            is_audio_related=True,
+            is_active=True,
+            created_at=self.now - timedelta(hours=1),
+        )
+        sales_job = Job(
+            company_id=company_id,
+            title="Pro Audio Account Executive",
+            url="https://example.com/sales-1",
+            external_id="sales-1",
+            seniority="mid",
+            job_categories=["sales_marketing_cs"],
+            is_audio_related=True,
+            is_active=True,
+            created_at=self.now - timedelta(hours=1),
+        )
+        biz_job = Job(
+            company_id=company_id,
+            title="Audio Supply Chain Manager",
+            url="https://example.com/biz-1",
+            external_id="biz-1",
+            seniority="mid",
+            job_categories=["business_operations"],
+            is_audio_related=True,
+            is_active=True,
+            created_at=self.now - timedelta(hours=1),
+        )
+        self.session.add_all([audio_only, sales_job, biz_job])
+        self.session.commit()
+
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        payload = build_discord_payload(
+            jobs,
+            category_names=load_category_names(),
+            hours=24,
+            max_jobs=20,
+            base_url="https://asoundjob.com",
+        )
+        all_text = "\n".join(e["title"] + "\n" + e["description"] for e in payload["embeds"])
+        self.assertNotIn("Clinical Audiologist", all_text)
+        self.assertNotIn("Audiology", all_text)
+        merged = [
+            e
+            for e in payload["embeds"]
+            if e["title"].startswith("Sales, Marketing & Business")
+        ]
+        self.assertEqual(len(merged), 1)
+        self.assertIn("Pro Audio Account Executive", merged[0]["description"])
+        self.assertIn("Audio Supply Chain Manager", merged[0]["description"])
 
 
 class TestDiscordPayloadLimits(unittest.TestCase):
