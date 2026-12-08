@@ -5989,17 +5989,6 @@
     "ats_slug": "kineticsnoisecontrol"
   },
   {
-    "name": "Kirkegaard",
-    "careers_url": "https://kirkegaard.bamboohr.com/careers",
-    "category": "Acoustic Consulting & Engineering",
-    "verified": true,
-    "source": "auto",
-    "scrape_method": "http",
-    "website_url": "https://www.kirkegaard.com",
-    "ats_type": "bamboohr",
-    "ats_slug": "kirkegaard"
-  },
-  {
     "name": "Kirkegaard Associates",
     "careers_url": "https://kirkegaard.bamboohr.com/careers",
     "category": "Acoustic Consulting & Engineering",
@@ -8688,22 +8677,11 @@
   },
   {
     "name": "Poly AI",
-    "careers_url": "https://poly.ai/careers",
-    "category": "Voice & Speech Technology",
-    "verified": true,
-    "source": "auto",
-    "scrape_method": "playwright",
-    "ats_type": "greenhouse",
-    "ats_slug": "polyai"
-  },
-  {
-    "name": "PolyAI",
     "careers_url": "https://boards.greenhouse.io/polyai",
     "category": "Voice & Speech Technology",
     "verified": true,
     "source": "auto",
     "scrape_method": "http",
-    "website_url": "https://poly.ai",
     "ats_type": "greenhouse",
     "ats_slug": "polyai"
   },
@@ -11029,17 +11007,6 @@
     "scrape_method": "playwright"
   },
   {
-    "name": "Suno",
-    "careers_url": "https://jobs.ashbyhq.com/suno",
-    "category": "AI/ML Audio",
-    "verified": true,
-    "source": "auto",
-    "scrape_method": "http",
-    "website_url": "https://suno.com",
-    "ats_type": "ashby",
-    "ats_slug": "suno"
-  },
-  {
     "name": "Suno AI",
     "careers_url": "https://jobs.ashbyhq.com/suno",
     "category": "AI/ML Audio",
@@ -12776,7 +12743,7 @@
     "scrape_method": "playwright"
   },
   {
-    "name": "WSP",
+    "name": "WSP Acoustics",
     "careers_url": "https://wsp.taleo.net/careersection/globalcareersection/jobsearch.ftl?lang=en&keyword=acoustics",
     "category": "Acoustic Consulting & Engineering",
     "verified": true,
@@ -12785,17 +12752,8 @@
     "extra_careers_urls": [
       "https://wsp.taleo.net/careersection/globalcareersection/jobsearch.ftl?lang=en&keyword=acoustic"
     ],
-    "website_url": "https://www.wsp.com",
+    "scrape_blocked": true,
     "ats_type": "taleo"
-  },
-  {
-    "name": "WSP Acoustics",
-    "careers_url": "https://www.wsp.com/en-us/careers",
-    "category": "Acoustic Consulting & Engineering",
-    "verified": true,
-    "source": "auto",
-    "scrape_method": "playwright",
-    "scrape_blocked": true
   },
   {
     "name": "Wynk Music (Airtel)",
