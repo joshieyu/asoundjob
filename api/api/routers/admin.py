@@ -13,7 +13,12 @@ from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from api.auth import LoginRequest, TokenResponse, create_token, require_admin, verify_credentials
-from api.config import COMMUNITY_JOB_TTL_DAYS, MAX_COMMUNITY_JOB_DAYS, SCRAPER_DIR
+from api.config import (
+    COMMUNITY_JOB_TTL_DAYS,
+    MAX_COMMUNITY_JOB_DAYS,
+    SCRAPER_DIR,
+    STALE_AFTER_FAILURES,
+)
 from api.database import get_db
 from api.query import featured_clause, listable_clause, page_envelope, paginate_params
 from api.schemas import (
@@ -1065,11 +1070,16 @@ def admin_stats(db: Session = Depends(get_db), _: str = Depends(require_admin)):
         select(func.count(Company.id)).where(Company.verified.is_(True))
     ).scalar_one()
     companies_with_board_jobs = db.execute(
-        select(func.count(func.distinct(Job.company_id))).where(
-            Job.company_id.is_not(None),
+        select(func.count(func.distinct(Job.company_id)))
+        .join(Company, Job.company_id == Company.id)
+        .where(
             Job.is_active.is_(True),
             Job.is_audio_related.is_(True),
-            listable_clause(),
+            or_(
+                Job.source == "community",
+                Job.is_active_override.is_(True),
+                Company.consecutive_failures < STALE_AFTER_FAILURES,
+            ),
         )
     ).scalar_one()
     pending = db.execute(

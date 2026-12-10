@@ -4,9 +4,10 @@ import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import case, func, select
+from sqlalchemy import case, func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from api.config import STALE_AFTER_FAILURES
 from api.database import get_db
 from api.query import (
     companies_with_counts,
@@ -76,7 +77,11 @@ def _board_jobs_exist():
             Job.company_id == Company.id,
             Job.is_active.is_(True),
             Job.is_audio_related.is_(True),
-            listable_clause(),
+            or_(
+                Job.source == "community",
+                Job.is_active_override.is_(True),
+                Company.consecutive_failures < STALE_AFTER_FAILURES,
+            ),
         )
         .exists()
     )
