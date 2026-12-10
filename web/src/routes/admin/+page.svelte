@@ -5,6 +5,7 @@
 		total_active_jobs: number;
 		total_companies: number;
 		verified_companies: number;
+		companies_with_board_jobs: number;
 		pending_submissions: number;
 		jobs_by_seniority: Record<string, number>;
 		remote_jobs: number;
@@ -26,6 +27,7 @@
 			['Active jobs', stats.total_active_jobs],
 			['Companies', stats.total_companies],
 			['Verified', stats.verified_companies],
+			['Companies on board', stats.companies_with_board_jobs],
 			['Pending submissions', stats.pending_submissions],
 			['Remote jobs', stats.remote_jobs]
 		] as const;
@@ -37,7 +39,7 @@
 {:else if !stats}
 	<p class="mt-10 text-meta text-muted">Loading…</p>
 {:else}
-	<dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+	<dl class="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
 		{#each cards as [label, value] (label)}
 			<div class="flex flex-col-reverse">
 				<dt class="axis-label mt-1">{label}</dt>

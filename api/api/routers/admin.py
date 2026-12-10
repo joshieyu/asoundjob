@@ -1064,6 +1064,14 @@ def admin_stats(db: Session = Depends(get_db), _: str = Depends(require_admin)):
     verified = db.execute(
         select(func.count(Company.id)).where(Company.verified.is_(True))
     ).scalar_one()
+    companies_with_board_jobs = db.execute(
+        select(func.count(func.distinct(Job.company_id))).where(
+            Job.company_id.is_not(None),
+            Job.is_active.is_(True),
+            Job.is_audio_related.is_(True),
+            listable_clause(),
+        )
+    ).scalar_one()
     pending = db.execute(
         select(func.count(JobSubmission.id)).where(JobSubmission.status == "pending")
     ).scalar_one()
@@ -1097,6 +1105,7 @@ def admin_stats(db: Session = Depends(get_db), _: str = Depends(require_admin)):
         audio_related_jobs=int(related_jobs),
         total_companies=int(total_companies),
         verified_companies=int(verified),
+        companies_with_board_jobs=int(companies_with_board_jobs),
         pending_submissions=int(pending),
         jobs_by_seniority=by_seniority,
         jobs_by_category=counts,

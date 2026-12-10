@@ -8,6 +8,9 @@
 	const companyCount = $derived(
 		data.companyCount > 0 ? data.companyCount.toLocaleString('en-US') : null
 	);
+	const hiringCompanyCount = $derived(
+		data.hiringCompanyCount > 0 ? data.hiringCompanyCount.toLocaleString('en-US') : null
+	);
 	const categoryCount = $derived(data.categoryCount > 0 ? String(data.categoryCount) : null);
 
 	// The prose must never contradict the live count rendered further down the page.
@@ -48,17 +51,23 @@
 		</p>
 	</div>
 
-	<dl class="mt-16 grid gap-10 sm:grid-cols-3 sm:gap-6">
+	<dl class="mt-16 grid grid-cols-2 gap-10 sm:grid-cols-4 sm:gap-6">
 		<div class="flex flex-col">
 			<dt class="axis-label order-2 mt-2">audio companies indexed</dt>
 			<dd class="order-1 text-display font-light tracking-tight tabular-nums">
-				{companyCount ?? '—'}
+				{companyCount ?? '-'}
+			</dd>
+		</div>
+		<div class="flex flex-col">
+			<dt class="axis-label order-2 mt-2">companies hiring now</dt>
+			<dd class="order-1 text-display font-light tracking-tight tabular-nums">
+				{hiringCompanyCount ?? '-'}
 			</dd>
 		</div>
 		<div class="flex flex-col">
 			<dt class="axis-label order-2 mt-2">specialty categories</dt>
 			<dd class="order-1 text-display font-light tracking-tight tabular-nums">
-				{categoryCount ?? '—'}
+				{categoryCount ?? '-'}
 			</dd>
 		</div>
 		<div class="flex flex-col">

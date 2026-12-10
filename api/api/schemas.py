@@ -629,6 +629,7 @@ class StatsResponse(BaseModel):
     audio_related_jobs: int
     total_companies: int
     verified_companies: int
+    companies_with_board_jobs: int = 0
     pending_submissions: int
     jobs_by_seniority: dict[str, int]
     jobs_by_category: dict[str, int]
