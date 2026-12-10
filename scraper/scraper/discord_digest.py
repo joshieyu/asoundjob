@@ -234,15 +234,31 @@ def group_jobs(
         label = _digest_category_label(job, category_names)
         all_by_category[label].append(job)
 
-    bucket_order = sorted(
-        all_by_category.keys(),
-        key=lambda label: (label == OTHER_CATEGORY_GROUP, -len(all_by_category[label]), label),
-    )
+    label_priority: dict[str, int] = {}
+    for cat_id, rank in CATEGORY_PRIORITY.items():
+        lbl = MERGED_CATEGORIES.get(cat_id) or category_names.get(cat_id)
+        if lbl and lbl not in label_priority:
+            label_priority[lbl] = rank
+
+    def _bucket_sort_key(label: str) -> tuple[bool, int, int, str]:
+        return (
+            label == OTHER_CATEGORY_GROUP,
+            -len(all_by_category[label]),
+            label_priority.get(label, len(CATEGORY_PRIORITY)),
+            label,
+        )
+
+    bucket_order = sorted(all_by_category.keys(), key=_bucket_sort_key)
     by_category = _select_round_robin(all_by_category, bucket_order, remaining_slots)
 
     ordered_labels = sorted(
         by_category.keys(),
-        key=lambda label: (label == OTHER_CATEGORY_GROUP, -len(by_category[label]), label),
+        key=lambda label: (
+            label == OTHER_CATEGORY_GROUP,
+            -len(by_category[label]),
+            label_priority.get(label, len(CATEGORY_PRIORITY)),
+            label,
+        ),
     )
     for label in ordered_labels:
         groups.append((label, by_category[label]))
