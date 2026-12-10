@@ -64,6 +64,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Abridge",
+    "careers_url": "https://jobs.ashbyhq.com/abridge",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.abridge.com",
+    "description": "Clinical speech AI company turning doctor-patient conversations into structured medical notes in real time.",
+    "headquarters": "San Francisco, CA, US"
+  },
+  {
     "name": "Absurd Ventures",
     "careers_url": "https://job-boards.greenhouse.io/absurdventures",
     "category": "Gaming, VR & Immersive Audio",
@@ -921,6 +932,17 @@
     "website_url": "https://www.arup.com",
     "description": "Global engineering and design consultancy with specialized acoustics, audiovisual, and theatre consulting practices designing concert halls, buildings, and urban soundscapes.",
     "headquarters": "London, UK"
+  },
+  {
+    "name": "ASAPP",
+    "careers_url": "https://jobs.lever.co/asapp-2",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.asapp.com",
+    "description": "Enterprise contact center AI company building generative voice and speech analytics tools for customer experience teams.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Ashly Audio",
@@ -4954,6 +4976,17 @@
     "headquarters": "Nashville, TN, US"
   },
   {
+    "name": "Giga",
+    "careers_url": "https://jobs.ashbyhq.com/gigaml",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://giga.ai",
+    "description": "Enterprise AI company developing real-time voice and chat support agents for high-volume customer operations.",
+    "headquarters": "San Francisco, CA, US"
+  },
+  {
     "name": "Gikon Audio Academy",
     "careers_url": "https://www.gikon.com/careers",
     "category": "Music Education Technology",
@@ -5208,6 +5241,17 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "HappyRobot",
+    "careers_url": "https://www.ycombinator.com/companies/happyrobot/jobs",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.happyrobot.ai",
+    "description": "Voice AI platform building autonomous phone and communications agents for freight, logistics, and supply chain operations.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Harbeth Audio",
@@ -6737,6 +6781,17 @@
     "website_url": "https://www.lectrosonics.com",
     "description": "U.S. pro-audio manufacturer producing digital wireless microphone systems, IFB receivers, and DSP audio processors for film, television, and theater.",
     "headquarters": "Rio Rancho, NM, US"
+  },
+  {
+    "name": "Leena AI",
+    "careers_url": "https://apply.workable.com/leena-ai/",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://leena.ai",
+    "description": "Enterprise conversational AI company building voice and chat agents for IT, HR, and finance service desks.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "Legrand AV",
@@ -8640,6 +8695,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "Observe.AI",
+    "careers_url": "https://job-boards.greenhouse.io/observeai",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.observe.ai",
+    "description": "Conversation intelligence and voice AI platform analyzing and automating enterprise contact center calls.",
+    "headquarters": "Redwood City, CA, US"
+  },
+  {
     "name": "Ocean Way Studios",
     "careers_url": "https://www.oceanwaystudios.com/careers",
     "category": "Recording Studios & Post Houses",
@@ -9892,6 +9958,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "Replicant",
+    "careers_url": "https://jobs.ashbyhq.com/replicant",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.replicant.com",
+    "description": "Contact center automation company building autonomous voice AI agents for customer support calls.",
+    "headquarters": "San Francisco, CA, US"
+  },
+  {
     "name": "Resemble AI",
     "careers_url": "https://app.dover.com/dover/careers/64b57c81-9467-4ad2-9c8c-128f553157b5",
     "category": "Voice & Speech Technology",
@@ -10409,6 +10486,17 @@
     "scrape_method": "http"
   },
   {
+    "name": "Sanas",
+    "careers_url": "https://ats.rippling.com/sanas/jobs",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.sanas.ai",
+    "description": "Real-time speech AI company developing accent conversion, noise cancellation, and voice translation software for enterprise contact centers.",
+    "headquarters": "Palo Alto, CA, US"
+  },
+  {
     "name": "Sandy Brown Associates",
     "careers_url": "https://www.sandybrown.com/careers/",
     "category": "Acoustic Consulting & Engineering",
@@ -10682,6 +10770,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Sierra",
+    "careers_url": "https://jobs.ashbyhq.com/sierra",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://sierra.ai",
+    "description": "Enterprise conversational AI platform building voice and chat agents for customer service.",
+    "headquarters": "San Francisco, CA, US"
+  },
+  {
     "name": "Sigma Connectivity",
     "careers_url": "https://integration.sigma.se/esb/vacancy/portal/positions?company_startswith=Sigma+Connectivity",
     "category": "Staffing & Recruiting Agencies",
@@ -10824,6 +10923,17 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Slang AI",
+    "careers_url": "https://www.slang.ai/careers",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.slang.ai",
+    "description": "Hospitality voice AI company providing automated phone answering and reservation agents for restaurants.",
+    "headquarters": "New York, NY, US"
   },
   {
     "name": "Slate Digital",
@@ -11705,6 +11815,17 @@
     "scrape_method": "playwright"
   },
   {
+    "name": "Suki",
+    "careers_url": "https://job-boards.greenhouse.io/suki",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.suki.ai",
+    "description": "Healthcare voice AI company building ambient clinical documentation assistants for physicians and health systems.",
+    "headquarters": "Redwood City, CA, US"
+  },
+  {
     "name": "Sundown Audio",
     "careers_url": "https://sundownaudio.com/pages/careers",
     "category": "Car Audio",
@@ -11885,6 +12006,17 @@
     "verified": false,
     "source": "auto",
     "scrape_method": "http"
+  },
+  {
+    "name": "Tacit",
+    "careers_url": "https://jobs.ashbyhq.com/tacit",
+    "category": "Headphones & Personal Audio",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://tacit.ai",
+    "description": "San Francisco hardware and AI company building silent-speech headphones that translate lip movements into text.",
+    "headquarters": "San Francisco, CA, US"
   },
   {
     "name": "TAD Labs",
@@ -13135,6 +13267,17 @@
     "verified": true,
     "source": "auto",
     "scrape_method": "playwright"
+  },
+  {
+    "name": "voize",
+    "careers_url": "https://jobs.ashbyhq.com/voize",
+    "category": "Voice & Speech Technology",
+    "verified": true,
+    "source": "manual",
+    "scrape_method": "http",
+    "website_url": "https://www.voize.de",
+    "description": "German voice AI company building speech-recognition documentation assistants for nurses and clinical care teams.",
+    "headquarters": "Berlin, Germany"
   },
   {
     "name": "Volkswagen",
