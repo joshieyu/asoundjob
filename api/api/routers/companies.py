@@ -5,7 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import case, func, or_, select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, aliased, selectinload
 
 from api.config import STALE_AFTER_FAILURES
 from api.database import get_db
@@ -71,20 +71,22 @@ def list_companies(
 
 
 def _board_jobs_exist():
-    return (
-        select(Job.id)
+    inner_company = aliased(Company)
+    subq = (
+        select(Job.company_id)
+        .join(inner_company, Job.company_id == inner_company.id)
         .where(
-            Job.company_id == Company.id,
             Job.is_active.is_(True),
             Job.is_audio_related.is_(True),
             or_(
                 Job.source == "community",
                 Job.is_active_override.is_(True),
-                Company.consecutive_failures < STALE_AFTER_FAILURES,
+                inner_company.consecutive_failures < STALE_AFTER_FAILURES,
             ),
         )
-        .exists()
+        .distinct()
     )
+    return Company.id.in_(subq)
 
 
 @router.get("/categories", response_model=CompanyCategoriesResponse)
