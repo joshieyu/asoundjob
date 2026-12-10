@@ -43,6 +43,35 @@ MERGED_CATEGORIES = {
     "audio_systems": "Audio Systems",
     "transducers": "Audio Systems",
 }
+CATEGORY_PRIORITY: dict[str, int] = {
+    cat_id: idx
+    for idx, cat_id in enumerate(
+        (
+            "transducers",
+            "audio_systems",
+            "microphones_recording",
+            "acoustics_consulting",
+            "audio_dsp_embedded",
+            "audio_ee",
+            "audio_product_mechanical",
+            "automotive_audio",
+            "nvh",
+            "psychoacoustics_perception",
+            "live_sound_events",
+            "av_systems_integration",
+            "game_audio_interactive",
+            "sound_design",
+            "music_technology",
+            "music_production_recording",
+            "test_measurement_qa",
+            "audio_research",
+            "audio_software",
+            "audio_aiml",
+            "sales_marketing_cs",
+            "business_operations",
+        )
+    )
+}
 
 EARLY_CAREER_COLOR = 0x2F6F4E
 CATEGORY_COLOR = 0x3B5998
@@ -142,10 +171,37 @@ def _digest_category_label(job: Job, category_names: dict[str, str]) -> str:
     cats = [c for c in (job.job_categories or []) if c and c not in EXCLUDED_CATEGORIES]
     if not cats:
         return OTHER_CATEGORY_GROUP
-    primary = cats[0]
+    primary = min(cats, key=lambda c: (CATEGORY_PRIORITY.get(c, len(CATEGORY_PRIORITY)), c))
     if primary in MERGED_CATEGORIES:
         return MERGED_CATEGORIES[primary]
     return category_names.get(primary, OTHER_CATEGORY_GROUP)
+
+
+def _select_round_robin(
+    by_category: dict[str, list[Job]],
+    ordered_labels: Sequence[str],
+    limit: int,
+) -> dict[str, list[Job]]:
+    if limit <= 0 or not ordered_labels:
+        return {}
+    selected: dict[str, list[Job]] = defaultdict(list)
+    cursors = {label: 0 for label in ordered_labels}
+    picked = 0
+    while picked < limit:
+        progressed = False
+        for label in ordered_labels:
+            if picked >= limit:
+                break
+            idx = cursors[label]
+            bucket = by_category[label]
+            if idx < len(bucket):
+                selected[label].append(bucket[idx])
+                cursors[label] = idx + 1
+                picked += 1
+                progressed = True
+        if not progressed:
+            break
+    return selected
 
 
 def group_jobs(
@@ -166,7 +222,6 @@ def group_jobs(
     remaining_after_intern = max(0, cap - len(selected_intern))
     selected_entry = entry_all[:remaining_after_intern]
     remaining_slots = max(0, remaining_after_intern - len(selected_entry))
-    selected_other = other_all[:remaining_slots]
 
     groups: list[tuple[str, list[Job]]] = []
     if selected_intern:
@@ -174,10 +229,16 @@ def group_jobs(
     if selected_entry:
         groups.append((EARLY_CAREER_GROUP, selected_entry))
 
-    by_category: dict[str, list[Job]] = defaultdict(list)
-    for job in selected_other:
+    all_by_category: dict[str, list[Job]] = defaultdict(list)
+    for job in other_all:
         label = _digest_category_label(job, category_names)
-        by_category[label].append(job)
+        all_by_category[label].append(job)
+
+    bucket_order = sorted(
+        all_by_category.keys(),
+        key=lambda label: (label == OTHER_CATEGORY_GROUP, -len(all_by_category[label]), label),
+    )
+    by_category = _select_round_robin(all_by_category, bucket_order, remaining_slots)
 
     ordered_labels = sorted(
         by_category.keys(),

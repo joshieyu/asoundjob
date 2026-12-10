@@ -329,6 +329,53 @@ class TestDiscordDigestQueryAndGrouping(unittest.TestCase):
         self.assertIn("Audio Systems Architect", audio_sys[0]["description"])
         self.assertIn("Loudspeaker Transducer Engineer", audio_sys[0]["description"])
 
+    def test_category_priority_and_round_robin_selection(self) -> None:
+        company_id = self.recent_intern.company_id
+        extra: list[Job] = []
+        for idx in range(5):
+            extra.append(
+                Job(
+                    company_id=company_id,
+                    title=f"AI Voice Model Engineer {idx}",
+                    url=f"https://example.com/aiml-{idx}",
+                    external_id=f"aiml-{idx}",
+                    seniority="mid",
+                    job_categories=["audio_aiml"],
+                    is_audio_related=True,
+                    is_active=True,
+                    created_at=self.now - timedelta(minutes=10 + idx),
+                )
+            )
+        extra.append(
+            Job(
+                company_id=company_id,
+                title="Electroacoustic Systems Engineer",
+                url="https://example.com/multi-sys",
+                external_id="multi-sys",
+                seniority="senior",
+                job_categories=["audio_dsp_embedded", "audio_systems", "transducers"],
+                is_audio_related=True,
+                is_active=True,
+                created_at=self.now - timedelta(hours=12),
+            )
+        )
+        self.session.add_all(extra)
+        self.session.commit()
+
+        jobs = query_recent_jobs(self.session, hours=24, now=self.now)
+        payload = build_discord_payload(
+            jobs,
+            category_names=load_category_names(),
+            hours=24,
+            max_jobs=6,
+            base_url="https://asoundjob.com",
+        )
+        audio_sys = [
+            e for e in payload["embeds"] if e["title"].startswith("Audio Systems")
+        ]
+        self.assertEqual(len(audio_sys), 1)
+        self.assertIn("Electroacoustic Systems Engineer", audio_sys[0]["description"])
+
 
 class TestDiscordPayloadLimits(unittest.TestCase):
     def setUp(self) -> None:
