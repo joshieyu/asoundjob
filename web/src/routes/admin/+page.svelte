@@ -188,7 +188,20 @@
 							<tbody class="divide-y divide-rule">
 								{#each traffic.top_pages as row (row.label)}
 									<tr>
-										<td class="max-w-[16rem] truncate py-1.5 pr-3 coord">{row.label}</td>
+										<td class="max-w-[16rem] truncate py-1.5 pr-3 coord">
+											{#if row.label.startsWith('/')}
+												<a
+													href={row.label}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="hover:text-accent hover:underline"
+												>
+													{row.label}
+												</a>
+											{:else}
+												{row.label}
+											{/if}
+										</td>
 										<td class="py-1.5 pl-2 text-right tabular-nums">{row.views}</td>
 										<td class="py-1.5 pl-4 text-right tabular-nums text-muted">{row.visitors}</td>
 									</tr>
