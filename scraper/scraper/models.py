@@ -9,6 +9,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     Text,
     UniqueConstraint,
@@ -279,6 +280,26 @@ class CareerResource(Base):
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     read_time: Mapped[Optional[int]] = mapped_column(Integer)
     published: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class PageView(Base):
+    __tablename__ = "page_views"
+    __table_args__ = (
+        Index("ix_page_views_day_path", "day", "path"),
+        Index("ix_page_views_day_visitor", "day", "visitor_hash"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    path: Mapped[str] = mapped_column(Text)
+    referrer_host: Mapped[Optional[str]] = mapped_column(Text)
+    visitor_hash: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

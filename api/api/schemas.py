@@ -637,6 +637,34 @@ class StatsResponse(BaseModel):
     last_scrape_at: Optional[datetime] = None
 
 
+class PageViewRequest(BaseModel):
+    path: str = Field(..., min_length=1, max_length=255)
+    referrer: Optional[str] = Field(None, max_length=1000)
+
+
+class DailyTrafficPoint(BaseModel):
+    day: str
+    views: int
+    visitors: int
+
+
+class TrafficCountRow(BaseModel):
+    label: str
+    views: int
+    visitors: int
+
+
+class TrafficStatsResponse(BaseModel):
+    days: int
+    today_views: int
+    today_visitors: int
+    period_views: int
+    period_visitors: int
+    daily: list[DailyTrafficPoint]
+    top_pages: list[TrafficCountRow]
+    top_referrers: list[TrafficCountRow]
+
+
 ScrapeStatus.model_rebuild()
 
 

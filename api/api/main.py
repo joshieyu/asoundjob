@@ -12,6 +12,7 @@ from api.config import CORS_ORIGINS, dev_credentials_in_use, production_config_e
 from api.database import init_db
 from api.routers import (
     admin,
+    analytics,
     categories,
     companies,
     countries,
@@ -65,6 +66,7 @@ app.include_router(countries.router)
 app.include_router(search.router)
 app.include_router(resources.router)
 app.include_router(feedback.router)
+app.include_router(analytics.router)
 app.include_router(admin.router)
 
 
